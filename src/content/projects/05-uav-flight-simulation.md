@@ -1,5 +1,6 @@
 ---
 order: 5
+thumbnail: "/thumbnails/05-uav-sim.svg"
 hardware: "C++ Simulation Core + Python Telemetry Suite"
 stack:
   - "C++"

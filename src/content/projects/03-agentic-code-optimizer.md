@@ -1,5 +1,6 @@
 ---
 order: 3
+thumbnail: "/thumbnails/03-optimizer.svg"
 hardware: "Dockerized Multi-Core & CUDA Target Runners"
 stack:
   - "Python"

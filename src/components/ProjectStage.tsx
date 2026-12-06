@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, ArrowUpRight, ChevronDown, Cpu, FileText, FolderGit
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useProjects, type ProjectItem } from '../hooks/useProjects'
 import { TRANSLATIONS, type Lang } from '../i18n/translations'
+import { ProjectCarousel } from './ProjectCarousel'
 import { ProjectDrawer } from './ProjectDrawer'
 
 interface ProjectFeedCardProps {
@@ -378,46 +379,12 @@ export function ProjectStage({ lang }: ProjectStageProps) {
 
   return (
     <div className="space-y-6">
-      <div
-        role="tablist"
-        aria-label={t.selectAriaLabel}
-        className="sticky top-4 z-30 grid grid-cols-2 gap-1.5 rounded-2xl border border-zinc-200/90 bg-white/85 p-2 shadow-lg shadow-zinc-200/60 backdrop-blur-md sm:grid-cols-3 dark:border-zinc-800/90 dark:bg-zinc-950/85 dark:shadow-2xl dark:shadow-black/50"
-      >
-        {projects.map((project) => {
-          const isSelected = project.slug === activeSlug
-
-          return (
-            <button
-              key={project.slug}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => scrollToProject(project.slug)}
-              className={`relative min-w-0 cursor-pointer rounded-xl px-3 py-2 text-start transition-colors ${
-                isSelected
-                  ? 'text-zinc-900 dark:text-zinc-100'
-                  : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
-              }`}
-            >
-              {isSelected && (
-                <motion.div
-                  layoutId="activeProjectPill"
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-xl border border-zinc-300 bg-zinc-100 dark:border-zinc-700/80 dark:bg-zinc-800/90"
-                />
-              )}
-              <div className="relative z-10 flex min-w-0 items-center gap-2">
-                <span className="shrink-0 font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                  {String(project.order).padStart(2, '0')}
-                </span>
-                <span className="truncate text-xs font-medium sm:text-sm">
-                  {project.title}
-                </span>
-              </div>
-            </button>
-          )
-        })}
-      </div>
+      <ProjectCarousel
+        lang={lang}
+        projects={projects}
+        activeSlug={activeSlug}
+        onSelectProject={scrollToProject}
+      />
 
       <section aria-label={t.stageAriaLabel} className="space-y-4 pb-16">
         {projects.map((project, index) => {

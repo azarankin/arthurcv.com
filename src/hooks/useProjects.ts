@@ -15,6 +15,7 @@ export interface ProjectItem {
   stack: string[]
   metrics: ProjectMetric[]
   githubUrl: string
+  thumbnail?: string
   summary: string
   content: string
 }
@@ -194,6 +195,7 @@ function loadProjects(lang: Lang): ProjectItem[] {
           : [],
         metrics: normalizeMetrics(metricsRaw),
         githubUrl: typeof data.githubUrl === 'string' ? data.githubUrl : '',
+        thumbnail: typeof data.thumbnail === 'string' ? data.thumbnail : undefined,
         summary: pickLocalizedString(data, 'summary', lang),
         content: splitLocalizedBody(content, lang),
       }

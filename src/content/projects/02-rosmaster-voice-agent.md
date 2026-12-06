@@ -1,5 +1,6 @@
 ---
 order: 2
+thumbnail: "/thumbnails/02-rosmaster.svg"
 hardware: "NVIDIA Jetson Orin NX + Rosmaster X3 Plus"
 stack:
   - "NVIDIA Jetson Orin NX"

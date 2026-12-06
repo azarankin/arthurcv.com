@@ -1,5 +1,6 @@
 ---
 order: 1
+thumbnail: "/thumbnails/01-mcmt.svg"
 hardware: "Edge GPU / NVIDIA DeepStream Pipeline"
 stack:
   - "NVIDIA DeepStream"

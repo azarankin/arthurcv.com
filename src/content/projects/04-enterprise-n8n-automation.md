@@ -1,5 +1,6 @@
 ---
 order: 4
+thumbnail: "/thumbnails/04-n8n-telegram.svg"
 hardware: "Self-Hosted n8n Engine + Telegram Bot Gateway"
 stack:
   - "n8n"

@@ -1,5 +1,6 @@
 ---
 order: 6
+thumbnail: "/thumbnails/06-arthurcam.svg"
 hardware: "STM32F103RCT6 + 2-Axis Pan-Tilt + Sensors"
 stack:
   - "STM32F103RCT6"

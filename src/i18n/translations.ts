@@ -24,6 +24,8 @@ export interface Translations {
     repository: string
     nextProject: string
     backToTop: string
+    scrollLeft: string
+    scrollRight: string
     closeDrawer: string
     empty: string
   }
@@ -88,6 +90,8 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       repository: 'קוד מקור',
       nextProject: 'הפרויקט הבא',
       backToTop: 'חזרה לראש העמוד',
+      scrollLeft: 'גלול שמאלה בקרוסלה',
+      scrollRight: 'גלול ימינה בקרוסלה',
       closeDrawer: 'סגירה',
       empty: 'לא נמצאו פרויקטים.',
     },
@@ -186,6 +190,8 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       repository: 'Repository',
       nextProject: 'Next Project',
       backToTop: 'Back to Top',
+      scrollLeft: 'Scroll carousel left',
+      scrollRight: 'Scroll carousel right',
       closeDrawer: 'Close drawer',
       empty: 'No projects found.',
     },
