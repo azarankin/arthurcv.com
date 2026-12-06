@@ -1,7 +1,9 @@
 import { motion } from 'framer-motion'
 import { ArrowUpRight, Briefcase, Check, Copy, FolderGit2, Mail, MapPin } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { PROFILE_LINKS } from '../config/site'
 import { TRANSLATIONS, type Lang } from '../i18n/translations'
+import { UI_CLASSES } from '../styles/ui'
 
 interface ContactViewProps {
   lang: Lang
@@ -46,7 +48,7 @@ export function ContactView({ lang }: ContactViewProps) {
       animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
       exit={{ opacity: 0, filter: 'blur(8px)', y: -4 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
-      className="space-y-6 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-zinc-800/80 dark:bg-zinc-900/40 dark:shadow-none"
+      className={UI_CLASSES.sectionCard}
     >
       <div className="space-y-2 border-b border-zinc-200 pb-6 dark:border-zinc-800/80">
         <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
@@ -61,7 +63,7 @@ export function ContactView({ lang }: ContactViewProps) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-3 rounded-xl border border-zinc-200 bg-zinc-50/80 p-5 dark:border-zinc-800/80 dark:bg-zinc-950/60">
+        <div className={`space-y-3 ${UI_CLASSES.subCard}`}>
           <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
             <Mail className="h-4 w-4" aria-hidden="true" />
             <span className="font-mono text-xs uppercase tracking-wider">{t.emailLabel}</span>
@@ -85,7 +87,7 @@ export function ContactView({ lang }: ContactViewProps) {
           </button>
         </div>
 
-        <div className="space-y-3 rounded-xl border border-zinc-200 bg-zinc-50/80 p-5 dark:border-zinc-800/80 dark:bg-zinc-950/60">
+        <div className={`space-y-3 ${UI_CLASSES.subCard}`}>
           <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
             <MapPin className="h-4 w-4" aria-hidden="true" />
             <span className="font-mono text-xs uppercase tracking-wider">
@@ -106,10 +108,10 @@ export function ContactView({ lang }: ContactViewProps) {
 
         <div className="flex flex-wrap items-center gap-3">
           <a
-            href="https://www.linkedin.com/in/arthur-zarankin"
+            href={PROFILE_LINKS.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg border border-zinc-900 bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+            className={UI_CLASSES.btnPrimary}
           >
             <Briefcase className="h-4 w-4" aria-hidden="true" />
             <span>{heroT.linkedin}</span>
@@ -117,10 +119,10 @@ export function ContactView({ lang }: ContactViewProps) {
           </a>
 
           <a
-            href="https://github.com/azarankin"
+            href={PROFILE_LINKS.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/80"
+            className={UI_CLASSES.btnSecondary}
           >
             <FolderGit2 className="h-4 w-4" aria-hidden="true" />
             <span>{heroT.github}</span>

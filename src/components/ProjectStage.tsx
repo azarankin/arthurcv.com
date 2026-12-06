@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, ArrowUpRight, ChevronDown, Cpu, FileText, FolderGit
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useProjects, type ProjectItem } from '../hooks/useProjects'
 import { TRANSLATIONS, type Lang } from '../i18n/translations'
+import { UI_CLASSES } from '../styles/ui'
 import { ProjectCarousel } from './ProjectCarousel'
 import { ProjectDrawer } from './ProjectDrawer'
 
@@ -51,7 +52,7 @@ function ProjectFeedCard({
       }}
       id={`project-${project.slug}`}
       aria-label={project.title}
-      className={`scroll-mt-32 rounded-2xl transition-all duration-300 ${
+      className={`scroll-mt-48 rounded-2xl transition-all duration-300 ${
         isActive
           ? 'border-2 border-zinc-900 bg-white shadow-xl shadow-zinc-200/70 dark:border-zinc-200 dark:bg-zinc-900/95 dark:shadow-2xl dark:shadow-black/60'
           : 'border border-zinc-200/90 bg-white/75 opacity-80 hover:border-zinc-300 hover:opacity-100 dark:border-zinc-800/60 dark:bg-zinc-900/30 dark:opacity-75 dark:hover:border-zinc-700/70 dark:hover:opacity-95'
@@ -166,7 +167,7 @@ function ProjectFeedCard({
                     onClick={() => onNextClick(nextProjectSlug)}
                     aria-label={t.nextProject}
                     title={t.nextProject}
-                    className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white p-2.5 text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
+                    className={`${UI_CLASSES.btnSecondary} justify-center px-2.5 py-2.5`}
                   >
                     <ArrowDown className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -174,7 +175,7 @@ function ProjectFeedCard({
                   <button
                     type="button"
                     onClick={onBackToTopClick}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
+                    className={UI_CLASSES.btnSecondary}
                   >
                     <ArrowUp className="h-4 w-4" aria-hidden="true" />
                     <span>{t.backToTop}</span>
@@ -184,7 +185,7 @@ function ProjectFeedCard({
                 <button
                   type="button"
                   onClick={() => onOpenDrawer(project)}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-900 bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+                  className={UI_CLASSES.btnPrimary}
                 >
                   <FileText className="h-4 w-4" aria-hidden="true" />
                   <span>{t.architectureBenchmarks}</span>
@@ -195,7 +196,7 @@ function ProjectFeedCard({
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/80"
+                    className={UI_CLASSES.btnSecondary}
                   >
                     <FolderGit2 className="h-4 w-4" aria-hidden="true" />
                     <span>{t.repository}</span>
@@ -216,7 +217,7 @@ interface ProjectStageProps {
 }
 
 /**
- * Scroll-driven expandable project feed with sticky project tracker and localized drawer.
+ * Scroll-driven expandable project feed with sticky project carousel and localized drawer.
  */
 export function ProjectStage({ lang }: ProjectStageProps) {
   const projects = useProjects(lang)
@@ -314,7 +315,7 @@ export function ProjectStage({ lang }: ProjectStageProps) {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [drawerSlug])
 
-  const scrollToProject = (slug: string) => {
+  const navigateToTarget = (targetSlug: string, performScroll: () => void) => {
     if (scrollAlignTimerRef.current !== null) {
       window.clearTimeout(scrollAlignTimerRef.current)
     }
@@ -322,20 +323,12 @@ export function ProjectStage({ lang }: ProjectStageProps) {
       window.clearTimeout(scrollReleaseTimerRef.current)
     }
 
-    manualTargetRef.current = slug
-    setManualTargetSlug(slug)
-    setActiveSlug(slug)
+    manualTargetRef.current = targetSlug
+    setManualTargetSlug(targetSlug)
+    setActiveSlug(targetSlug)
 
-    const alignCard = () => {
-      const node = cardRefs.current[slug]
-      if (!node) return
-      node.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    }
-
-    alignCard()
-    scrollAlignTimerRef.current = window.setTimeout(() => {
-      alignCard()
-    }, 340)
+    performScroll()
+    scrollAlignTimerRef.current = window.setTimeout(performScroll, 340)
 
     scrollReleaseTimerRef.current = window.setTimeout(() => {
       manualTargetRef.current = null
@@ -343,30 +336,18 @@ export function ProjectStage({ lang }: ProjectStageProps) {
     }, 1050)
   }
 
+  const scrollToProject = (slug: string) => {
+    navigateToTarget(slug, () => {
+      cardRefs.current[slug]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    })
+  }
+
   const scrollToTopAndFocusFirst = () => {
     const firstSlug = projects[0]?.slug
     if (!firstSlug) return
-
-    if (scrollAlignTimerRef.current !== null) {
-      window.clearTimeout(scrollAlignTimerRef.current)
-    }
-    if (scrollReleaseTimerRef.current !== null) {
-      window.clearTimeout(scrollReleaseTimerRef.current)
-    }
-
-    manualTargetRef.current = firstSlug
-    setManualTargetSlug(firstSlug)
-    setActiveSlug(firstSlug)
-
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-    scrollAlignTimerRef.current = window.setTimeout(() => {
+    navigateToTarget(firstSlug, () => {
       window.scrollTo({ top: 0, behavior: 'smooth' })
-    }, 340)
-
-    scrollReleaseTimerRef.current = window.setTimeout(() => {
-      manualTargetRef.current = null
-      setManualTargetSlug(null)
-    }, 1050)
+    })
   }
 
   if (projects.length === 0) {

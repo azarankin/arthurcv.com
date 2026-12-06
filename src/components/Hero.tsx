@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion'
 import { FileText, Languages, Layers, Mail, Moon, Sun } from 'lucide-react'
+import type { ThemeMode } from '../hooks/useTheme'
 import { TRANSLATIONS, type Lang } from '../i18n/translations'
+import { UI_CLASSES } from '../styles/ui'
 
 export type ViewMode = 'projects' | 'cv' | 'contact'
-export type ThemeMode = 'dark' | 'light'
 
 interface HeroProps {
   lang: Lang
@@ -63,7 +64,7 @@ export function Hero({
           type="button"
           onClick={onToggleLang}
           aria-label={lang === 'he' ? 'Switch language to English' : 'החלף שפה לעברית'}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition-colors hover:border-zinc-400 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
+          className={UI_CLASSES.btnSecondary}
         >
           <Languages className="h-4 w-4 text-zinc-600 dark:text-zinc-300" aria-hidden="true" />
           <span>{t.langSwitchLabel}</span>
@@ -72,7 +73,7 @@ export function Hero({
         <button
           type="button"
           onClick={() => onSelectView(cvButtonTarget)}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-900 bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+          className={UI_CLASSES.btnPrimary}
         >
           <CvIcon className="h-4 w-4" aria-hidden="true" />
           <span>{cvButtonLabel}</span>
@@ -81,7 +82,7 @@ export function Hero({
         <button
           type="button"
           onClick={() => onSelectView(contactButtonTarget)}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/80"
+          className={UI_CLASSES.btnSecondary}
         >
           <ContactIcon className="h-4 w-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
           <span>{contactButtonLabel}</span>

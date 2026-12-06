@@ -2,35 +2,17 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, Briefcase, FileDown, FolderGit2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { ContactView } from './components/ContactView'
-import { Hero, type ThemeMode, type ViewMode } from './components/Hero'
+import { Hero, type ViewMode } from './components/Hero'
 import { InteractiveCV } from './components/InteractiveCV'
 import { ProjectStage } from './components/ProjectStage'
+import { FOOTER_TECH_STACK, PROFILE_LINKS } from './config/site'
+import { useTheme } from './hooks/useTheme'
 import { TRANSLATIONS, type Lang } from './i18n/translations'
-
-const THEME_STORAGE_KEY = 'arthurcv-theme'
-
-const FOOTER_TECH_STACK = [
-  'C++20',
-  'CUDA',
-  'TensorRT',
-  'DeepStream',
-  'NVIDIA Jetson',
-  'OpenCV',
-  'ROS',
-  'Python',
-  'LangGraph',
-] as const
+import { UI_CLASSES } from './styles/ui'
 
 function App() {
   const [lang, setLang] = useState<Lang>('he')
-  const [theme, setTheme] = useState<ThemeMode>(() => {
-    if (typeof window === 'undefined') return 'light'
-    try {
-      return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light'
-    } catch {
-      return 'light'
-    }
-  })
+  const { theme, toggleTheme } = useTheme()
   const [activeView, setActiveView] = useState<ViewMode>('projects')
   const stageRef = useRef<HTMLElement | null>(null)
 
@@ -43,23 +25,8 @@ function App() {
     document.documentElement.dir = dir
   }, [lang, dir])
 
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
-  }, [theme])
-
   const handleToggleLang = () => {
     setLang((prev) => (prev === 'he' ? 'en' : 'he'))
-  }
-
-  const handleToggleTheme = () => {
-    const nextTheme: ThemeMode = theme === 'dark' ? 'light' : 'dark'
-    setTheme(nextTheme)
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme)
-    } catch {
-      // Ignore storage access restrictions
-    }
-    document.documentElement.classList.toggle('dark', nextTheme === 'dark')
   }
 
   const handleSelectView = (nextView: ViewMode) => {
@@ -71,7 +38,7 @@ function App() {
   const footerActions = [
     {
       label: heroT.github,
-      href: 'https://github.com/azarankin',
+      href: PROFILE_LINKS.github,
       icon: FolderGit2,
       external: true,
       download: false,
@@ -79,7 +46,7 @@ function App() {
     },
     {
       label: heroT.linkedin,
-      href: 'https://www.linkedin.com/in/arthur-zarankin',
+      href: PROFILE_LINKS.linkedin,
       icon: Briefcase,
       external: true,
       download: false,
@@ -87,7 +54,7 @@ function App() {
     },
     {
       label: heroT.downloadCv,
-      href: '/Arthur_Zarankin_CV.pdf',
+      href: PROFILE_LINKS.cvPdf,
       icon: FileDown,
       external: false,
       download: true,
@@ -106,7 +73,7 @@ function App() {
         theme={theme}
         activeView={activeView}
         onToggleLang={handleToggleLang}
-        onToggleTheme={handleToggleTheme}
+        onToggleTheme={toggleTheme}
         onSelectView={handleSelectView}
       />
 
@@ -166,12 +133,8 @@ function App() {
                   href={action.href}
                   target={action.external ? '_blank' : undefined}
                   rel={action.external ? 'noopener noreferrer' : undefined}
-                  download={action.download ? true : undefined}
-                  className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
-                    action.primary
-                      ? 'border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800 dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white'
-                      : 'border-zinc-200 bg-white text-zinc-800 hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/80'
-                  }`}
+                  download={action.download ? PROFILE_LINKS.cvFileName : undefined}
+                  className={action.primary ? UI_CLASSES.btnPrimary : UI_CLASSES.btnSecondary}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                   <span>{action.label}</span>
@@ -186,11 +149,7 @@ function App() {
 
         <ul aria-label={footerT.techAriaLabel} className="flex flex-wrap gap-2">
           {FOOTER_TECH_STACK.map((tech) => (
-            <li
-              key={tech}
-              dir="ltr"
-              className="rounded-full border border-zinc-200 bg-white px-3 py-1 font-mono text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300"
-            >
+            <li key={tech} dir="ltr" className={UI_CLASSES.pill}>
               {tech}
             </li>
           ))}
