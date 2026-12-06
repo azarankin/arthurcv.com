@@ -12,6 +12,8 @@ export interface Translations {
     switchToCv: string
     switchToProjects: string
     contact: string
+    switchToLight: string
+    switchToDark: string
   }
   projects: {
     selectAriaLabel: string
@@ -74,6 +76,8 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       switchToCv: 'קורות חיים',
       switchToProjects: 'צפה בפרויקטים',
       contact: 'צרו קשר',
+      switchToLight: 'מצב בהיר',
+      switchToDark: 'מצב כהה',
     },
     projects: {
       selectAriaLabel: 'בחירת פרויקט',
@@ -170,6 +174,8 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       switchToCv: 'Interactive CV',
       switchToProjects: 'View Projects',
       contact: 'Contact',
+      switchToLight: 'Light Mode',
+      switchToDark: 'Dark Mode',
     },
     projects: {
       selectAriaLabel: 'Select project',

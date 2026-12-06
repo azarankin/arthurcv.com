@@ -2,10 +2,12 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, Briefcase, FileDown, FolderGit2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { ContactView } from './components/ContactView'
-import { Hero, type ViewMode } from './components/Hero'
+import { Hero, type ThemeMode, type ViewMode } from './components/Hero'
 import { InteractiveCV } from './components/InteractiveCV'
 import { ProjectStage } from './components/ProjectStage'
 import { TRANSLATIONS, type Lang } from './i18n/translations'
+
+const THEME_STORAGE_KEY = 'arthurcv-theme'
 
 const FOOTER_TECH_STACK = [
   'C++20',
@@ -21,6 +23,14 @@ const FOOTER_TECH_STACK = [
 
 function App() {
   const [lang, setLang] = useState<Lang>('he')
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    if (typeof window === 'undefined') return 'light'
+    try {
+      return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light'
+    } catch {
+      return 'light'
+    }
+  })
   const [activeView, setActiveView] = useState<ViewMode>('projects')
   const stageRef = useRef<HTMLElement | null>(null)
 
@@ -33,8 +43,23 @@ function App() {
     document.documentElement.dir = dir
   }, [lang, dir])
 
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+  }, [theme])
+
   const handleToggleLang = () => {
     setLang((prev) => (prev === 'he' ? 'en' : 'he'))
+  }
+
+  const handleToggleTheme = () => {
+    const nextTheme: ThemeMode = theme === 'dark' ? 'light' : 'dark'
+    setTheme(nextTheme)
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme)
+    } catch {
+      // Ignore storage access restrictions
+    }
+    document.documentElement.classList.toggle('dark', nextTheme === 'dark')
   }
 
   const handleSelectView = (nextView: ViewMode) => {
@@ -74,12 +99,14 @@ function App() {
     <div
       dir={dir}
       lang={lang}
-      className="min-h-screen bg-[#09090b] text-[#f4f4f5] px-4 pb-16 sm:px-6"
+      className="min-h-screen bg-zinc-50 text-zinc-900 transition-colors duration-300 dark:bg-[#09090b] dark:text-[#f4f4f5] px-4 pb-16 sm:px-6"
     >
       <Hero
         lang={lang}
+        theme={theme}
         activeView={activeView}
         onToggleLang={handleToggleLang}
+        onToggleTheme={handleToggleTheme}
         onSelectView={handleSelectView}
       />
 
@@ -125,7 +152,7 @@ function App() {
 
       <footer className="mx-auto mt-16 w-full max-w-4xl space-y-6 pt-4 pb-8">
         <div className="space-y-4">
-          <p className="text-sm leading-relaxed text-zinc-400 sm:text-base">
+          <p className="text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
             {heroT.background}
           </p>
 
@@ -142,8 +169,8 @@ function App() {
                   download={action.download ? true : undefined}
                   className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
                     action.primary
-                      ? 'border-zinc-200 bg-zinc-100 text-zinc-950 hover:bg-white'
-                      : 'border-zinc-800 bg-zinc-900/80 text-zinc-200 hover:border-zinc-700 hover:bg-zinc-800/80'
+                      ? 'border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800 dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white'
+                      : 'border-zinc-200 bg-white text-zinc-800 hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/80'
                   }`}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -162,7 +189,7 @@ function App() {
             <li
               key={tech}
               dir="ltr"
-              className="rounded-full border border-zinc-800 bg-zinc-900/70 px-3 py-1 font-mono text-xs text-zinc-300"
+              className="rounded-full border border-zinc-200 bg-white px-3 py-1 font-mono text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300"
             >
               {tech}
             </li>

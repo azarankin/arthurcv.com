@@ -1,19 +1,9 @@
 import { AnimatePresence, motion, useInView } from 'framer-motion'
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpRight,
-  ChevronDown,
-  Cpu,
-  FileText,
-  FolderGit2,
-  X,
-} from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpRight, ChevronDown, Cpu, FileText, FolderGit2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-import ReactMarkdown from 'react-markdown'
 import { useProjects, type ProjectItem } from '../hooks/useProjects'
 import { TRANSLATIONS, type Lang } from '../i18n/translations'
+import { ProjectDrawer } from './ProjectDrawer'
 
 interface ProjectFeedCardProps {
   lang: Lang
@@ -62,8 +52,8 @@ function ProjectFeedCard({
       aria-label={project.title}
       className={`scroll-mt-32 rounded-2xl transition-all duration-300 ${
         isActive
-          ? 'border-2 border-zinc-200 bg-zinc-900/95 shadow-2xl shadow-black/60'
-          : 'border border-zinc-800/60 bg-zinc-900/30 opacity-75 hover:border-zinc-700/70 hover:opacity-95'
+          ? 'border-2 border-zinc-900 bg-white shadow-xl shadow-zinc-200/70 dark:border-zinc-200 dark:bg-zinc-900/95 dark:shadow-2xl dark:shadow-black/60'
+          : 'border border-zinc-200/90 bg-white/75 opacity-80 hover:border-zinc-300 hover:opacity-100 dark:border-zinc-800/60 dark:bg-zinc-900/30 dark:opacity-75 dark:hover:border-zinc-700/70 dark:hover:opacity-95'
       }`}
     >
       <div
@@ -81,12 +71,12 @@ function ProjectFeedCard({
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">
+            <span className="font-mono text-xs uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
               {t.projectLabel} {String(project.order).padStart(2, '0')}
             </span>
             <ChevronDown
-              className={`h-3.5 w-3.5 text-zinc-500 transition-transform duration-300 ${
-                isActive ? 'rotate-180 text-zinc-200' : ''
+              className={`h-3.5 w-3.5 text-zinc-400 transition-transform duration-300 dark:text-zinc-500 ${
+                isActive ? 'rotate-180 text-zinc-900 dark:text-zinc-200' : ''
               }`}
               aria-hidden="true"
             />
@@ -95,19 +85,22 @@ function ProjectFeedCard({
           {project.hardware && (
             <span
               dir="ltr"
-              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-950/70 px-3 py-1 font-mono text-xs text-zinc-300"
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-100 px-3 py-1 font-mono text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-300"
             >
-              <Cpu className="h-3.5 w-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
+              <Cpu
+                className="h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-400"
+                aria-hidden="true"
+              />
               <span className="truncate">{project.hardware}</span>
             </span>
           )}
         </div>
 
         <div className="mt-3 space-y-1.5">
-          <h2 className="text-xl font-semibold tracking-tight text-zinc-100 sm:text-2xl">
+          <h2 className="text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl dark:text-zinc-100">
             {project.title}
           </h2>
-          <p className="text-sm leading-relaxed text-zinc-400 sm:text-base">
+          <p className="text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
             {project.subtitle}
           </p>
         </div>
@@ -123,18 +116,20 @@ function ProjectFeedCard({
             transition={{ duration: 0.3, ease: 'easeOut' }}
             className="overflow-hidden"
           >
-            <div className="space-y-5 border-t border-zinc-800/70 px-5 pt-5 pb-6 sm:px-7 sm:pb-7">
+            <div className="space-y-5 border-t border-zinc-200/80 px-5 pt-5 pb-6 sm:px-7 sm:pb-7 dark:border-zinc-800/70">
               {project.metrics.length > 0 && (
                 <div className="grid gap-3 sm:grid-cols-3">
                   {project.metrics.map((metric) => (
                     <div
                       key={metric.label}
-                      className="rounded-xl border border-zinc-800/80 bg-zinc-950/60 p-4"
+                      className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800/80 dark:bg-zinc-950/60"
                     >
                       <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
                         {metric.label}
                       </p>
-                      <p className="mt-1 text-sm font-medium text-zinc-100">{metric.value}</p>
+                      <p className="mt-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                        {metric.value}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -146,7 +141,7 @@ function ProjectFeedCard({
                     <li
                       key={tech}
                       dir="ltr"
-                      className="rounded-full border border-zinc-800 bg-zinc-900/80 px-3 py-1 font-mono text-xs text-zinc-300"
+                      className="rounded-full border border-zinc-200 bg-zinc-100 px-3 py-1 font-mono text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-300"
                     >
                       {tech}
                     </li>
@@ -155,7 +150,7 @@ function ProjectFeedCard({
               )}
 
               {project.summary && (
-                <div className="rounded-xl border border-zinc-800/70 bg-zinc-950/40 p-4 text-sm leading-relaxed text-zinc-300">
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50/90 p-4 text-sm leading-relaxed text-zinc-700 dark:border-zinc-800/70 dark:bg-zinc-950/40 dark:text-zinc-300">
                   <p className="mb-1.5 font-mono text-[11px] uppercase tracking-wider text-zinc-500">
                     {t.architectureSummary}
                   </p>
@@ -170,7 +165,7 @@ function ProjectFeedCard({
                     onClick={() => onNextClick(nextProjectSlug)}
                     aria-label={t.nextProject}
                     title={t.nextProject}
-                    className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900/80 p-2.5 text-zinc-200 transition-colors hover:border-zinc-600 hover:bg-zinc-800"
+                    className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white p-2.5 text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
                   >
                     <ArrowDown className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -178,7 +173,7 @@ function ProjectFeedCard({
                   <button
                     type="button"
                     onClick={onBackToTopClick}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/80 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:bg-zinc-800"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
                   >
                     <ArrowUp className="h-4 w-4" aria-hidden="true" />
                     <span>{t.backToTop}</span>
@@ -188,7 +183,7 @@ function ProjectFeedCard({
                 <button
                   type="button"
                   onClick={() => onOpenDrawer(project)}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-100 px-4 py-2 text-sm font-medium text-zinc-950 transition-colors hover:bg-white"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-900 bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
                 >
                   <FileText className="h-4 w-4" aria-hidden="true" />
                   <span>{t.architectureBenchmarks}</span>
@@ -199,7 +194,7 @@ function ProjectFeedCard({
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/80 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800/80"
+                    className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/80"
                   >
                     <FolderGit2 className="h-4 w-4" aria-hidden="true" />
                     <span>{t.repository}</span>
@@ -220,7 +215,7 @@ interface ProjectStageProps {
 }
 
 /**
- * Scroll-driven expandable project feed with sticky project tracker and localized architecture drawer.
+ * Scroll-driven expandable project feed with sticky project tracker and localized drawer.
  */
 export function ProjectStage({ lang }: ProjectStageProps) {
   const projects = useProjects(lang)
@@ -363,7 +358,6 @@ export function ProjectStage({ lang }: ProjectStageProps) {
     setActiveSlug(firstSlug)
 
     window.scrollTo({ top: 0, behavior: 'smooth' })
-    // Re-issue smooth scroll after the 300ms card collapse/expand finishes so scrollHeight clamping cannot cancel the upward scroll.
     scrollAlignTimerRef.current = window.setTimeout(() => {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }, 340)
@@ -376,147 +370,18 @@ export function ProjectStage({ lang }: ProjectStageProps) {
 
   if (projects.length === 0) {
     return (
-      <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-8 text-sm text-zinc-400">
+      <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-sm text-zinc-600 dark:border-zinc-800/80 dark:bg-zinc-900/40 dark:text-zinc-400">
         {t.empty}
       </div>
     )
   }
-
-  const isRtl = lang === 'he'
-
-  const drawerMarkup = (
-    <AnimatePresence>
-      {drawerProject && (
-        <div
-          dir={isRtl ? 'rtl' : 'ltr'}
-          lang={lang}
-          className="fixed inset-0 z-50 flex justify-end"
-        >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setDrawerSlug(null)}
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
-            aria-hidden="true"
-          />
-
-          <motion.aside
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${drawerProject.title} ${t.architectureBenchmarks}`}
-            initial={{ x: isRtl ? '-100%' : '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: isRtl ? '-100%' : '100%' }}
-            transition={{ type: 'spring', stiffness: 360, damping: 36 }}
-            className={`relative z-10 h-full w-full max-w-2xl overflow-y-auto bg-zinc-950 p-5 shadow-2xl sm:p-8 ${
-              isRtl ? 'border-e border-zinc-800' : 'border-s border-zinc-800'
-            }`}
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-zinc-800 pb-5">
-              <div className="min-w-0 space-y-1">
-                <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
-                  {t.architectureBenchmarks}
-                </p>
-                <h3 className="text-lg font-semibold text-zinc-100 sm:text-xl">
-                  {drawerProject.title}
-                </h3>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setDrawerSlug(null)}
-                aria-label={t.closeDrawer}
-                className="shrink-0 cursor-pointer rounded-lg border border-zinc-800 bg-zinc-900 p-2 text-zinc-400 transition-colors hover:border-zinc-700 hover:text-zinc-100"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="mt-6 space-y-4 text-sm leading-relaxed text-zinc-300">
-              <ReactMarkdown
-                components={{
-                  h2: ({ children }) => (
-                    <h4 className="mt-6 border-b border-zinc-800/80 pb-2 text-base font-semibold text-zinc-100 first:mt-0">
-                      {children}
-                    </h4>
-                  ),
-                  h3: ({ children }) => (
-                    <h5 className="mt-4 text-sm font-semibold text-zinc-200">{children}</h5>
-                  ),
-                  p: ({ children }) => (
-                    <p className="text-sm leading-relaxed text-zinc-300">{children}</p>
-                  ),
-                  ul: ({ children }) => (
-                    <ul className="list-disc space-y-2 ps-5 text-zinc-300">{children}</ul>
-                  ),
-                  ol: ({ children }) => (
-                    <ol className="list-decimal space-y-2 ps-5 text-zinc-300">{children}</ol>
-                  ),
-                  li: ({ children }) => <li className="leading-relaxed">{children}</li>,
-                  strong: ({ children }) => (
-                    <strong className="font-semibold text-zinc-100">{children}</strong>
-                  ),
-                  pre: ({ children }) => (
-                    <pre
-                      dir="ltr"
-                      className="my-4 overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/90 p-4 font-mono text-xs leading-relaxed text-zinc-200 [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit"
-                    >
-                      {children}
-                    </pre>
-                  ),
-                  code: ({ children }) => (
-                    <code
-                      dir="ltr"
-                      className="rounded border border-zinc-800 bg-zinc-900 px-1.5 py-0.5 font-mono text-xs text-zinc-200"
-                    >
-                      {children}
-                    </code>
-                  ),
-                  table: ({ children }) => (
-                    <div className="my-4 w-full overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/50">
-                      <table className="w-full border-collapse text-start text-xs sm:text-sm">
-                        {children}
-                      </table>
-                    </div>
-                  ),
-                  thead: ({ children }) => (
-                    <thead className="border-b border-zinc-800 bg-zinc-900/90 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                      {children}
-                    </thead>
-                  ),
-                  tbody: ({ children }) => (
-                    <tbody className="divide-y divide-zinc-800/70">{children}</tbody>
-                  ),
-                  tr: ({ children }) => (
-                    <tr className="transition-colors hover:bg-zinc-900/40">{children}</tr>
-                  ),
-                  th: ({ children }) => (
-                    <th className="whitespace-nowrap px-4 py-2.5 font-medium text-zinc-200">
-                      {children}
-                    </th>
-                  ),
-                  td: ({ children }) => (
-                    <td className="px-4 py-2.5 text-zinc-300">{children}</td>
-                  ),
-                }}
-              >
-                {drawerProject.content}
-              </ReactMarkdown>
-            </div>
-          </motion.aside>
-        </div>
-      )}
-    </AnimatePresence>
-  )
 
   return (
     <div className="space-y-6">
       <div
         role="tablist"
         aria-label={t.selectAriaLabel}
-        className="sticky top-4 z-30 grid grid-cols-2 gap-1.5 rounded-2xl border border-zinc-800/90 bg-zinc-950/85 p-2 shadow-2xl shadow-black/50 backdrop-blur-md sm:grid-cols-3"
+        className="sticky top-4 z-30 grid grid-cols-2 gap-1.5 rounded-2xl border border-zinc-200/90 bg-white/85 p-2 shadow-lg shadow-zinc-200/60 backdrop-blur-md sm:grid-cols-3 dark:border-zinc-800/90 dark:bg-zinc-950/85 dark:shadow-2xl dark:shadow-black/50"
       >
         {projects.map((project) => {
           const isSelected = project.slug === activeSlug
@@ -529,18 +394,20 @@ export function ProjectStage({ lang }: ProjectStageProps) {
               aria-selected={isSelected}
               onClick={() => scrollToProject(project.slug)}
               className={`relative min-w-0 cursor-pointer rounded-xl px-3 py-2 text-start transition-colors ${
-                isSelected ? 'text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
+                isSelected
+                  ? 'text-zinc-900 dark:text-zinc-100'
+                  : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
               }`}
             >
               {isSelected && (
                 <motion.div
                   layoutId="activeProjectPill"
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-xl border border-zinc-700/80 bg-zinc-800/90"
+                  className="absolute inset-0 rounded-xl border border-zinc-300 bg-zinc-100 dark:border-zinc-700/80 dark:bg-zinc-800/90"
                 />
               )}
               <div className="relative z-10 flex min-w-0 items-center gap-2">
-                <span className="shrink-0 font-mono text-xs text-zinc-400">
+                <span className="shrink-0 font-mono text-xs text-zinc-500 dark:text-zinc-400">
                   {String(project.order).padStart(2, '0')}
                 </span>
                 <span className="truncate text-xs font-medium sm:text-sm">
@@ -577,7 +444,11 @@ export function ProjectStage({ lang }: ProjectStageProps) {
         })}
       </section>
 
-      {typeof document !== 'undefined' ? createPortal(drawerMarkup, document.body) : null}
+      <ProjectDrawer
+        lang={lang}
+        project={drawerProject}
+        onClose={() => setDrawerSlug(null)}
+      />
     </div>
   )
 }
