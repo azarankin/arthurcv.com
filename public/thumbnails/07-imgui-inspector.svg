@@ -1,0 +1,301 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" fill="none">
+  <defs>
+    <linearGradient id="bg07" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070C16"/>
+      <stop offset="100%" stop-color="#0E1729"/>
+    </linearGradient>
+    <linearGradient id="plotFillCyan" x1="0" y1="270" x2="0" y2="354" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="plotFillEmerald" x1="0" y1="295" x2="0" y2="354" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="viewportSky" x1="0" y1="116" x2="0" y2="356" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1628"/>
+      <stop offset="52%" stop-color="#10223A"/>
+      <stop offset="100%" stop-color="#08111F"/>
+    </linearGradient>
+    <pattern id="grid07" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" stroke="#1E293B" stroke-width="0.6"/>
+    </pattern>
+  </defs>
+
+  <!-- Root Desktop / WebGL2 Application Window -->
+  <rect width="960" height="540" fill="url(#bg07)"/>
+  <rect width="960" height="540" fill="url(#grid07)" opacity="0.35"/>
+
+  <!-- Top Title Bar -->
+  <rect x="0" y="0" width="960" height="28" fill="#0D1525"/>
+  <line x1="0" y1="28" x2="960" y2="28" stroke="#1E293B" stroke-width="1"/>
+  <circle cx="16" cy="14" r="4.5" fill="#38BDF8"/>
+  <text x="480" y="18" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600" fill="#E2E8F0">
+    CUDA Vision &amp; Telemetry Inspector v2.4 (C++20 / CUDA / Dear ImGui)
+  </text>
+  <line x1="900" y1="14" x2="910" y2="14" stroke="#94A3B8" stroke-width="1.3"/>
+  <rect x="920" y="9" width="9" height="9" stroke="#94A3B8" stroke-width="1.2"/>
+  <path d="M939 9 L948 18 M948 9 L939 18" stroke="#94A3B8" stroke-width="1.3"/>
+
+  <!-- ImGui Menu Bar -->
+  <rect x="0" y="29" width="960" height="22" fill="#0A111F"/>
+  <line x1="0" y1="51" x2="960" y2="51" stroke="#1E293B" stroke-width="1"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#CBD5E1">
+    <text x="14" y="44">File</text>
+    <text x="56" y="44">Edit</text>
+    <text x="98" y="44">View</text>
+    <text x="142" y="44">Telemetry</text>
+    <text x="218" y="44">Docking</text>
+    <text x="280" y="44">Help</text>
+    <text x="946" y="44" text-anchor="end" fill="#34D399">● CUDA-GL Interop Active</text>
+  </g>
+
+  <!-- LEFT PANEL 1: SYSTEM CONTROLS -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <rect x="12" y="60" width="184" height="336" rx="6" fill="#0B1323" stroke="#243552" stroke-width="1.2"/>
+    <rect x="12" y="60" width="184" height="24" rx="6" fill="#15233C"/>
+    <rect x="12" y="76" width="184" height="8" fill="#15233C"/>
+    <text x="24" y="76" font-size="10.5" font-weight="700" fill="#BAE6FD">▾ SYSTEM CONTROLS</text>
+
+    <!-- Inference Threshold Slider -->
+    <text x="24" y="106" font-size="10" fill="#CBD5E1">Inference Threshold</text>
+    <text x="184" y="106" text-anchor="end" font-size="10" font-weight="700" fill="#38BDF8">0.55</text>
+    <rect x="24" y="114" width="160" height="14" rx="3" fill="#132038" stroke="#1E3A5F" stroke-width="1"/>
+    <rect x="24" y="114" width="90" height="14" rx="3" fill="#0284C7" opacity="0.65"/>
+    <rect x="108" y="113" width="8" height="16" rx="2" fill="#38BDF8"/>
+
+    <!-- NMS IoU Slider -->
+    <text x="24" y="152" font-size="10" fill="#CBD5E1">NMS IoU Threshold</text>
+    <text x="184" y="152" text-anchor="end" font-size="10" font-weight="700" fill="#34D399">0.45</text>
+    <rect x="24" y="160" width="160" height="14" rx="3" fill="#132038" stroke="#1E3A5F" stroke-width="1"/>
+    <rect x="24" y="160" width="74" height="14" rx="3" fill="#059669" opacity="0.7"/>
+    <rect x="92" y="159" width="8" height="16" rx="2" fill="#34D399"/>
+
+    <!-- Checkboxes -->
+    <rect x="24" y="192" width="13" height="13" rx="2.5" fill="#0284C7"/>
+    <path d="M27 198.5 L29.5 201 L34 195.5" stroke="#F8FAFC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="44" y="202" font-size="10" fill="#E2E8F0">CUDA-GL Interop</text>
+
+    <rect x="24" y="216" width="13" height="13" rx="2.5" fill="#0284C7"/>
+    <path d="M27 222.5 L29.5 225 L34 219.5" stroke="#F8FAFC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="44" y="226" font-size="10" fill="#E2E8F0">TensorRT FP16</text>
+
+    <rect x="24" y="240" width="13" height="13" rx="2.5" fill="#0284C7"/>
+    <path d="M27 246.5 L29.5 249 L34 243.5" stroke="#F8FAFC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="44" y="250" font-size="10" fill="#E2E8F0">Multi-Viewport</text>
+
+    <!-- Telemetry Interval Dropdown -->
+    <text x="24" y="280" font-size="10" fill="#94A3B8">Target Refresh</text>
+    <rect x="24" y="288" width="160" height="22" rx="4" fill="#132038" stroke="#243B61" stroke-width="1"/>
+    <text x="34" y="303" font-size="10" fill="#E2E8F0">120 FPS (8.3 ms)</text>
+    <text x="174" y="303" text-anchor="end" font-size="9.5" fill="#38BDF8">▾</text>
+
+    <!-- Action Buttons -->
+    <rect x="24" y="326" width="160" height="26" rx="4" fill="#0369A1" stroke="#38BDF8" stroke-width="1"/>
+    <text x="104" y="343" text-anchor="middle" font-size="10.5" font-weight="700" fill="#F8FAFC">PAUSE / RECORD</text>
+
+    <rect x="24" y="360" width="160" height="24" rx="4" fill="#111D32" stroke="#334155" stroke-width="1"/>
+    <text x="104" y="376" text-anchor="middle" font-size="10" fill="#94A3B8">EXPORT CSV TRACE</text>
+  </g>
+
+  <!-- LEFT PANEL 2: IMGUI DIAGNOSTICS -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <rect x="12" y="406" width="184" height="122" rx="6" fill="#0B1323" stroke="#243552" stroke-width="1.2"/>
+    <rect x="12" y="406" width="184" height="24" rx="6" fill="#15233C"/>
+    <rect x="12" y="422" width="184" height="8" fill="#15233C"/>
+    <text x="24" y="422" font-size="10.5" font-weight="700" fill="#BAE6FD">▾ IMGUI DIAGNOSTICS</text>
+
+    <text x="24" y="450" font-size="10" fill="#34D399" font-weight="700">0.14 ms / frame</text>
+    <text x="24" y="468" font-size="9.5" fill="#94A3B8">Draw Lists: 6 (Zero-Alloc)</text>
+    <text x="24" y="486" font-size="9.5" fill="#94A3B8">Backend: OpenGL / WebGL2</text>
+    <text x="24" y="504" font-size="9.5" fill="#7DD3FC">Target: Native + WASM</text>
+    <text x="24" y="520" font-size="9" fill="#64748B">Dear ImGui Docking v1.91</text>
+  </g>
+
+  <!-- CENTER TOP PANEL: GPU TELEMETRY & CUDA PROFILER -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <rect x="206" y="60" width="322" height="166" rx="6" fill="#0B1323" stroke="#243552" stroke-width="1.2"/>
+    <rect x="206" y="60" width="322" height="24" rx="6" fill="#15233C"/>
+    <rect x="206" y="76" width="322" height="8" fill="#15233C"/>
+    <text x="218" y="76" font-size="10.5" font-weight="700" fill="#BAE6FD">▾ GPU TELEMETRY &amp; CUDA PROFILER</text>
+
+    <!-- Metrics Grid -->
+    <text x="218" y="103" font-size="10" fill="#CBD5E1">GPU Temp: <tspan fill="#34D399" font-weight="700">64°C</tspan></text>
+    <text x="378" y="103" font-size="10" fill="#CBD5E1">CUDA Cores: <tspan fill="#34D399" font-weight="700">84%</tspan></text>
+    <text x="218" y="120" font-size="10" fill="#CBD5E1">VRAM: <tspan fill="#38BDF8" font-weight="700">8.4 / 12.0 GB</tspan></text>
+    <text x="378" y="120" font-size="10" fill="#CBD5E1">Kernel FP16: <tspan fill="#38BDF8" font-weight="700">12.4 TFLOPS</tspan></text>
+
+    <!-- Kernel Profiler Table -->
+    <line x1="216" y1="130" x2="518" y2="130" stroke="#1E293B" stroke-width="1"/>
+    <text x="218" y="144" font-size="9.5" font-weight="700" fill="#94A3B8">Kernel Name</text>
+    <text x="430" y="144" text-anchor="end" font-size="9.5" font-weight="700" fill="#94A3B8">Exec Time</text>
+    <text x="514" y="144" text-anchor="end" font-size="9.5" font-weight="700" fill="#34D399">ACTIVE</text>
+
+    <rect x="216" y="151" width="302" height="20" rx="3" fill="#111E34"/>
+    <text x="222" y="164" font-size="10" fill="#E2E8F0">forward_pass_kernel</text>
+    <text x="430" y="164" text-anchor="end" font-size="10" fill="#38BDF8">0.34 ms</text>
+    <text x="512" y="164" text-anchor="end" font-size="9.5" fill="#34D399">OK</text>
+
+    <rect x="216" y="174" width="302" height="20" rx="3" fill="#0E192D"/>
+    <text x="222" y="187" font-size="10" fill="#E2E8F0">detect_objects_cuda</text>
+    <text x="430" y="187" text-anchor="end" font-size="10" fill="#38BDF8">0.89 ms</text>
+    <text x="512" y="187" text-anchor="end" font-size="9.5" fill="#34D399">OK</text>
+
+    <rect x="216" y="197" width="302" height="20" rx="3" fill="#111E34"/>
+    <text x="222" y="210" font-size="10" fill="#E2E8F0">nms_kernel</text>
+    <text x="430" y="210" text-anchor="end" font-size="10" fill="#38BDF8">0.12 ms</text>
+    <text x="512" y="210" text-anchor="end" font-size="9.5" fill="#34D399">OK</text>
+  </g>
+
+  <!-- CENTER BOTTOM PANEL: LATENCY & FRAME TIMES -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <rect x="206" y="236" width="322" height="160" rx="6" fill="#0B1323" stroke="#243552" stroke-width="1.2"/>
+    <rect x="206" y="236" width="322" height="24" rx="6" fill="#15233C"/>
+    <rect x="206" y="252" width="322" height="8" fill="#15233C"/>
+    <text x="218" y="252" font-size="10.5" font-weight="700" fill="#BAE6FD">▾ LATENCY &amp; FRAME TIMES</text>
+
+    <!-- Chart Frame -->
+    <rect x="224" y="270" width="292" height="88" rx="4" fill="#070E1A" stroke="#1E3A5F" stroke-width="1"/>
+    <line x1="224" y1="292" x2="516" y2="292" stroke="#162640" stroke-width="0.9"/>
+    <line x1="224" y1="314" x2="516" y2="314" stroke="#162640" stroke-width="0.9"/>
+    <line x1="224" y1="336" x2="516" y2="336" stroke="#162640" stroke-width="0.9"/>
+
+    <!-- Y-Axis Labels -->
+    <text x="220" y="276" text-anchor="end" font-size="8.5" fill="#64748B">8</text>
+    <text x="220" y="296" text-anchor="end" font-size="8.5" fill="#64748B">6</text>
+    <text x="220" y="318" text-anchor="end" font-size="8.5" fill="#64748B">4</text>
+    <text x="220" y="340" text-anchor="end" font-size="8.5" fill="#64748B">2</text>
+    <text x="220" y="358" text-anchor="end" font-size="8.5" fill="#64748B">0</text>
+
+    <!-- Total Frame-Time Curve (Cyan) -->
+    <path d="M225 338 L244 334 L264 339 L284 332 L304 336 L324 328 L342 284 L360 306 L380 302 L400 314 L420 310 L442 304 L462 318 L484 316 L515 314 L515 357 L225 357 Z" fill="url(#plotFillCyan)"/>
+    <path d="M225 338 L244 334 L264 339 L284 332 L304 336 L324 328 L342 284 L360 306 L380 302 L400 314 L420 310 L442 304 L462 318 L484 316 L515 314" stroke="#38BDF8" stroke-width="2" fill="none" stroke-linejoin="round"/>
+
+    <!-- CUDA Kernel Time Curve (Emerald) -->
+    <path d="M225 346 L264 345 L304 344 L342 326 L380 328 L420 332 L462 336 L515 335 L515 357 L225 357 Z" fill="url(#plotFillEmerald)"/>
+    <path d="M225 346 L264 345 L304 344 L342 326 L380 328 L420 332 L462 336 L515 335" stroke="#34D399" stroke-width="1.7" fill="none" stroke-linejoin="round"/>
+
+    <!-- Peak & Steady Badges -->
+    <rect x="230" y="275" width="76" height="16" rx="3" fill="#0B192E" stroke="#34D399" stroke-width="0.9"/>
+    <text x="268" y="286" text-anchor="middle" font-size="9.5" font-weight="700" fill="#34D399">FPS: 120.0</text>
+
+    <rect x="350" y="277" width="46" height="15" rx="3" fill="#0E1D34" stroke="#38BDF8" stroke-width="0.8"/>
+    <text x="373" y="288" text-anchor="middle" font-size="9" fill="#E0F2FE">7.2 ms</text>
+
+    <rect x="464" y="294" width="46" height="15" rx="3" fill="#0E1D34" stroke="#34D399" stroke-width="0.8"/>
+    <text x="487" y="305" text-anchor="middle" font-size="9" fill="#A7F3D0">4.8 ms</text>
+
+    <!-- Footer Metrics Strip -->
+    <rect x="224" y="366" width="90" height="20" rx="4" fill="#0E192D" stroke="#1E3A5F" stroke-width="1"/>
+    <text x="269" y="379" text-anchor="middle" font-size="9.5" fill="#CBD5E1">Jitter: <tspan fill="#34D399" font-weight="700">0.2ms</tspan></text>
+
+    <rect x="322" y="366" width="114" height="20" rx="4" fill="#0E192D" stroke="#1E3A5F" stroke-width="1"/>
+    <text x="379" y="379" text-anchor="middle" font-size="9.5" fill="#CBD5E1">Frame: <tspan fill="#38BDF8" font-weight="700">8.03ms</tspan></text>
+
+    <rect x="444" y="366" width="72" height="20" rx="4" fill="#0E192D" stroke="#1E3A5F" stroke-width="1"/>
+    <text x="480" y="379" text-anchor="middle" font-size="9.5" fill="#CBD5E1">UI: <tspan fill="#34D399" font-weight="700">0.14ms</tspan></text>
+  </g>
+
+  <!-- RIGHT PANEL: CV INSPECTOR LIVE VIEWPORT -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <rect x="538" y="60" width="410" height="336" rx="6" fill="#0B1323" stroke="#243552" stroke-width="1.2"/>
+    <rect x="538" y="60" width="410" height="24" rx="6" fill="#15233C"/>
+    <rect x="538" y="76" width="410" height="8" fill="#15233C"/>
+    <text x="550" y="76" font-size="10.5" font-weight="700" fill="#BAE6FD">▾ CV INSPECTOR — LIVE VIEWPORT</text>
+
+    <!-- Camera Dropdown Row -->
+    <rect x="550" y="92" width="212" height="20" rx="4" fill="#132038" stroke="#243B61" stroke-width="1"/>
+    <text x="558" y="106" font-size="9.5" fill="#E2E8F0">Front Wide 1080p (RTSP)</text>
+    <text x="752" y="106" text-anchor="end" font-size="9.5" fill="#38BDF8">▾</text>
+    <text x="774" y="106" font-size="9.5" fill="#94A3B8">Zero-Copy GL Texture</text>
+
+    <!-- Synthetic Roadway & Perspective Depth Grid Viewport -->
+    <rect x="550" y="118" width="386" height="238" rx="4" fill="url(#viewportSky)" stroke="#1E3A5F" stroke-width="1"/>
+
+    <!-- Horizon & Perspective Roadway Grid -->
+    <line x1="551" y1="224" x2="935" y2="224" stroke="#38BDF8" stroke-width="0.8" opacity="0.35"/>
+    <g stroke="#38BDF8" stroke-width="0.7" opacity="0.28">
+      <!-- Perspective Radial Lines from Vanishing Point (743, 212) -->
+      <line x1="743" y1="212" x2="551" y2="275"/>
+      <line x1="743" y1="212" x2="551" y2="335"/>
+      <line x1="743" y1="212" x2="615" y2="355"/>
+      <line x1="743" y1="212" x2="682" y2="355"/>
+      <line x1="743" y1="212" x2="743" y2="355"/>
+      <line x1="743" y1="212" x2="804" y2="355"/>
+      <line x1="743" y1="212" x2="871" y2="355"/>
+      <line x1="743" y1="212" x2="935" y2="335"/>
+      <line x1="743" y1="212" x2="935" y2="275"/>
+      <!-- Horizontal Depth Rings -->
+      <line x1="551" y1="242" x2="935" y2="242"/>
+      <line x1="551" y1="264" x2="935" y2="264"/>
+      <line x1="551" y1="290" x2="935" y2="290"/>
+      <line x1="551" y1="320" x2="935" y2="320"/>
+    </g>
+
+    <!-- Subtle Urban Silhouettes -->
+    <rect x="560" y="138" width="54" height="86" fill="#0D1C31" opacity="0.85"/>
+    <rect x="622" y="156" width="44" height="68" fill="#0F2038" opacity="0.8"/>
+    <rect x="838" y="132" width="88" height="92" fill="#0D1C31" opacity="0.85"/>
+
+    <!-- Vehicle 1 Silhouette + Bounding Box -->
+    <rect x="580" y="236" width="88" height="44" rx="8" fill="#162944" stroke="#334155" stroke-width="1"/>
+    <rect x="594" y="228" width="58" height="16" rx="5" fill="#1E3557"/>
+    <rect x="572" y="218" width="104" height="68" stroke="#38BDF8" stroke-width="2" fill="#38BDF8" fill-opacity="0.08"/>
+    <rect x="572" y="201" width="82" height="17" fill="#0284C7"/>
+    <text x="577" y="213" font-size="9.5" font-weight="700" fill="#F8FAFC">Car [94.5%]</text>
+
+    <!-- Vehicle 2 (Center Foreground) + Bounding Box -->
+    <rect x="694" y="244" width="106" height="54" rx="10" fill="#1A3254" stroke="#475569" stroke-width="1.2"/>
+    <rect x="710" y="232" width="74" height="18" rx="6" fill="#23416B"/>
+    <rect x="684" y="222" width="126" height="84" stroke="#38BDF8" stroke-width="2.2" fill="#38BDF8" fill-opacity="0.1"/>
+    <rect x="684" y="205" width="82" height="17" fill="#0284C7"/>
+    <text x="689" y="217" font-size="9.5" font-weight="700" fill="#F8FAFC">Car [96.8%]</text>
+
+    <!-- Traffic Sign + Bounding Box -->
+    <line x1="836" y1="154" x2="836" y2="230" stroke="#475569" stroke-width="2"/>
+    <rect x="822" y="148" width="28" height="28" rx="4" fill="#1E3A5F" stroke="#38BDF8" stroke-width="1.2"/>
+    <rect x="812" y="140" width="48" height="46" stroke="#34D399" stroke-width="2" fill="#34D399" fill-opacity="0.1"/>
+    <rect x="812" y="123" width="82" height="17" fill="#059669"/>
+    <text x="817" y="135" font-size="9.5" font-weight="700" fill="#F8FAFC">Sign [99.1%]</text>
+
+    <!-- Pedestrian Silhouette + Bounding Box -->
+    <circle cx="888" cy="236" r="6" fill="#334155"/>
+    <rect x="881" y="244" width="14" height="26" rx="4" fill="#334155"/>
+    <line x1="885" y1="270" x2="883" y2="294" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+    <line x1="891" y1="270" x2="893" y2="294" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+    <rect x="868" y="222" width="40" height="80" stroke="#34D399" stroke-width="2" fill="#34D399" fill-opacity="0.1"/>
+    <rect x="812" y="205" width="116" height="17" fill="#059669"/>
+    <text x="817" y="217" font-size="9.5" font-weight="700" fill="#F8FAFC">Pedestrian [88.2%]</text>
+
+    <!-- LiDAR / Feature Keypoints Overlay -->
+    <g fill="#38BDF8" opacity="0.85">
+      <circle cx="606" cy="248" r="1.8"/>
+      <circle cx="624" cy="252" r="1.8"/>
+      <circle cx="646" cy="245" r="1.8"/>
+      <circle cx="718" cy="258" r="2"/>
+      <circle cx="742" cy="264" r="2"/>
+      <circle cx="768" cy="256" r="2"/>
+      <circle cx="888" cy="254" r="1.8"/>
+    </g>
+
+    <!-- Viewport Telemetry Footer -->
+    <text x="552" y="374" font-size="10" font-weight="600" fill="#E2E8F0">1920x1080 @ 120 FPS</text>
+    <text x="552" y="389" font-size="9.5" fill="#94A3B8">Format: NV12 (CUDA Unified Memory)</text>
+    <text x="934" y="389" text-anchor="end" font-size="9.5" fill="#34D399">Zero-Copy Interop</text>
+  </g>
+
+  <!-- BOTTOM RIGHT PANEL: CONSOLE / CUDA LOG -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+    <rect x="206" y="406" width="742" height="122" rx="6" fill="#0B1323" stroke="#243552" stroke-width="1.2"/>
+    <rect x="206" y="406" width="742" height="24" rx="6" fill="#15233C"/>
+    <rect x="206" y="422" width="742" height="8" fill="#15233C"/>
+    <text x="218" y="422" font-size="10.5" font-weight="700" fill="#BAE6FD">▾ CONSOLE / RUNTIME LOG</text>
+
+    <g font-size="10">
+      <text x="220" y="449" fill="#64748B">[14:09:12] <tspan fill="#34D399" font-weight="700">[INFO]</tspan>  <tspan fill="#E2E8F0">CUDA Device 0: NVIDIA RTX / Jetson Orin initialized (FP16 TensorRT)</tspan></text>
+      <text x="220" y="469" fill="#64748B">[14:09:13] <tspan fill="#34D399" font-weight="700">[INFO]</tspan>  <tspan fill="#E2E8F0">Allocated 256 MB CUDA Unified Memory · OpenGL Interop texture bound</tspan></text>
+      <text x="220" y="489" fill="#64748B">[14:09:15] <tspan fill="#38BDF8" font-weight="700">[CUDA]</tspan>  <tspan fill="#CBD5E1">Kernel 'detect_objects_cuda' launched — Grid: (120, 1), Block: (256, 1, 1)</tspan></text>
+      <text x="220" y="509" fill="#64748B">[14:09:15] <tspan fill="#FBBF24" font-weight="700">[DEBUG]</tspan> <tspan fill="#CBD5E1">18 bounding boxes inferred in 1.35 ms · Dear ImGui render pass: 0.14 ms</tspan></text>
+    </g>
+  </g>
+</svg>

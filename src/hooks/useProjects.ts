@@ -1,22 +1,24 @@
 import { useMemo } from 'react'
 import type { Lang } from '../i18n/translations'
 
-export interface ProjectMetric {
-  label: string
-  value: string
-}
+export type ProjectMediaType = 'youtube' | 'pdf' | 'gif' | 'app'
 
 export interface ProjectItem {
   slug: string
+  order: number
   title: string
   subtitle: string
-  order: number
   hardware: string
   stack: string[]
-  metrics: ProjectMetric[]
-  githubUrl: string
   thumbnail?: string
-  summary: string
+  mediaType: ProjectMediaType
+  youtubeId?: string
+  gifUrl?: string
+  appUrl?: string
+  pdfHeUrl?: string
+  pdfEnUrl?: string
+  githubUrl: string
+  linkedinPostUrl?: string
   content: string
 }
 
@@ -26,6 +28,7 @@ const rawProjectModules = import.meta.glob<string>('../content/projects/*.md', {
   eager: true,
 })
 
+/** מסיר מרכאות עוטפות מערך מחרוזת בודד מתוך ה-Frontmatter. */
 function stripQuotes(value: string): string {
   const trimmed = value.trim()
   if (
@@ -37,8 +40,20 @@ function stripQuotes(value: string): string {
   return trimmed
 }
 
+/** מחלץ צמד מפתח-ערך משורת YAML פשוטה (`key: value`). */
+function parseYamlKeyValue(text: string): [string, string] | null {
+  const sepIndex = text.indexOf(':')
+  if (sepIndex === -1) return null
+  return [text.slice(0, sepIndex).trim(), text.slice(sepIndex + 1).trim()]
+}
+
+/** מחזיר מחרוזת לא ריקה או `undefined`. */
+function nonEmptyString(value: unknown): string | undefined {
+  return typeof value === 'string' && value.length > 0 ? value : undefined
+}
+
 /**
- * Lightweight browser-safe YAML frontmatter parser with no Node Buffer dependency.
+ * מפענח בלוק YAML Frontmatter בצורה בטוחה בדפדפן ללא תלות בספריות Node.
  */
 function parseFrontmatter(raw: string): {
   data: Record<string, unknown>
@@ -52,35 +67,19 @@ function parseFrontmatter(raw: string): {
 
   const [, yamlBlock, body] = match
   const data: Record<string, unknown> = {}
-  const lines = yamlBlock.split('\n')
-
   let currentKey: string | null = null
-  let currentObject: Record<string, string> | null = null
 
-  const flushPendingObject = () => {
-    if (currentKey && currentObject && Array.isArray(data[currentKey])) {
-      ;(data[currentKey] as unknown[]).push(currentObject)
-      currentObject = null
-    }
-  }
-
-  for (const line of lines) {
-    if (!line.trim() || line.trim().startsWith('#')) {
-      continue
-    }
+  for (const line of yamlBlock.split('\n')) {
+    const trimmed = line.trim()
+    if (!trimmed || trimmed.startsWith('#')) continue
 
     const indent = line.search(/\S/)
-    const trimmed = line.trim()
-
     if (indent === 0) {
-      flushPendingObject()
-      const sepIndex = trimmed.indexOf(':')
-      if (sepIndex === -1) continue
+      const pair = parseYamlKeyValue(trimmed)
+      if (!pair) continue
 
-      const key = trimmed.slice(0, sepIndex).trim()
-      const rawVal = trimmed.slice(sepIndex + 1).trim()
+      const [key, rawVal] = pair
       currentKey = key
-
       if (!rawVal) {
         data[key] = []
       } else if (/^-?\d+(\.\d+)?$/.test(rawVal)) {
@@ -91,121 +90,98 @@ function parseFrontmatter(raw: string): {
       continue
     }
 
-    if (!currentKey) continue
-
-    if (trimmed.startsWith('- ')) {
-      flushPendingObject()
+    if (currentKey && trimmed.startsWith('- ')) {
       if (!Array.isArray(data[currentKey])) {
         data[currentKey] = []
       }
-
-      const itemText = trimmed.slice(2).trim()
-      const colonIdx = itemText.indexOf(':')
-      if (colonIdx !== -1) {
-        const subKey = itemText.slice(0, colonIdx).trim()
-        const subVal = stripQuotes(itemText.slice(colonIdx + 1))
-        currentObject = { [subKey]: subVal }
-      } else {
-        ;(data[currentKey] as unknown[]).push(stripQuotes(itemText))
-      }
-      continue
-    }
-
-    if (currentObject) {
-      const colonIdx = trimmed.indexOf(':')
-      if (colonIdx !== -1) {
-        const subKey = trimmed.slice(0, colonIdx).trim()
-        const subVal = stripQuotes(trimmed.slice(colonIdx + 1))
-        currentObject[subKey] = subVal
-      }
+      ;(data[currentKey] as unknown[]).push(stripQuotes(trimmed.slice(2)))
     }
   }
 
-  flushPendingObject()
   return { data, content: body.trim() }
 }
 
-function normalizeMetrics(rawMetrics: unknown): ProjectMetric[] {
-  if (!Array.isArray(rawMetrics)) return []
-
-  return rawMetrics
-    .map((entry): ProjectMetric | null => {
-      if (typeof entry === 'object' && entry !== null) {
-        const record = entry as Record<string, unknown>
-        const label = typeof record.label === 'string' ? record.label : ''
-        const value = typeof record.value === 'string' ? record.value : ''
-        if (label || value) return { label, value }
-      }
-      if (typeof entry === 'string') {
-        const sep = entry.indexOf(':')
-        if (sep !== -1) {
-          return {
-            label: entry.slice(0, sep).trim(),
-            value: entry.slice(sep + 1).trim(),
-          }
-        }
-        return { label: 'Metric', value: entry }
-      }
-      return null
-    })
-    .filter((item): item is ProjectMetric => item !== null)
-}
-
-function splitLocalizedBody(body: string, lang: Lang): string {
-  const parts = body.split(/\n?^---EN---\n?/m)
-  const heBody = (parts[0] ?? '').trim()
-  const enBody = (parts[1] ?? heBody).trim()
-  return lang === 'en' ? enBody : heBody
-}
-
-function pickLocalizedString(
+/**
+ * בוחר שדה מתורגם לפי השפה הפעילה (he/en) עם נפילה אוטומטית לשפה החלופית.
+ */
+function resolveLocalizedString(
   data: Record<string, unknown>,
   keyBase: string,
   lang: Lang,
   fallback = '',
 ): string {
-  const primary = data[`${keyBase}_${lang}`]
-  if (typeof primary === 'string' && primary.length > 0) return primary
-
-  const secondary = data[`${keyBase}_${lang === 'he' ? 'en' : 'he'}`]
-  if (typeof secondary === 'string' && secondary.length > 0) return secondary
-
-  const plain = data[keyBase]
-  return typeof plain === 'string' ? plain : fallback
+  const fallbackLang: Lang = lang === 'he' ? 'en' : 'he'
+  return (
+    nonEmptyString(data[`${keyBase}_${lang}`]) ??
+    nonEmptyString(data[`${keyBase}_${fallbackLang}`]) ??
+    nonEmptyString(data[keyBase]) ??
+    fallback
+  )
 }
 
-function loadProjects(lang: Lang): ProjectItem[] {
-  return Object.entries(rawProjectModules)
-    .map(([path, raw]) => {
-      const { data, content } = parseFrontmatter(raw)
-      const slug = path.split('/').pop()?.replace(/\.md$/, '') ?? path
-      const metricsRaw =
-        data[`metrics_${lang}`] ??
-        data[`metrics_${lang === 'he' ? 'en' : 'he'}`] ??
-        data.metrics
-
-      return {
-        slug,
-        title: pickLocalizedString(data, 'title', lang, slug),
-        subtitle: pickLocalizedString(data, 'subtitle', lang),
-        order: typeof data.order === 'number' ? data.order : Number.MAX_SAFE_INTEGER,
-        hardware: typeof data.hardware === 'string' ? data.hardware : '',
-        stack: Array.isArray(data.stack)
-          ? data.stack.filter((item): item is string => typeof item === 'string')
-          : [],
-        metrics: normalizeMetrics(metricsRaw),
-        githubUrl: typeof data.githubUrl === 'string' ? data.githubUrl : '',
-        thumbnail: typeof data.thumbnail === 'string' ? data.thumbnail : undefined,
-        summary: pickLocalizedString(data, 'summary', lang),
-        content: splitLocalizedBody(content, lang),
-      }
-    })
-    .sort((a, b) => a.order - b.order)
+/** מפצל תוכן Markdown דו-לשוני סביב מפריד `---EN---` לפי השפה הפעילה. */
+function splitLocalizedBody(body: string, lang: Lang): string {
+  const [heSection = '', enSection] = body.split(/\n?^---EN---\n?/m)
+  return (lang === 'en' ? (enSection ?? heSection) : heSection).trim()
 }
 
 /**
- * Loads unified bilingual project markdown files and resolves fields for the active language.
+ * מפרסר קובץ פרויקט יחיד לאובייקט `ProjectItem` מסודר לפי חוזה ה-Frontmatter החדש.
+ */
+function parseProjectModule(path: string, raw: string, lang: Lang): ProjectItem {
+  const { data, content } = parseFrontmatter(raw)
+  const slug = path.split('/').pop()?.replace(/\.md$/, '') ?? path
+  const youtubeId = nonEmptyString(data.youtubeId)
+  const gifUrl = nonEmptyString(data.gifUrl)
+  const appUrl = nonEmptyString(data.appUrl)
+  const slugPrefixOrder = Number.parseInt(slug.match(/^(\d+)-/)?.[1] ?? '', 10)
+  const order =
+    typeof data.order === 'number'
+      ? data.order
+      : Number.isFinite(slugPrefixOrder)
+        ? slugPrefixOrder
+        : Number.MIN_SAFE_INTEGER
+  const mediaType: ProjectMediaType =
+    data.mediaType === 'youtube' && youtubeId
+      ? 'youtube'
+      : data.mediaType === 'gif' && gifUrl
+        ? 'gif'
+        : data.mediaType === 'app'
+          ? 'app'
+          : 'pdf'
+
+  return {
+    slug,
+    order,
+    title: resolveLocalizedString(data, 'title', lang, slug),
+    subtitle: resolveLocalizedString(data, 'subtitle', lang),
+    hardware: nonEmptyString(data.hardware) ?? '',
+    stack: Array.isArray(data.stack)
+      ? data.stack.filter((item): item is string => typeof item === 'string')
+      : [],
+    thumbnail: nonEmptyString(data.thumbnail),
+    mediaType,
+    youtubeId,
+    gifUrl,
+    appUrl,
+    pdfHeUrl: nonEmptyString(data.pdfHeUrl),
+    pdfEnUrl: nonEmptyString(data.pdfEnUrl),
+    githubUrl: nonEmptyString(data.githubUrl) ?? '',
+    linkedinPostUrl: nonEmptyString(data.linkedinPostUrl),
+    content: splitLocalizedBody(content, lang),
+  }
+}
+
+/**
+ * טוען וממיין את כל קובצי ה-Markdown של הפרויקטים בסדר יורד (Descending: 07 -> 01),
+ * כך שכל פרויקט חדש עם מספר גבוה יותר (08-, 09- וכו') מופיע אוטומטית ראשון בראש האתר ובקרוסלה.
  */
 export function useProjects(lang: Lang): ProjectItem[] {
-  return useMemo(() => loadProjects(lang), [lang])
+  return useMemo(
+    () =>
+      Object.entries(rawProjectModules)
+        .map(([path, raw]) => parseProjectModule(path, raw, lang))
+        .sort((a, b) => b.order - a.order || b.slug.localeCompare(a.slug)),
+    [lang],
+  )
 }

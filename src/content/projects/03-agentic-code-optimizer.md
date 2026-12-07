@@ -1,6 +1,9 @@
 ---
 order: 3
 thumbnail: "/thumbnails/03-optimizer.svg"
+mediaType: "pdf"
+pdfHeUrl: "/pdfs/sample-architecture-he.pdf"
+pdfEnUrl: "/pdfs/sample-architecture-en.pdf"
 hardware: "Dockerized Multi-Core & CUDA Target Runners"
 stack:
   - "Python"
@@ -11,61 +14,71 @@ stack:
   - "CUDA"
   - "OpenCV"
   - "DeepStream"
-githubUrl: "https://github.com/azarankin"
+githubUrl: "https://github.com/azarankin/"
 title_he: "Agentic Code Optimizer"
 title_en: "Agentic Code Optimizer"
 subtitle_he: "מערכת ריבוי-סוכנים ב-Python, LangGraph ו-SQLite לאופטימיזציית C++, CUDA, OpenCV ו-DeepStream מול Golden Outputs ב-Docker"
 subtitle_en: "Multi-agent Python, LangGraph, and SQLite system for automated C++, CUDA, OpenCV, and DeepStream optimization against Golden Outputs in Docker"
-summary_he: "מערכת ריבוי-סוכנים מבוססת Python, LangGraph ו-SQLite הסורקת ומבצעת אופטימיזציה אוטומטית של קוד C++, CUDA, OpenCV ו-DeepStream בתוך סביבות Docker מבודדות תוך אימות קשיח מול Golden Outputs."
-summary_en: "Multi-agent Python, LangGraph, and SQLite workflow that scans and optimizes C++, CUDA, OpenCV, and DeepStream code inside isolated Docker containers while enforcing strict Golden Output parity."
-metrics_he:
-  - label: "תזמור סוכנים"
-    value: "LangGraph State Machine"
-  - label: "אימות נכונות"
-    value: "Golden Output Parity"
-  - label: "בידוד הרצה"
-    value: "Isolated Docker Runners"
-metrics_en:
-  - label: "Orchestration"
-    value: "LangGraph State Machine"
-  - label: "Verification"
-    value: "Golden Output Parity"
-  - label: "Sandboxing"
-    value: "Isolated Docker Runners"
 ---
 
-## סקירת מערכת
+- **תזמור מבוסס מכונת מצבים**: סריקה ותכנון שיפורי קוד אוטומטיים ב-**Python** ו-**LangGraph** עבור מודולי **C++20**, **CUDA**, **OpenCV** ו-**DeepStream**.
+- **אכיפת Golden Output Parity**: דחייה אוטומטית של כל אופטימיזציה החורגת מהפלט המדויק של גרסת הבסיס.
+- **בידוד והדירות ב-Docker**: קימפול ומדידת זמני ריצה בקונטיינרים מבודדים בשילוב פרופיל **nsys / ncu** אמיתי.
+- **זיכרון ניסויים ב-SQLite**: תיעוד מלא של כל טלאי, שגיאת מהדר ושינוי בביצועים למניעת חזרה על ניסיונות כושלים.
 
-מערכת **ריבוי-סוכנים אוטונומית** הבנויה ב-**Python**, **LangGraph** ו-**SQLite** לניתוח, שיפור ואופטימיזציה של קוד ביצועים ב-**C++**, **CUDA**, **OpenCV** ו-**DeepStream** עם אימות דטרמיניסטי של נכונות התוצאות.
+## ארכיטקטורה וזרימת נתונים
 
-## ארכיטקטורת הזרימה
+![זרימת עבודה רב-סוכנית ב-LangGraph ובקרת Golden Outputs](/thumbnails/03-optimizer.svg)
 
-1. **סריקת מאגר ושמירת מצב**: מודולי קוד, אבחון קומפיילר וניסיונות אופטימיזציה קודמים נשמרים ב-**SQLite** לשמירת הקשר מתמשך בין איטרציות.
-2. **לולאת סוכנים ב-LangGraph**: סוכני תכנון, כתיבת טלאים ובקרת איכות מתואמים בגרף מצבים מכוון של **LangGraph** להצעת שיפורי זיכרון, קרנלים וצינור עיבוד.
-3. **בנייה והרצה בתוך Docker**: כל טלאי מועמד מתקמפל ומורץ בתוך קונטיינר **Docker** הדיר למניעת זליגה לסביבת המארח.
-4. **שער רגרסיה מול Golden Outputs**: פלטי הריצה מושווים מול **Golden Outputs** לפני קבלת כל אופטימיזציה.
+```text
+Source Repo ─▶ AST/Profiler Scan ─▶ LangGraph Planner ─▶ Patch Authoring
+       ─▶ Docker Build & Run ─▶ Golden Output Diff + nsys/ncu Gate ─▶ SQLite Commit
+```
 
-## דגשים הנדסיים
+1. **בניית בסיס השוואה (Baseline)**: הקוד המקורי מקומפל ומורץ בתוך קונטיינר **Docker** להפקת **Golden Outputs** ומדדי פרופיל בסיס (`nsys` / `ncu`).
+2. **לולאת שיפור ב-LangGraph**: סוכן התכנון מזהה צווארי בקבוק כגון העתקות זיכרון מיותרות או גישות לא מלוכדות ב-CUDA, וסוכן הכתיבה מפיק טלאי ממוקד.
+3. **אימות דטרמיניסטי ומדד זמן**: כל טלאי נבחן מול סף הסטייה של ה-Golden Outputs ומתועד ב-**SQLite** לפני אישור האצה.
 
-- **נכונות לפני מהירות**: פוסל אוטומטית כל שינוי אגרסיבי ב-C++ או ב-CUDA שסוטה מגבולות ה-Golden Outputs.
-- **תיעוד ניסויים מתמשך**: שומר diffs, לוגי קומפילציה ותוצאות בדיקה ב-SQLite לשחזור ומעקב מלא.
-- **כיסוי רב-שכבתי**: תומך ב-C++20, קרנלים של CUDA, עיבוד OpenCV ותצורות DeepStream בצורה אחידה.
+## אתגרים טכניים וצווארי בקבוק שנפתרו
+
+- **שינויי דיוק נומרי באופטימיזציה**: דגלי קומפילציה אגרסיביים או שינוי סדר חיבור בנקודה צפה עלולים לשבור פלטים; שער ה-Diff הדטרמיניסטי פוסל חריגות אוטומטית.
+- **מניעת לולאות כישלון של סוכנים**: רישום מצב הטלאים ושגיאות המהדר ב-**SQLite** מונע מהסוכן לשחזר אסטרטגיות שנכשלו ומאפשר שחזור הרצה.
+- **הפרדת סביבות ותלויות GPU**: שימוש בקונטיינרי **Docker** ייעודיים שומר על תלויות CUDA, OpenCV ו-DeepStream נקיות ונטולות התנגשויות.
+
+## מדדי ביצועים ואופטימיזציה
+
+- **Latency**: צמצום זמן ריצה של נתיבים חמים ב-C++ וקרנלים של CUDA המגובה במדידות פרופיילר אמיתיות.
+- **Throughput**: הרצה חוזרת מהירה של מועמדים הודות לשמירת מטמון שכבות בנייה ב-Docker.
+- **Memory Footprint**: זיהוי וסילוק העתקות host-device מיותרות והקצאות דינמיות בתוך לולאות.
 
 ---EN---
 
-## System Overview
+- **LangGraph State Machine**: Orchestrates multi-agent code analysis and patch synthesis in **Python** across **C++20**, **CUDA**, **OpenCV**, and **DeepStream**.
+- **Strict Golden Output Parity**: Automatically rejects any optimization patch that drifts outside exact numerical baseline tolerances.
+- **Isolated Docker Benchmarking**: Compiles and profiles every candidate patch inside reproducible **Docker** runners using `nsys` / `ncu`.
+- **SQLite Experiment Ledger**: Logs diffs, compiler stderr, and latency deltas persistently to eliminate cyclic retry loops.
 
-An autonomous **multi-agent engineering workflow** built with **Python**, **LangGraph**, and **SQLite** to inspect, refactor, and optimize performance-critical **C++**, **CUDA**, **OpenCV**, and **DeepStream** codebases with deterministic correctness checks.
+## Pipeline Architecture & Data Flow
 
-## Architecture Pipeline
+![Multi-agent LangGraph optimization pipeline and Docker Golden Output gate](/thumbnails/03-optimizer.svg)
 
-1. **Repository Scan & State Persistence**: Target source modules, compiler diagnostics, and historical optimization attempts are indexed into **SQLite** so agents maintain persistent context across iterations.
-2. **LangGraph Multi-Agent Loop**: Specialized planner, patch-authoring, and reviewer nodes coordinate via a directed **LangGraph** state graph to propose targeted memory, kernel, and pipeline optimizations.
-3. **Dockerized Build & Execution**: Every candidate patch is compiled and executed inside reproducible **Docker** containers to isolate toolchains and prevent host contamination.
-4. **Golden Output Regression Gate**: Outputs and telemetry from patched binaries are strictly diffed against **Golden Outputs** before any optimization is accepted.
+```text
+Source Repo ─▶ AST/Profiler Scan ─▶ LangGraph Planner ─▶ Patch Authoring
+       ─▶ Docker Build & Run ─▶ Golden Output Diff + nsys/ncu Gate ─▶ SQLite Commit
+```
 
-## Engineering Focus
+1. **Baseline Capture**: Compiles and executes the unmodified repository inside a clean Docker runner to lock down reference **Golden Outputs** and baseline `nsys`/`ncu` timings.
+2. **LangGraph Optimization Loop**: Planner nodes flag hot spots such as redundant host-device copies or uncoalesced CUDA accesses, while patch nodes emit surgical diffs.
+3. **Deterministic Sandbox Verification**: Compiles and runs each patch inside an isolated container, enforcing output parity before committing validated gains to **SQLite**.
 
-- **Correctness Before Speed**: Rejects any aggressive C++/CUDA optimization that drifts from Golden Output tolerances.
-- **Resumable Experiment Tracking**: Stores patch diffs, build logs, and execution verdicts in SQLite for full auditability.
-- **Multi-Toolchain Coverage**: Handles native C++20, CUDA kernels, OpenCV transforms, and DeepStream configs uniformly inside containerized runners.
+## Technical Challenges & Bottlenecks Solved
+
+- **Silent Numerical Drift**: Aggressive math flags or reordered floating-point reductions can silently corrupt results; the automated diff gate enforces strict numerical tolerance.
+- **Breaking Agent Retry Loops**: Persisting failed patches and build diagnostics inside **SQLite** stops agents from repeating dead-end edits and enables clean resume.
+- **Toolchain Separation**: Dedicated **Docker** runners isolate CUDA, OpenCV, and DeepStream builds cleanly from the host OS.
+
+## Performance & Optimization Metrics
+
+- **Latency**: Measurable kernel and C++ hot-path speedups verified directly through `nsys`/`ncu` telemetry.
+- **Throughput**: Fast iterative patch evaluation via cached Docker build layers and deterministic harnesses.
+- **Memory Footprint**: Systematic removal of unnecessary host-device copies and inner-loop allocations.

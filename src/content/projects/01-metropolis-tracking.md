@@ -1,6 +1,9 @@
 ---
 order: 1
 thumbnail: "/thumbnails/01-mcmt.svg"
+mediaType: "pdf"
+pdfHeUrl: "/pdfs/sample-architecture-he.pdf"
+pdfEnUrl: "/pdfs/sample-architecture-en.pdf"
 hardware: "Edge GPU / NVIDIA DeepStream Pipeline"
 stack:
   - "NVIDIA DeepStream"
@@ -9,61 +12,73 @@ stack:
   - "TensorRT"
   - "OpenCV"
   - "C++"
-githubUrl: "https://github.com/azarankin"
+githubUrl: "https://github.com/azarankin/"
 title_he: "NVIDIA Metropolis & DeepStream Multi-Camera Tracking"
 title_en: "NVIDIA Metropolis & DeepStream Multi-Camera Tracking"
 subtitle_he: "מעקב מרובה מצלמות בזמן אמת (4 מצלמות 720p), כיול הומוגרפיה למפת 2D אחודה ומניעת כפילויות TrackIDs"
 subtitle_en: "Real-time 4-camera 720p tracking with unified 2D homography mapping and TrackID deduplication"
-summary_he: "צינור ראייה ממוחשבת מרובה-מצלמות על בסיס NVIDIA Metropolis ו-DeepStream הקולט 4 זרמי 720p במקביל, ממפה זיהויים למפת רצפה דו-ממדית באמצעות הומוגרפיה ומונע כפילויות TrackIDs בסביבה דינמית."
-summary_en: "Real-time multi-camera perception pipeline on NVIDIA Metropolis and DeepStream ingesting four 720p streams simultaneously, projecting detections onto a unified 2D map via homography, and preventing duplicate TrackIDs in dynamic scenes."
-metrics_he:
-  - label: "זרמי וידאו"
-    value: "4x 720p Real-Time"
-  - label: "מיפוי מרחבי"
-    value: "2D Homography Map"
-  - label: "יציבות זהות"
-    value: "TrackID Deduplication"
-metrics_en:
-  - label: "Video Streams"
-    value: "4x 720p Real-Time"
-  - label: "Spatial Fusion"
-    value: "2D Homography Map"
-  - label: "Identity Stability"
-    value: "TrackID Deduplication"
 ---
 
-## סקירת מערכת
+- **זרמי וידאו וביצועים**: עיבוד מקבילי של **4 מצלמות 720p בזמן אמת** (`Batch=4`) בתוך גרף GStreamer אחוד של **NVIDIA DeepStream** ללא ירידת פריימים.
+- **מיפוי מרחבי אחוד**: השלכת נקודות אחיזה בקרקע דרך **מטריצות הומוגרפיה 3x3** של OpenCV אל **מפת רצפה דו-ממדית** משותפת.
+- **יציבות זהות (Zero Duplicates)**: אלגוריתם איחוד חוצה-מצלמות המשלב מרחק אוקלידי ווקטורי ReID למניעת כפילויות **TrackID**.
+- **אפס העתקות ל-CPU**: השארת באפרי הפריים ב-**NVMM / GPU** מפענוח `NVDEC` ועד הסקת **TensorRT FP16** וחילוץ מטא-דאטה ב-C++.
 
-צינור תפיסה חזותית בזמן אמת הבנוי על **NVIDIA Metropolis** ו-**DeepStream**, הקולט ארבעה זרמי וידאו מסונכרנים ברזולוציית **720p** במקביל ומקרין זיהויים מכל מצלמה למרחב קואורדינטות **2D** אחוד.
+## ארכיטקטורה וזרימת נתונים
 
-## ארכיטקטורת הזרימה
+![ארכיטקטורת מעקב מרובת מצלמות ומפת 2D](/thumbnails/01-mcmt.svg)
 
-1. **קליטה ואיגוד זרמים (Batching)**: ארבע הזנות מצלמות 720p מפוענחות ישירות על ה-GPU ומאוגדות באמצעות `nvstreammux` להסקת מודל באצווה אחת.
-2. **גילוי ומעקב מואצי TensorRT**: זיהוי אובייקטים ומעקב מקומי (`NvDCF`) מקצים תיבות תוחמות ומזהי מעקב ללא העתקות זיכרון מיותרות בין Host ל-Device.
-3. **כיול הומוגרפיה למפה דו-ממדית**: כל מישור מצלמה מכויל מול מפת העל באמצעות מטריצות הומוגרפיה של OpenCV (`3x3`) המופעלות על נקודות המגע בקרקע.
-4. **מניעת כפילויות TrackIDs**: חפיפות שדות ראייה בין מצלמות מאוחדות במרחב העולם לפי קרבה מרחבית ועקביות זמנית, כך שנמנעת הקצאה כפולה של `TrackID` בעת מעבר בין אזורים.
+```text
+4x RTSP (720p) ─▶ nvv4l2decoder ─▶ nvstreammux (Batch=4) ─▶ nvinfer (TensorRT)
+       ─▶ nvtracker (NvDCF) ─▶ Custom C++ Probe (3x3 Homography + ReID Deduplication)
+       ─▶ Unified 2D Floor Map Telemetry
+```
 
-## דגשים הנדסיים
+1. **קליטה ואיגוד זרמים (Batching)**: מפענח חומרה (`NVDEC`) מפענח ארבע הזנות במקביל ומזין את `nvstreammux` לבניית אצווה מסונכרנת בחלון זמן קשיח למניעת סחיפת פריימים בין מצלמות.
+2. **הסקה ומעקב מואץ TensorRT**: מודל הגילוי רץ דרך `nvinfer` בדיוק **FP16**, ומיד אחריו `nvtracker` (`NvDCF`) מחשב מיקום ומהירות מקומית לכל אובייקט בכל זרם.
+3. **כיול הומוגרפיה ומיזוג TrackIDs**: Probe ייעודי ב-**C++** קורא את המטא-דאטה, משליך את נקודות הבסיס בקרקע למפת 2D ומאחד ישויות חופפות בין מצלמות סמוכות.
 
-- **קואורדינטות עולם אחודות**: ביטול שטחים מתים על ידי איחוד שדות ראייה חופפים למפה קנונית אחת.
-- **עמידות בסצנה דינמית**: שמירה על רציפות זהות גלובלית בעת חציית גבולות מצלמה או הסתרה חלקית.
-- **ביצוע GPU-First**: שמירת באפרים של פענוח, הסקה ומעקב בתוך זיכרון CUDA לשמירה על קצב זמן אמת בכל ארבעת הזרמים.
+## אתגרים טכניים וצווארי בקבוק שנפתרו
+
+- **ניהול זיכרון GPU (Zero-Copy Pipeline)**: העברת תמונות בין GPU ל-CPU עבור 4 זרמים יוצרת תקורת PCIe משמעותית; השארת עיבוד הווידאו ב-`NVMM` ושליפת וקטורי הקואורדינטות בלבד פתרה את צוואר הבקבוק.
+- **מניעת כפילויות באזורי חפיפה**: מעבר אובייקט בין שדה הראייה של מצלמה 01 למצלמה 02 יצר בעבר TrackIDs כפולים; איחוד לפי קרבה במפת 2D וחלון ReID שמר על זהות עקבית.
+- **עיוותי פרספקטיבה במעבר לרצפה**: הטלת הנקודה התחתונה של ה-Bounding Box (נקודת המגע ברצפה) במקום מרכז התיבה מנעה שגיאות מרחק של מטרים בזוויות צילום נמוכות.
+
+## מדדי ביצועים ואופטימיזציה
+
+- **Throughput**: עיבוד רציף של 4 זרמי **720p** בזמן אמת באצווה מסונכרנת (`Batch=4`) תחת עומס תנועה דינמי.
+- **Latency**: קיצור השיהוי מקליטת הפריים ועד עדכון קואורדינטות הודות לפענוח NVDEC, הסקת **TensorRT FP16** ואפס העתקות פריים ל-Host.
+- **Memory Footprint**: שימוש בבריכת באפרי `NvBufSurface` ממוחזרת בזיכרון CUDA ללא הקצאות דינמיות בלולאת ה-Probe.
 
 ---EN---
 
-## System Overview
+- **Real-Time Streams & Compute**: Concurrent **4x 720p real-time processing** (`Batch=4`) inside a unified **NVIDIA DeepStream** GStreamer graph with zero frame drops.
+- **Unified Spatial Fusion**: Projects ground footpoints through OpenCV **3x3 homography matrices** onto a canonical **2D floor map**.
+- **Identity Stability**: Cross-camera **TrackID deduplication** combining 2D Euclidean proximity and ReID affinity vectors across overlapping fields of view.
+- **Zero Host Frame Copies**: Keeps decoded surfaces resident in **NVMM GPU memory** from `NVDEC` through **TensorRT FP16** inference and C++ metadata extraction.
 
-A real-time multi-camera perception pipeline built on **NVIDIA Metropolis** and **DeepStream**, ingesting four synchronized **720p** video streams simultaneously and projecting per-camera detections into a unified **2D floor-plan coordinate space**.
+## Pipeline Architecture & Data Flow
 
-## Architecture Pipeline
+![Multi-camera tracking architecture and 2D homography map](/thumbnails/01-mcmt.svg)
 
-1. **Multi-Stream Ingest & Batching**: Four 720p camera feeds are decoded on GPU and batched via `nvstreammux` for single-pass batched inference.
-2. **TensorRT Detection & Tracking**: Object detection and per-stream tracking (`NvDCF`) assign local bounding boxes and tracking IDs with zero host-device copy overhead inside the DeepStream pipeline.
-3. **Homography Calibration**: Each camera plane is calibrated against the shared top-down 2D map using OpenCV homography matrices (`3x3` perspective transforms) applied to ground-plane footpoints.
-4. **Dynamic TrackID Deduplication**: Overlapping fields of view across cameras are reconciled in world coordinates using spatial proximity and temporal consistency, preventing duplicate `TrackID` assignments as subjects move dynamically between zones.
+```text
+4x RTSP (720p) ─▶ nvv4l2decoder ─▶ nvstreammux (Batch=4) ─▶ nvinfer (TensorRT)
+       ─▶ nvtracker (NvDCF) ─▶ Custom C++ Probe (3x3 Homography + ReID Deduplication)
+       ─▶ Unified 2D Floor Map Telemetry
+```
 
-## Engineering Focus
+1. **Multi-Stream Ingest & Batching**: Hardware decoders (`NVDEC`) decode all four feeds concurrently into `nvstreammux`, assembling aligned `Batch=4` frames within a strict timeout window to prevent inter-camera drift.
+2. **TensorRT Inference & Tracking**: Detection executes in **FP16** via `nvinfer`, followed immediately by `nvtracker` (`NvDCF`) for per-stream bounding-box tracking and occlusion recovery.
+3. **Homography & TrackID Reconciliation**: A custom **C++** pad probe parses `NvDsBatchMeta`, maps footpoints to 2D world coordinates, and merges duplicate identities across adjacent cameras.
 
-- **Unified 2D World Coordinates**: Eliminates per-camera blind spots by fusing overlapping frustums onto one canonical map.
-- **Dynamic Scene Resilience**: Maintains consistent global identity handoffs when subjects cross camera boundaries or experience partial occlusion.
-- **GPU-First Execution**: Keeps decode, inference, and tracking memory resident in CUDA buffers to sustain real-time throughput across all four streams.
+## Technical Challenges & Bottlenecks Solved
+
+- **Eliminating PCIe Host-Device Copies**: Keeping tensors strictly inside `NVMM` memory and copying only compact coordinate telemetry to CPU removed PCIe saturation across four parallel streams.
+- **Cross-Camera Overlap Deduplication**: Subjects moving between camera 01 and camera 02 previously spawned duplicate IDs; fusing spatial distance on the 2D plane with ReID history maintains one global TrackID.
+- **Ground-Plane Perspective Drift**: Projecting bounding-box bottom centers (footpoints) rather than box centroids removed height-induced projection errors on shallow camera angles.
+
+## Performance & Optimization Metrics
+
+- **Throughput**: Continuous real-time `Batch=4` execution across four synchronized **720p** streams under dense scene loads.
+- **Latency**: End-to-end frame-to-map latency minimized by hardware `NVDEC`, TensorRT **FP16** acceleration, and zero-copy GPU buffers.
+- **Memory Footprint**: Pre-allocated `NvBufSurface` memory pool in CUDA with zero per-frame heap allocations inside the C++ probe.

@@ -1,28 +1,31 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import type { ProjectItem } from '../hooks/useProjects'
 import { TRANSLATIONS, type Lang } from '../i18n/translations'
 
 type ScrollDirection = 'left' | 'right'
 
-const CARD_STEP_PX = 258
+const CARD_STEP_PX = 266
 const HOVER_SCROLL_SPEED_PX_PER_SEC = 340
+const CAROUSEL_SYNC_DEBOUNCE_MS = 80
 
 interface ProjectCarouselProps {
   lang: Lang
   projects: readonly ProjectItem[]
   activeSlug: string
   onSelectProject: (slug: string) => void
+  stickyRef?: RefObject<HTMLDivElement | null>
 }
 
 /**
- * Sticky horizontal project carousel with 16:9 SVG thumbnails, full-height arrow handles, and continuous hover scroll.
+ * Sticky horizontal project carousel with 16:9 SVG thumbnails, full-height arrow handles, and Sky/Navy palette.
  */
 export function ProjectCarousel({
   lang,
   projects,
   activeSlug,
   onSelectProject,
+  stickyRef,
 }: ProjectCarouselProps) {
   const t = TRANSLATIONS[lang].projects
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
@@ -64,21 +67,81 @@ export function ProjectCarousel({
     }
   }, [stopHoverScroll])
 
-  // Only center the active card horizontally when activeSlug actually changes (never on hover leave).
+  const dir = lang === 'he' ? 'rtl' : 'ltr'
+  const prevLangRef = useRef<Lang>(lang)
+
+  // Re-align the active card horizontally on language switch, or after an 80ms debounce ONLY if hidden outside the visible carousel viewport.
   useEffect(() => {
-    const container = scrollContainerRef.current
-    const activeItem = itemRefs.current[activeSlug]
-    if (!container || !activeItem) return
+    const langChanged = prevLangRef.current !== lang
+    prevLangRef.current = lang
 
-    const itemRect = activeItem.getBoundingClientRect()
-    const containerRect = container.getBoundingClientRect()
-    const delta =
-      itemRect.left - containerRect.left - (containerRect.width - itemRect.width) / 2
+    let rafId: number | null = null
+    let debounceTimer: number | null = null
 
-    if (Math.abs(delta) > 4) {
-      container.scrollBy({ left: delta, behavior: 'smooth' })
+    if (langChanged) {
+      rafId = window.requestAnimationFrame(() => {
+        const container = scrollContainerRef.current
+        const activeItem = itemRefs.current[activeSlug]
+        if (!container || !activeItem) return
+
+        clearSnapRestoreTimer()
+        container.style.scrollSnapType = 'none'
+        container.style.scrollBehavior = 'auto'
+
+        if (activeSlug === projects[0]?.slug) {
+          container.scrollLeft = 0
+        } else {
+          const itemRect = activeItem.getBoundingClientRect()
+          const containerRect = container.getBoundingClientRect()
+          const delta =
+            itemRect.left - containerRect.left - (containerRect.width - itemRect.width) / 2
+          container.scrollLeft += delta
+        }
+
+        window.requestAnimationFrame(() => {
+          restoreScrollStyles()
+        })
+      })
+
+      return () => {
+        if (rafId !== null) window.cancelAnimationFrame(rafId)
+      }
     }
-  }, [activeSlug])
+
+    debounceTimer = window.setTimeout(() => {
+      rafId = window.requestAnimationFrame(() => {
+        const container = scrollContainerRef.current
+        const activeItem = itemRefs.current[activeSlug]
+        if (!container || !activeItem) return
+
+        const itemRect = activeItem.getBoundingClientRect()
+        const containerRect = container.getBoundingClientRect()
+
+        // אם הכרטיס הפעיל כבר נראה במלואו במסגרת הקרוסלה — אל תבצע שום גלילה אופקית.
+        const isFullyVisible =
+          itemRect.left >= containerRect.left - 1 &&
+          itemRect.right <= containerRect.right + 1
+        if (isFullyVisible) return
+
+        const edgePadding = 8
+        let delta = 0
+        if (itemRect.left < containerRect.left) {
+          delta = itemRect.left - containerRect.left - edgePadding
+        } else if (itemRect.right > containerRect.right) {
+          delta = itemRect.right - containerRect.right + edgePadding
+        }
+
+        if (Math.abs(delta) > 2) {
+          container.scrollBy({ left: delta, behavior: 'smooth' })
+        }
+      })
+    }, CAROUSEL_SYNC_DEBOUNCE_MS)
+
+    return () => {
+      if (debounceTimer !== null) window.clearTimeout(debounceTimer)
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+    }
+  }, [activeSlug, lang, projects, restoreScrollStyles])
 
   const startHoverScroll = (direction: ScrollDirection) => {
     if (Date.now() - lastTouchTimeRef.current < 800) return
@@ -96,7 +159,6 @@ export function ProjectCarousel({
     clearSnapRestoreTimer()
     stopHoverScroll()
 
-    // Disable CSS snap & smooth behavior during rAF hover scrolling so scrollLeft advances cleanly without snapping back.
     container.style.scrollSnapType = 'none'
     container.style.scrollBehavior = 'auto'
 
@@ -142,7 +204,6 @@ export function ProjectCarousel({
     const container = scrollContainerRef.current
     if (!container) return
 
-    // Keep snap disabled while the 1-card smooth scroll is in flight so scroll-snap cannot snap back to the starting card.
     container.style.scrollSnapType = 'none'
     container.style.scrollBehavior = 'smooth'
 
@@ -164,98 +225,97 @@ export function ProjectCarousel({
   }
 
   const arrowButtonClasses =
-    'inline-flex w-11 shrink-0 cursor-pointer items-center justify-center self-stretch rounded-xl border border-zinc-200/80 bg-zinc-50/75 text-zinc-600 backdrop-blur-sm transition-colors hover:border-zinc-300 hover:bg-zinc-100/90 hover:text-zinc-900 active:scale-[0.98] dark:border-zinc-800/80 dark:bg-zinc-900/65 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/90 dark:hover:text-white'
+    'inline-flex w-11 shrink-0 cursor-pointer items-center justify-center self-stretch rounded-xl border border-sky-200/80 bg-sky-50 text-slate-700 transition-colors hover:border-sky-300 hover:bg-sky-100 hover:text-sky-700 active:scale-[0.98] dark:border-sky-900/60 dark:bg-[#15233C] dark:text-sky-300 dark:hover:border-sky-700 dark:hover:bg-[#192B4A] dark:hover:text-sky-200'
 
   return (
-    <div className="sticky top-0 z-30 -mx-2 bg-zinc-50 px-2 py-2 transition-colors duration-300 dark:bg-[#09090b]">
-      <div className="flex items-stretch gap-2 rounded-2xl border border-zinc-200 bg-white p-2 shadow-lg shadow-zinc-200/60 dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-2xl dark:shadow-black/50">
-      <button
-        type="button"
-        onClick={() => scrollByOneCard(startDirection)}
-        onMouseEnter={() => startHoverScroll(startDirection)}
-        onMouseLeave={stopHoverScroll}
-        onTouchStart={handleTouchMark}
-        aria-label={lang === 'he' ? t.scrollRight : t.scrollLeft}
-        className={arrowButtonClasses}
-      >
-        {lang === 'he' ? (
-          <ChevronRight className="h-5 w-5" aria-hidden="true" />
-        ) : (
-          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-        )}
-      </button>
+    <div
+      ref={stickyRef}
+      dir={dir}
+      data-testid="project-carousel-sticky"
+      className="sticky top-0 z-30 isolate -mx-4 bg-[#F0F6FC] px-4 pt-5 pb-2.5 [transform:translateZ(0)] [backface-visibility:hidden] before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-[#F0F6FC] transition-colors duration-300 sm:-mx-6 sm:px-6 dark:bg-[#0B1220] dark:before:bg-[#0B1220]"
+    >
+      <div className="flex items-stretch gap-2 overflow-hidden rounded-2xl border border-sky-200/80 bg-white p-2 shadow-lg shadow-sky-900/5 dark:border-sky-900/50 dark:bg-[#111B2E] dark:shadow-2xl dark:shadow-black/50">
+        <button
+          type="button"
+          onClick={() => scrollByOneCard(startDirection)}
+          onMouseEnter={() => startHoverScroll(startDirection)}
+          onMouseLeave={stopHoverScroll}
+          onTouchStart={handleTouchMark}
+          aria-label={lang === 'he' ? t.scrollRight : t.scrollLeft}
+          className={arrowButtonClasses}
+        >
+          {lang === 'he' ? (
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          )}
+        </button>
 
-      <div
-        ref={scrollContainerRef}
-        role="tablist"
-        aria-label={t.selectAriaLabel}
-        className="flex flex-1 snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {projects.map((project) => {
-          const isSelected = project.slug === activeSlug
+        <div
+          ref={scrollContainerRef}
+          dir={dir}
+          role="tablist"
+          aria-label={t.selectAriaLabel}
+          className="flex flex-1 snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {projects.map((project) => {
+            const isSelected = project.slug === activeSlug
 
-          return (
-            <button
-              key={project.slug}
-              ref={(node) => {
-                itemRefs.current[project.slug] = node
-              }}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => onSelectProject(project.slug)}
-              className={`group flex w-[248px] shrink-0 snap-start cursor-pointer flex-col gap-2 rounded-xl p-2 text-start transition-all duration-200 ${
-                isSelected
-                  ? 'border-2 border-zinc-900 bg-zinc-100 text-zinc-900 shadow-sm dark:border-zinc-200 dark:bg-zinc-800/95 dark:text-zinc-100'
-                  : 'border border-zinc-200/80 bg-white/80 text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:border-zinc-800/70 dark:bg-zinc-900/50 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200'
-              }`}
-            >
-              {project.thumbnail && (
-                <div className="h-24 w-full overflow-hidden rounded-lg border border-zinc-200/80 bg-[#09090b] dark:border-zinc-700/70">
-                  <img
-                    src={project.thumbnail}
-                    alt={project.title}
-                    width={480}
-                    height={270}
-                    className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
+            return (
+              <button
+                key={project.slug}
+                ref={(node) => {
+                  itemRefs.current[project.slug] = node
+                }}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => onSelectProject(project.slug)}
+                className={`group flex w-[256px] shrink-0 snap-start cursor-pointer flex-col gap-2.5 rounded-xl p-2.5 text-start transition-colors duration-200 ${
+                  isSelected
+                    ? 'border-2 border-sky-600 bg-sky-50/70 text-slate-900 shadow-md shadow-sky-900/10 dark:border-sky-400 dark:bg-[#15233C] dark:text-slate-100 dark:shadow-[0_0_25px_rgba(56,189,248,0.14)]'
+                    : 'border border-sky-200/80 bg-white text-slate-600 hover:border-sky-300 hover:text-slate-900 dark:border-sky-900/50 dark:bg-[#111B2E] dark:text-slate-300 dark:hover:border-sky-700/70 dark:hover:text-white'
+                }`}
+              >
+                {project.thumbnail && (
+                  <div className="h-24 w-full overflow-hidden rounded-lg border border-sky-200/80 bg-[#09090b] dark:border-sky-800/60">
+                    <img
+                      src={project.thumbnail}
+                      alt={project.title}
+                      width={480}
+                      height={270}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                  </div>
+                )}
+
+                <div className="px-1 pb-0.5">
+                  <span className="line-clamp-2 text-sm font-semibold leading-snug sm:text-[15px]">
+                    {project.title}
+                  </span>
                 </div>
-              )}
+              </button>
+            )
+          })}
+        </div>
 
-              <div className="flex items-start gap-2 px-0.5">
-                <span
-                  className={`shrink-0 pt-0.5 font-mono text-xs ${
-                    isSelected
-                      ? 'font-semibold text-zinc-900 dark:text-zinc-100'
-                      : 'text-zinc-500 dark:text-zinc-400'
-                  }`}
-                >
-                  {String(project.order).padStart(2, '0')}
-                </span>
-                <span className="line-clamp-2 text-xs font-medium leading-snug">
-                  {project.title}
-                </span>
-              </div>
-            </button>
-          )
-        })}
-      </div>
-
-      <button
-        type="button"
-        onClick={() => scrollByOneCard(endDirection)}
-        onMouseEnter={() => startHoverScroll(endDirection)}
-        onMouseLeave={stopHoverScroll}
-        onTouchStart={handleTouchMark}
-        aria-label={lang === 'he' ? t.scrollLeft : t.scrollRight}
-        className={arrowButtonClasses}
-      >
-        {lang === 'he' ? (
-          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-        ) : (
-          <ChevronRight className="h-5 w-5" aria-hidden="true" />
-        )}
-      </button>
+        <button
+          type="button"
+          onClick={() => scrollByOneCard(endDirection)}
+          onMouseEnter={() => startHoverScroll(endDirection)}
+          onMouseLeave={stopHoverScroll}
+          onTouchStart={handleTouchMark}
+          aria-label={lang === 'he' ? t.scrollLeft : t.scrollRight}
+          className={arrowButtonClasses}
+        >
+          {lang === 'he' ? (
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          )}
+        </button>
       </div>
     </div>
   )

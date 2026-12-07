@@ -1,17 +1,58 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Heebo', monospace;
+}
+
 @layer base {
+  html {
+    /* שומר מקום קבוע לפס הגלילה כדי למנוע קפיצה רוחבית בעת פתיחה וסגירה של חלון ה-PDF */
+    scrollbar-gutter: stable;
+  }
+
   html,
   body {
-    background-color: #fafafa;
-    color: #18181b;
+    background-color: #f0f6fc;
+    color: #0f172a;
     margin: 0;
+    /* מונע מ-Scroll Anchoring של הדפדפן להזיז את הגלילה בזמן סגירת כרטיס פרויקט מעל אזור התצוגה */
+    overflow-anchor: none;
+  }
+
+  /* בחירת פונט אוטומטית לפי שפת וכיוון הדף */
+  html[dir="rtl"],
+  html[lang="he"] {
+    font-family: 'Heebo', 'Inter', sans-serif;
+  }
+
+  html[dir="ltr"],
+  html[lang="en"] {
+    font-family: 'Inter', sans-serif;
+  }
+
+  body {
+    font-family: inherit;
+    -webkit-font-smoothing: antialiased;
   }
 
   html.dark,
   html.dark body {
-    background-color: #09090b;
-    color: #f4f4f5;
+    background-color: #0b1220;
+    color: #f1f5f9;
   }
+
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: 'JetBrains Mono', 'Heebo', monospace;
+  }
+}
+
+/* פונט ייעודי וחד לכפתורים טכניים ולתגיות טכנולוגיה */
+.font-tech-btn {
+  font-family: 'JetBrains Mono', 'Heebo', sans-serif;
+  letter-spacing: 0.015em;
 }

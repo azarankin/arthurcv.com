@@ -1,389 +1,488 @@
-import { AnimatePresence, motion, useInView } from 'framer-motion'
-import { ArrowDown, ArrowUp, ArrowUpRight, ChevronDown, Cpu, FileText, FolderGit2 } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { AppWindow, Cpu, FileText, FolderGit2, Play } from 'lucide-react'
+import { useRef } from 'react'
+import ReactMarkdown from 'react-markdown'
+import { PROFILE_LINKS } from '../config/site'
 import { useProjects, type ProjectItem } from '../hooks/useProjects'
+import { useProjectTransition } from '../hooks/useProjectTransition'
 import { TRANSLATIONS, type Lang } from '../i18n/translations'
 import { UI_CLASSES } from '../styles/ui'
+import { LinkedInIcon } from './LinkedInIcon'
+import type { MediaModalItem } from './MediaModalViewer'
 import { ProjectCarousel } from './ProjectCarousel'
-import { ProjectDrawer } from './ProjectDrawer'
+import {
+  ExternalLinkButton,
+  ProjectAppPreview,
+  ProjectDiagramFrame,
+  ProjectGifFrame,
+  ProjectVideoFacade,
+  TechTagList,
+} from './shared/UiPrimitives'
+
+interface ProjectMediaViewProps {
+  lang: Lang
+  project: ProjectItem
+  isAnimatedMediaActive: boolean
+  onOpenMedia: (media: MediaModalItem) => void
+}
+
+/**
+ * מציג את המדיה הראשית של הפרויקט ביחס 16:9 קבוע מראש:
+ * - YouTube: תצוגת Facade נקייה (Thumbnail + כפתור Play מרכזי) + כפתור "הפעל את הסרטון" מתחתיה.
+ * - GIF: מרנדר את ה-GIF ב-DOM אך ורק במצב active או pre-expanded עם loading="lazy" ו-decoding="async"; לחיצה פותחת תצוגה מוגדלת ב-Modal.
+ * - App: תמונת ממשק ביחס 16:9 קבוע + כפתור "הרץ את האפליקציה" / "Run the Application" הפותח את סביבת ההרצה ב-Modal.
+ * - PDF: תצוגה מקדימה + כפתורי פתיחת PDF דו-לשוניים במודאל.
+ */
+function ProjectMediaView({
+  lang,
+  project,
+  isAnimatedMediaActive,
+  onOpenMedia,
+}: ProjectMediaViewProps) {
+  const t = TRANSLATIONS[lang].projects
+
+  if (project.mediaType === 'youtube' && project.youtubeId) {
+    const openVideoModal = () =>
+      onOpenMedia({
+        type: 'youtube',
+        youtubeId: project.youtubeId!,
+        title: project.title,
+      })
+
+    return (
+      <div className="space-y-3 rounded-xl border border-sky-200/80 bg-white p-3.5 dark:border-sky-900/60 dark:bg-[#0D1627]">
+        <ProjectVideoFacade
+          lang={lang}
+          title={project.title}
+          youtubeId={project.youtubeId}
+          fallbackThumbnail={project.thumbnail}
+          onPlay={openVideoModal}
+        />
+
+        <button
+          type="button"
+          onClick={openVideoModal}
+          className={`${UI_CLASSES.btnPrimary} w-full justify-center whitespace-nowrap px-3 py-2 text-xs sm:text-[13px]`}
+        >
+          <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
+          <span>{t.playVideo}</span>
+        </button>
+      </div>
+    )
+  }
+
+  if (project.mediaType === 'gif' && project.gifUrl) {
+    return (
+      <ProjectGifFrame
+        gifUrl={project.gifUrl}
+        fallbackThumbnail={project.thumbnail}
+        title={project.title}
+        demoLabel={t.gifDemoLabel}
+        expandLabel={t.gifExpandLabel}
+        isAnimatedMediaActive={isAnimatedMediaActive}
+        onOpen={() =>
+          onOpenMedia({
+            type: 'gif',
+            url: project.gifUrl!,
+            title: project.title,
+          })
+        }
+      />
+    )
+  }
+
+  if (project.mediaType === 'app') {
+    const openAppModal = () =>
+      onOpenMedia({
+        type: 'app',
+        title: project.title,
+        appUrl: project.appUrl,
+        thumbnail: project.thumbnail,
+        hardware: project.hardware,
+      })
+
+    return (
+      <div className="space-y-3 rounded-xl border border-sky-200/80 bg-white p-3.5 dark:border-sky-900/60 dark:bg-[#0D1627]">
+        <ProjectAppPreview
+          thumbnail={project.thumbnail}
+          title={project.title}
+          runLabel={t.runApp}
+          onOpen={openAppModal}
+        />
+
+        <button
+          type="button"
+          onClick={openAppModal}
+          data-testid="run-app-button"
+          className={`${UI_CLASSES.btnPrimary} w-full justify-center whitespace-nowrap px-3 py-2 text-xs sm:text-[13px]`}
+        >
+          <AppWindow className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{t.runApp}</span>
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-3 rounded-xl border border-sky-200/80 bg-white p-3.5 dark:border-sky-900/60 dark:bg-[#0D1627]">
+      <div className="font-tech-btn flex items-center gap-2 text-xs uppercase tracking-wider text-sky-700 dark:text-sky-400">
+        <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span>{t.pdfPreviewEyebrow}</span>
+      </div>
+
+      {project.thumbnail && <ProjectDiagramFrame src={project.thumbnail} alt={project.title} />}
+
+      {(project.pdfHeUrl || project.pdfEnUrl) && (
+        <div className="grid grid-cols-2 gap-2">
+          {project.pdfHeUrl && (
+            <button
+              type="button"
+              dir="rtl"
+              onClick={() =>
+                onOpenMedia({
+                  type: 'pdf',
+                  url: project.pdfHeUrl!,
+                  title: project.title,
+                  docLang: 'he',
+                })
+              }
+              className={`${UI_CLASSES.btnPrimary} justify-center whitespace-nowrap px-2.5 py-2 text-xs sm:text-[13px]`}
+            >
+              <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{t.downloadPdfHe}</span>
+            </button>
+          )}
+
+          {project.pdfEnUrl && (
+            <button
+              type="button"
+              dir="ltr"
+              onClick={() =>
+                onOpenMedia({
+                  type: 'pdf',
+                  url: project.pdfEnUrl!,
+                  title: project.title,
+                  docLang: 'en',
+                })
+              }
+              className={`${UI_CLASSES.btnSecondary} justify-center whitespace-nowrap px-2.5 py-2 text-xs sm:text-[13px]`}
+            >
+              <FileText className="h-3.5 w-3.5 shrink-0 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+              <span>{t.downloadPdfEn}</span>
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+interface ProjectMarkdownBodyProps {
+  content: string
+}
+
+/**
+ * מרנדר את גוף ה-Markdown המלא בזרימה צמודה סביב תיבת המדיה הצפה ובהתרחבות לרוחב מלא מיד מתחתיה.
+ */
+function ProjectMarkdownBody({ content }: ProjectMarkdownBodyProps) {
+  return (
+    <div className="space-y-3.5 text-base leading-relaxed text-slate-700 md:text-[17px] dark:text-slate-300">
+      <ReactMarkdown
+        components={{
+          h2: ({ children }) => (
+            <h3 className="mt-6 overflow-hidden border-b border-sky-200/80 pb-2 text-lg font-semibold text-slate-900 first:mt-0 sm:text-xl dark:border-sky-900/50 dark:text-slate-100">
+              {children}
+            </h3>
+          ),
+          h3: ({ children }) => (
+            <h4 className="mt-5 text-base font-semibold text-slate-800 sm:text-[17px] dark:text-sky-200">
+              {children}
+            </h4>
+          ),
+          p: ({ children }) => (
+            <p className="text-base leading-relaxed text-slate-700 md:text-[17px] dark:text-slate-300">
+              {children}
+            </p>
+          ),
+          ul: ({ children }) => (
+            <ul className="list-disc list-outside space-y-2 ps-5 text-base leading-relaxed text-slate-700 md:text-[17px] dark:text-slate-300">
+              {children}
+            </ul>
+          ),
+          ol: ({ children }) => (
+            <ol className="list-decimal list-outside space-y-2 ps-5 text-base leading-relaxed text-slate-700 md:text-[17px] dark:text-slate-300">
+              {children}
+            </ol>
+          ),
+          li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+          strong: ({ children }) => (
+            <strong className="font-semibold text-slate-950 dark:text-white">{children}</strong>
+          ),
+          img: ({ src, alt }) => (
+            <img
+              src={src}
+              alt={alt ?? ''}
+              width={480}
+              height={270}
+              loading="lazy"
+              className="clear-both my-4 block aspect-video w-full max-w-xl rounded-xl border border-sky-200/80 bg-[#09090b] object-contain p-1 dark:border-sky-800/60"
+            />
+          ),
+          pre: ({ children }) => (
+            <pre
+              dir="ltr"
+              className="clear-both my-4 overflow-x-auto rounded-xl border border-sky-200 bg-sky-50/80 p-4 font-mono text-[13px] leading-relaxed text-slate-900 sm:text-sm [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit dark:border-sky-900/60 dark:bg-[#0D1627] dark:text-sky-200"
+            >
+              {children}
+            </pre>
+          ),
+          code: ({ children }) => (
+            <code
+              dir="ltr"
+              className="rounded border border-sky-200 bg-sky-50 px-1.5 py-0.5 font-mono text-[13.5px] text-sky-900 sm:text-sm dark:border-sky-800/60 dark:bg-sky-950/70 dark:text-sky-300"
+            >
+              {children}
+            </code>
+          ),
+        }}
+      >
+        {content}
+      </ReactMarkdown>
+    </div>
+  )
+}
+
+interface ProjectActionLinksProps {
+  lang: Lang
+  project: ProjectItem
+}
+
+/**
+ * מציג את שורת הקישורים התחתונה של הפרויקט (קוד מקור GitHub וקישור לפוסט או לפרופיל ב-LinkedIn).
+ */
+function ProjectActionLinks({ lang, project }: ProjectActionLinksProps) {
+  const t = TRANSLATIONS[lang].projects
+  const hasPostUrl = Boolean(project.linkedinPostUrl)
+  const linkedinHref = project.linkedinPostUrl ?? PROFILE_LINKS.linkedin
+  const linkedinLabel = hasPostUrl ? t.linkedinPost : t.linkedinProfile
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {project.githubUrl && (
+        <ExternalLinkButton
+          href={project.githubUrl}
+          label={t.githubSource}
+          icon={<FolderGit2 className="h-4 w-4 text-white dark:text-slate-950" aria-hidden="true" />}
+          variant="primary"
+        />
+      )}
+
+      <ExternalLinkButton
+        href={linkedinHref}
+        label={linkedinLabel}
+        icon={<LinkedInIcon className="h-4 w-4 text-sky-600 dark:text-sky-400" />}
+      />
+    </div>
+  )
+}
+
+interface ProjectCardHeaderProps {
+  project: ProjectItem
+  isActive: boolean
+  onSelect: (slug: string) => void
+}
+
+/**
+ * כותרת כרטיס הפרויקט הכוללת תגית חומרה, כותרת ראשית ותת-כותרת קצרה (ללא מספור וללא אייקוני חיצים).
+ */
+function ProjectCardHeader({ project, isActive, onSelect }: ProjectCardHeaderProps) {
+  return (
+    <div
+      onClick={() => onSelect(project.slug)}
+      role="button"
+      tabIndex={0}
+      aria-expanded={isActive}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          onSelect(project.slug)
+        }
+      }}
+      className="cursor-pointer focus:outline-none"
+    >
+      {project.hardware && (
+        <div className="mb-2 flex flex-wrap items-center">
+          <span dir="ltr" className={UI_CLASSES.statusBadge}>
+            <Cpu className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{project.hardware}</span>
+          </span>
+        </div>
+      )}
+
+      <div className="space-y-1.5">
+        <h2
+          className={`font-semibold leading-snug tracking-tight text-slate-900 dark:text-slate-100 ${
+            isActive ? 'text-2xl sm:text-[26px]' : 'text-xl sm:text-2xl'
+          }`}
+        >
+          {project.title}
+        </h2>
+        <p className="text-base leading-relaxed text-slate-600 md:text-[17px] dark:text-slate-300">
+          {project.subtitle}
+        </p>
+      </div>
+    </div>
+  )
+}
 
 interface ProjectFeedCardProps {
   lang: Lang
   project: ProjectItem
-  isFocused: boolean
-  manualTargetSlug: string | null
-  nextProjectSlug: string | null
-  onVisibilityChange: (slug: string, visible: boolean) => void
-  onFocusClick: (slug: string) => void
-  onNextClick: (nextSlug: string) => void
-  onBackToTopClick: () => void
-  onOpenDrawer: (project: ProjectItem) => void
+  isActive: boolean
+  isPreExpanded: boolean
+  isExpanded: boolean
+  onSelect: (slug: string) => void
+  onOpenMedia: (media: MediaModalItem) => void
   registerRef: (slug: string, node: HTMLElement | null) => void
 }
 
+/**
+ * כרטיס פרויקט ממוזער/מורחב: במצב פתוח משתמש בקונטיינר flow-root אחד עם ציפת תיבת המדיה לפי שפה
+ * ומעביר את תגיות הטכנולוגיה לתחתית הפוסט מעל כפתורי הקישור.
+ */
 function ProjectFeedCard({
   lang,
   project,
-  isFocused,
-  manualTargetSlug,
-  nextProjectSlug,
-  onVisibilityChange,
-  onFocusClick,
-  onNextClick,
-  onBackToTopClick,
-  onOpenDrawer,
+  isActive,
+  isPreExpanded,
+  isExpanded,
+  onSelect,
+  onOpenMedia,
   registerRef,
 }: ProjectFeedCardProps) {
-  const cardRef = useRef<HTMLElement | null>(null)
-  const isInView = useInView(cardRef, { margin: '-25% 0px -25% 0px' })
-  const t = TRANSLATIONS[lang].projects
-
-  useEffect(() => {
-    onVisibilityChange(project.slug, isInView)
-  }, [isInView, onVisibilityChange, project.slug])
-
-  const isActive = manualTargetSlug ? project.slug === manualTargetSlug : isFocused
-
   return (
     <article
-      ref={(node) => {
-        cardRef.current = node
-        registerRef(project.slug, node)
-      }}
+      ref={(node) => registerRef(project.slug, node)}
       id={`project-${project.slug}`}
+      data-project-slug={project.slug}
+      data-active={isActive ? 'true' : 'false'}
+      data-pre-expanded={isPreExpanded ? 'true' : 'false'}
+      data-expanded={isExpanded ? 'true' : 'false'}
       aria-label={project.title}
-      className={`scroll-mt-48 rounded-2xl transition-all duration-300 ${
+      className={`scroll-mt-48 rounded-2xl border-2 transition-colors duration-200 ${
         isActive
-          ? 'border-2 border-zinc-900 bg-white shadow-xl shadow-zinc-200/70 dark:border-zinc-200 dark:bg-zinc-900/95 dark:shadow-2xl dark:shadow-black/60'
-          : 'border border-zinc-200/90 bg-white/75 opacity-80 hover:border-zinc-300 hover:opacity-100 dark:border-zinc-800/60 dark:bg-zinc-900/30 dark:opacity-75 dark:hover:border-zinc-700/70 dark:hover:opacity-95'
+          ? 'border-sky-600 bg-sky-50/70 shadow-lg shadow-sky-900/10 dark:border-cyan-400 dark:bg-[#15233C] dark:shadow-[0_0_25px_rgba(34,211,238,0.16)]'
+          : 'border-sky-200/80 bg-white opacity-95 hover:border-sky-300 hover:opacity-100 dark:border-sky-900/50 dark:bg-[#111B2E] dark:opacity-90 dark:hover:border-sky-700/70 dark:hover:opacity-100'
       }`}
     >
-      <div
-        onClick={() => onFocusClick(project.slug)}
-        role="button"
-        tabIndex={0}
-        aria-expanded={isActive}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault()
-            onFocusClick(project.slug)
-          }
-        }}
-        className="cursor-pointer p-5 sm:p-7"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="font-mono text-xs uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
-              {t.projectLabel} {String(project.order).padStart(2, '0')}
-            </span>
-            <ChevronDown
-              className={`h-3.5 w-3.5 text-zinc-400 transition-transform duration-300 dark:text-zinc-500 ${
-                isActive ? 'rotate-180 text-zinc-900 dark:text-zinc-200' : ''
-              }`}
-              aria-hidden="true"
-            />
+      {isExpanded ? (
+        <div className="p-5 sm:p-7">
+          {/* קונטיינר זורם אחד: בדסקטופ המדיה צפה (שמאל בעברית / ימין באנגלית), במובייל נערמת מתחת לכותרת */}
+          <div className="flex flex-col md:flow-root">
+            <div className="order-2 mb-4 md:order-none md:w-[44%] rtl:md:float-left rtl:md:mr-6 ltr:md:float-right ltr:md:ml-6">
+              <ProjectMediaView
+                lang={lang}
+                project={project}
+                isAnimatedMediaActive={isActive || isPreExpanded}
+                onOpenMedia={onOpenMedia}
+              />
+            </div>
+
+            <div className="order-1 mb-3 md:order-none">
+              <ProjectCardHeader project={project} isActive={isActive} onSelect={onSelect} />
+            </div>
+
+            <div className="order-3 md:order-none">
+              <ProjectMarkdownBody content={project.content} />
+            </div>
           </div>
 
-          {project.hardware && (
-            <span
-              dir="ltr"
-              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-100 px-3 py-1 font-mono text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-300"
-            >
-              <Cpu
-                className="h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-400"
-                aria-hidden="true"
-              />
-              <span className="truncate">{project.hardware}</span>
-            </span>
-          )}
+          {/* תגיות Stack בתחתית הפוסט מעל כפתורי הקישור */}
+          <div className="mt-6 space-y-4 border-t border-sky-200/80 pt-5 dark:border-sky-800/50">
+            <TechTagList items={project.stack} ariaLabel="Project stack" compact />
+            <ProjectActionLinks lang={lang} project={project} />
+          </div>
         </div>
-
-        <div className="mt-3 space-y-1.5">
-          <h2 className="text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl dark:text-zinc-100">
-            {project.title}
-          </h2>
-          <p className="text-sm leading-relaxed text-zinc-600 sm:text-base dark:text-zinc-400">
-            {project.subtitle}
-          </p>
+      ) : (
+        <div className="p-4 sm:p-5">
+          <ProjectCardHeader project={project} isActive={isActive} onSelect={onSelect} />
         </div>
-      </div>
-
-      <AnimatePresence initial={false}>
-        {isActive && (
-          <motion.div
-            key="expanded-content"
-            initial={{ opacity: 0, height: 0, filter: 'blur(6px)' }}
-            animate={{ opacity: 1, height: 'auto', filter: 'blur(0px)' }}
-            exit={{ opacity: 0, height: 0, filter: 'blur(6px)' }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="overflow-hidden"
-          >
-            <div className="space-y-5 border-t border-zinc-200/80 px-5 pt-5 pb-6 sm:px-7 sm:pb-7 dark:border-zinc-800/70">
-              {project.metrics.length > 0 && (
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {project.metrics.map((metric) => (
-                    <div
-                      key={metric.label}
-                      className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800/80 dark:bg-zinc-950/60"
-                    >
-                      <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
-                        {metric.label}
-                      </p>
-                      <p className="mt-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                        {metric.value}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {project.stack.length > 0 && (
-                <ul aria-label="Project stack" className="flex flex-wrap gap-2">
-                  {project.stack.map((tech) => (
-                    <li
-                      key={tech}
-                      dir="ltr"
-                      className="rounded-full border border-zinc-200 bg-zinc-100 px-3 py-1 font-mono text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-300"
-                    >
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {project.summary && (
-                <div className="rounded-xl border border-zinc-200 bg-zinc-50/90 p-4 text-sm leading-relaxed text-zinc-700 dark:border-zinc-800/70 dark:bg-zinc-950/40 dark:text-zinc-300">
-                  <p className="mb-1.5 font-mono text-[11px] uppercase tracking-wider text-zinc-500">
-                    {t.architectureSummary}
-                  </p>
-                  <p>{project.summary}</p>
-                </div>
-              )}
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                {nextProjectSlug ? (
-                  <button
-                    type="button"
-                    onClick={() => onNextClick(nextProjectSlug)}
-                    aria-label={t.nextProject}
-                    title={t.nextProject}
-                    className={`${UI_CLASSES.btnSecondary} justify-center px-2.5 py-2.5`}
-                  >
-                    <ArrowDown className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={onBackToTopClick}
-                    className={UI_CLASSES.btnSecondary}
-                  >
-                    <ArrowUp className="h-4 w-4" aria-hidden="true" />
-                    <span>{t.backToTop}</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => onOpenDrawer(project)}
-                  className={UI_CLASSES.btnPrimary}
-                >
-                  <FileText className="h-4 w-4" aria-hidden="true" />
-                  <span>{t.architectureBenchmarks}</span>
-                </button>
-
-                {project.githubUrl && (
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={UI_CLASSES.btnSecondary}
-                  >
-                    <FolderGit2 className="h-4 w-4" aria-hidden="true" />
-                    <span>{t.repository}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      )}
     </article>
   )
 }
 
 interface ProjectStageProps {
   lang: Lang
+  isModalOpen: boolean
+  onOpenMedia: (media: MediaModalItem) => void
 }
 
 /**
- * Scroll-driven expandable project feed with sticky project carousel and localized drawer.
+ * פיד פרויקטים עם Pre-Expand & Handoff דו-כיווני וניווט חלק מהקרוסלה העליונה.
  */
-export function ProjectStage({ lang }: ProjectStageProps) {
+export function ProjectStage({ lang, isModalOpen, onOpenMedia }: ProjectStageProps) {
   const projects = useProjects(lang)
   const t = TRANSLATIONS[lang].projects
 
-  const [activeSlug, setActiveSlug] = useState<string>(() => projects[0]?.slug ?? '')
-  const [manualTargetSlug, setManualTargetSlug] = useState<string | null>(null)
-  const [drawerSlug, setDrawerSlug] = useState<string | null>(null)
-
+  const stickyCarouselRef = useRef<HTMLDivElement | null>(null)
   const cardRefs = useRef<Record<string, HTMLElement | null>>({})
-  const visibleMapRef = useRef<Record<string, boolean>>({})
-  const manualTargetRef = useRef<string | null>(null)
-  const scrollAlignTimerRef = useRef<number | null>(null)
-  const scrollReleaseTimerRef = useRef<number | null>(null)
 
-  const drawerProject = drawerSlug
-    ? projects.find((project) => project.slug === drawerSlug) ?? null
-    : null
-
-  const selectCenteredVisibleCard = useCallback(() => {
-    if (manualTargetRef.current !== null) return
-
-    if (window.scrollY < 40 && projects[0]) {
-      setActiveSlug(projects[0].slug)
-      return
-    }
-
-    const lastProject = projects[projects.length - 1]
-    if (
-      lastProject &&
-      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40
-    ) {
-      setActiveSlug(lastProject.slug)
-      return
-    }
-
-    const viewportCenter = window.innerHeight / 2
-    let closestSlug: string | null = null
-    let closestDistance = Number.POSITIVE_INFINITY
-
-    for (const project of projects) {
-      if (!visibleMapRef.current[project.slug]) continue
-      const node = cardRefs.current[project.slug]
-      if (!node) continue
-
-      const rect = node.getBoundingClientRect()
-      const cardCenter = rect.top + rect.height / 2
-      const distance = Math.abs(cardCenter - viewportCenter)
-      if (distance < closestDistance) {
-        closestDistance = distance
-        closestSlug = project.slug
-      }
-    }
-
-    if (closestSlug) {
-      setActiveSlug(closestSlug)
-    }
-  }, [projects])
-
-  const handleVisibilityChange = useCallback(
-    (slug: string, visible: boolean) => {
-      visibleMapRef.current[slug] = visible
-      selectCenteredVisibleCard()
-    },
-    [selectCenteredVisibleCard],
-  )
-
-  useEffect(() => {
-    const onScroll = () => selectCenteredVisibleCard()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [selectCenteredVisibleCard])
-
-  useEffect(() => {
-    return () => {
-      if (scrollAlignTimerRef.current !== null) {
-        window.clearTimeout(scrollAlignTimerRef.current)
-      }
-      if (scrollReleaseTimerRef.current !== null) {
-        window.clearTimeout(scrollReleaseTimerRef.current)
-      }
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!drawerSlug) return
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setDrawerSlug(null)
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [drawerSlug])
-
-  const navigateToTarget = (targetSlug: string, performScroll: () => void) => {
-    if (scrollAlignTimerRef.current !== null) {
-      window.clearTimeout(scrollAlignTimerRef.current)
-    }
-    if (scrollReleaseTimerRef.current !== null) {
-      window.clearTimeout(scrollReleaseTimerRef.current)
-    }
-
-    manualTargetRef.current = targetSlug
-    setManualTargetSlug(targetSlug)
-    setActiveSlug(targetSlug)
-
-    performScroll()
-    scrollAlignTimerRef.current = window.setTimeout(performScroll, 340)
-
-    scrollReleaseTimerRef.current = window.setTimeout(() => {
-      manualTargetRef.current = null
-      setManualTargetSlug(null)
-    }, 1050)
-  }
-
-  const scrollToProject = (slug: string) => {
-    navigateToTarget(slug, () => {
-      cardRefs.current[slug]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    })
-  }
-
-  const scrollToTopAndFocusFirst = () => {
-    const firstSlug = projects[0]?.slug
-    if (!firstSlug) return
-    navigateToTarget(firstSlug, () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    })
-  }
+  const {
+    activeSlug,
+    preExpandedNextSlug,
+    preExpandedPrevSlug,
+    closingSlug,
+    phase,
+    transitionToProject,
+  } = useProjectTransition({
+    projects,
+    cardRefs,
+    stickyCarouselRef,
+    isPaused: isModalOpen,
+  })
 
   if (projects.length === 0) {
     return (
-      <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-sm text-zinc-600 dark:border-zinc-800/80 dark:bg-zinc-900/40 dark:text-zinc-400">
-        {t.empty}
+      <div className={UI_CLASSES.sectionCard}>
+        <p className="text-base text-slate-600 dark:text-slate-400">{t.empty}</p>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <ProjectCarousel
         lang={lang}
         projects={projects}
         activeSlug={activeSlug}
-        onSelectProject={scrollToProject}
+        onSelectProject={(slug) => transitionToProject(slug, 'click')}
+        stickyRef={stickyCarouselRef}
       />
 
-      <section aria-label={t.stageAriaLabel} className="space-y-4 pb-16">
-        {projects.map((project, index) => {
-          const nextProjectSlug = projects[index + 1]?.slug ?? null
+      <section
+        aria-label={t.stageAriaLabel}
+        data-testid="project-feed-section"
+        data-transition-phase={phase}
+        data-pre-expanded-next={preExpandedNextSlug ?? ''}
+        data-pre-expanded-prev={preExpandedPrevSlug ?? ''}
+        className="relative z-10 isolate space-y-4 pb-16 [overflow-anchor:none]"
+      >
+        {projects.map((project) => {
+          const isActive = project.slug === activeSlug
+          const isPreExpanded =
+            project.slug === preExpandedNextSlug || project.slug === preExpandedPrevSlug
+          const isExpanded = isActive || isPreExpanded || project.slug === closingSlug
 
           return (
             <ProjectFeedCard
               key={project.slug}
               lang={lang}
               project={project}
-              isFocused={project.slug === activeSlug}
-              manualTargetSlug={manualTargetSlug}
-              nextProjectSlug={nextProjectSlug}
-              onVisibilityChange={handleVisibilityChange}
-              onFocusClick={scrollToProject}
-              onNextClick={scrollToProject}
-              onBackToTopClick={scrollToTopAndFocusFirst}
-              onOpenDrawer={(item) => setDrawerSlug(item.slug)}
+              isActive={isActive}
+              isPreExpanded={isPreExpanded}
+              isExpanded={isExpanded}
+              onSelect={(slug) => transitionToProject(slug, 'click')}
+              onOpenMedia={onOpenMedia}
               registerRef={(slug, node) => {
                 cardRefs.current[slug] = node
               }}
@@ -391,12 +490,6 @@ export function ProjectStage({ lang }: ProjectStageProps) {
           )
         })}
       </section>
-
-      <ProjectDrawer
-        lang={lang}
-        project={drawerProject}
-        onClose={() => setDrawerSlug(null)}
-      />
     </div>
   )
 }

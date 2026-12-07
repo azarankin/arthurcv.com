@@ -1,69 +1,104 @@
 ---
 order: 4
 thumbnail: "/thumbnails/04-n8n-telegram.svg"
-hardware: "Self-Hosted n8n Engine + Telegram Bot Gateway"
+mediaType: "pdf"
+pdfHeUrl: "/pdfs/sample-architecture-he.pdf"
+pdfEnUrl: "/pdfs/sample-architecture-en.pdf"
+hardware: "Self-Hosted n8n Engine + Telegram Bot Gateway + Dual-LLM Workers"
 stack:
   - "n8n"
   - "Telegram Bot API"
   - "Dual-Model Consensus"
+  - "QAAuditor"
   - "Structured JSON"
-  - "Automated QA"
   - "REST Webhooks"
-githubUrl: "https://github.com/azarankin"
+githubUrl: "https://github.com/azarankin/"
 title_he: "Enterprise n8n + Telegram Automation"
 title_en: "Enterprise n8n + Telegram Automation"
-subtitle_he: "זרימת אימות כפול עיוור (Dual-Model Consensus) עם בקרת איכות אוטומטית לניתוח מסמכים רפואיים ופיננסיים בזמן אמת"
-subtitle_en: "Blind Dual-Model Consensus workflow with automated quality control for real-time medical and financial document analysis"
-summary_he: "זרימת עיבוד ואימות ארגונית ב-n8n וב-Telegram המפעילה Dual-Model Consensus עיוור ובקרת איכות אוטומטית לאבחון וניתוח מסמכים רפואיים ופיננסיים בזמן אמת."
-summary_en: "Enterprise n8n and Telegram automation executing blind Dual-Model Consensus with automated quality control to analyze and validate medical and financial documents in real time."
-metrics_he:
-  - label: "מנגנון אימות"
-    value: "Blind Dual-Model Consensus"
-  - label: "תחומי תוכן"
-    value: "מסמכים רפואיים ופיננסיים"
-  - label: "ממשק תפעול"
-    value: "Real-Time Telegram Ops"
-metrics_en:
-  - label: "Verification"
-    value: "Blind Dual-Model Consensus"
-  - label: "Domains"
-    value: "Medical & Financial Docs"
-  - label: "Interface"
-    value: "Real-Time Telegram Ops"
+subtitle_he: "זרימת אימות כפול עיוור (Blind Dual-Model Consensus) עם QAAuditor וניהול הקשר לניתוח מסמכים רפואיים ופיננסיים בזמן אמת"
+subtitle_en: "Blind Dual-Model Consensus workflow with QAAuditor and session memory for real-time medical and financial document analysis"
 ---
 
-## סקירת מערכת
+- **מנגנון Blind Dual-Model Consensus**: שני מודלים מנתחים מסמכים רגישים בענפים מבודדים במקביל ללא חשיפה לפלט הביניים זה של זה.
+- **שער בקרת איכות QAAuditor**: אימות סכימה דטרמיניסטי של 100% מהשדות הרפואיים והפיננסיים והפקה מבוקרת של התראת Diff בכל סתירה.
+- **ממשק תפעול ב-Telegram בזמן אמת**: קליטת PDF וסריקות דרך REST Webhooks והחזרת סיכום מאומת ישירות למפעילים.
+- **זיכרון שיחה חסום (Bounded Session Window)**: ניהול מצטבר של הקשר השיחה לשמירה על תקציב טוקנים יציב וללא חסימת ה-Webhook.
 
-צינור עיבוד ואבחון מסמכים ברמת ארגון המנוהל ב-**n8n** ומונגש דרך **Telegram**, ותוכנן למסמכים **רפואיים ופיננסיים** רגישים שבהם טעויות של מודל יחיד אינן קבילות.
+## ארכיטקטורה וזרימת נתונים
 
-## ארכיטקטורת הזרימה
+![זרימת עבודה ב-n8n ו-Telegram עם קונצנזוס כפול עיוור](/thumbnails/04-n8n-telegram.svg)
 
-1. **קליטת מסמכים בזמן אמת**: קובצי PDF, סריקות ומטענים מובנים נקלטים דרך Webhooks של Telegram אל צינור הרצה מבודד ב-**n8n**.
-2. **ניתוח כפול עיוור (Blind Dual-Model)**: שני מסלולי חילוץ והיסק עצמאיים מנתחים את אותו מסמך במקביל בלי להיחשף לפלט הביניים זה של זה.
-3. **שער קונצנזוס ובקרת איכות**: רכיב QA אוטומטי מאמת שלמות סכמה, עקביות מספרית והסכמה צולבת בין המודלים לפני אישור הפלט.
-4. **הפצה מיידית ב-Telegram**: סיכומים מאומתים, התראות על פערים ורמות ביטחון נשלחים בזמן אמת למפעילים לבקרה מהירה.
+```text
+[Telegram Webhook] ──▶ [Doc Parser & Schema Normalizer] ──▶ [Session Memory Window]
+                                │
+             ┌──────────────────┴──────────────────┐
+             ▼                                     ▼
+   [Model A Inference]                   [Model B Inference]
+   (Isolated Prompt Path)                (Isolated Prompt Path)
+             │                                     │
+             └──────────────────┬──────────────────┘
+                                ▼
+               [Blind Dual-Model Consensus + QAAuditor]
+                ├── Agreement & Schema Valid ──▶ [Structured Telegram Report]
+                └── Numerical / Field Mismatch ─▶ [Escalation Diff & Flagged Review]
+```
 
-## דגשים הנדסיים
+1. **קליטה ותקינון בזמן אמת**: קובצי PDF, סריקות ומטענים מובנים נקלטים דרך Webhooks של Telegram, מנוקים מרעשי פורמט ומנותבים לצינור הרצה מבודד ב-**n8n**.
+2. **ענפי ניתוח עיוורים במקביל**: שני מסלולי הסקה עצמאיים מפיקים פלט **Structured JSON** אחיד בסכמה בלי להיחשף לפלט הביניים זה של זה.
+3. **שער QAAuditor ובקרת סכימה**: רכיב ה-QA משווה ישויות מפתח, ערכים מספריים, יחידות מידה ושדות חובה לפני שהוא מאשר הפצה אוטומטית.
+4. **לולאת מפעיל מיידית ב-Telegram**: תוצאות מאומתות נשלחות בפורמט קריא ומובנה, בעוד שאי-התאמה מפעילה התראת Diff ממוקדת לבדיקה אנושית.
 
-- **ארכיטקטורת קונצנזוס עיוור**: מבודדת הרצות הסקה מקבילות כדי לבטל הטיית אישור בין מודלים.
-- **בקרת איכות אוטומטית**: אוכפת תקינות ברמת השדה הבודד עבור ערכים קליניים ונתונים פיננסיים קריטיים.
-- **ממשק תפעול מיידי**: מספקת אבחון מובנה ישירות ב-Telegram עם הסלמה מיידית בכל אי-התאמה.
+## צווארי בקבוק שנפתרו
+
+- **ביטול הטיית אישור (Confirmation Bias)**: הפעלת **Blind Dual-Model Consensus** בענפים מנותקים מנעה מצב שבו מודל מאמת פשוט מאשר שגיאות של המודל הראשון.
+- **בלימת גלישת הקשר וזמני השהיה**: ניהול **זיכרון שיחה חסום (Bounded Session Memory)** שמר על שימוש יציב ב-Token Budget לאורך שיחות רצופות בלי להאט את ה-Webhook של Telegram.
+- **עמידות לתקלות פלט חלקי**: שכבת נרמול סכימה עם ניסיונות חוזרים מבוקרים מנעה קריסת זרימה כאשר אחד המודלים החזיר JSON פגום חלקית.
+
+## מדדי ביצוע ויעדים תפעוליים
+
+- **כיסוי אימות**: השוואה צולבת של 100% מהשדות הרפואיים והפיננסיים הקריטיים לפני משלוח למשתמש.
+- **תגובתיות Webhook**: החזרת אישור קליטה מיידי ב-Telegram ועיבוד אסינכרוני ב-**n8n** למניעת Timeout.
+- **עקביות סכימה**: אכיפת חוזה **JSON** אחיד בין שני המודלים להשוואת Diff אוטומטית אמינה.
 
 ---EN---
 
-## System Overview
+- **Blind Dual-Model Consensus**: Runs two isolated inference workers in parallel over sensitive documents without sharing intermediate outputs.
+- **Automated QAAuditor Gate**: Deterministically checks 100% of extracted clinical and financial fields, flagging numerical discrepancies explicitly.
+- **Real-Time Telegram Ops**: Ingests PDFs and scans via REST webhooks and pushes validated structured briefs back to operators.
+- **Bounded Session Memory**: Sliding context window preserves multi-turn continuity while keeping token budgets and webhook latency predictable.
 
-An enterprise-grade document processing and diagnostic pipeline orchestrated in **n8n** and surfaced over **Telegram**, engineered for high-stakes **medical** and **financial** documents where single-model hallucinations are unacceptable.
+## Architecture & Data Flow
 
-## Architecture Pipeline
+![Enterprise n8n and Telegram Blind Dual-Model Consensus architecture](/thumbnails/04-n8n-telegram.svg)
 
-1. **Real-Time Document Ingestion**: Incoming PDFs, scans, and structured payloads arrive via Telegram webhooks into an isolated **n8n** execution pipeline.
-2. **Blind Dual-Model Analysis**: Two independent extraction/reasoning paths analyze the same source document in parallel without seeing each other's intermediate outputs.
-3. **Consensus & Quality Control Gate**: An automated QA comparator validates schema completeness, numerical consistency, and cross-model agreement before approving the result.
-4. **Actionable Telegram Delivery**: Verified summaries, discrepancy flags, and confidence statuses are pushed back to operators in real time, routing disagreements for explicit review.
+```text
+[Telegram Webhook] ──▶ [Doc Parser & Schema Normalizer] ──▶ [Session Memory Window]
+                                │
+             ┌──────────────────┴──────────────────┐
+             ▼                                     ▼
+   [Model A Inference]                   [Model B Inference]
+   (Isolated Prompt Path)                (Isolated Prompt Path)
+             │                                     │
+             └──────────────────┬──────────────────┘
+                                ▼
+               [Blind Dual-Model Consensus + QAAuditor]
+                ├── Agreement & Schema Valid ──▶ [Structured Telegram Report]
+                └── Numerical / Field Mismatch ─▶ [Escalation Diff & Flagged Review]
+```
 
-## Engineering Focus
+1. **Real-Time Ingestion & Normalization**: Incoming PDFs, scans, and payloads arrive via Telegram webhooks, get stripped of noisy formatting, and enter an isolated **n8n** execution pipeline.
+2. **Parallel Blind Inference Branches**: Two independent extraction paths generate identically constrained **Structured JSON** payloads without access to each other's intermediate reasoning.
+3. **QAAuditor Consensus Gate**: The automated auditor verifies entity alignment, numerical values, units, and required schema fields prior to release.
+4. **Immediate Operator Loop**: Verified diagnostics are delivered cleanly over **Telegram**, while consensus mismatches trigger an explicit field-level diff alert for review.
 
-- **Blind Consensus Architecture**: Eliminates confirmation bias between models by isolating parallel inference passes prior to reconciliation.
-- **Automated Quality Control**: Enforces strict field-level validation for sensitive clinical and financial figures.
-- **Low-Friction Operator Loop**: Delivers structured diagnostics directly inside Telegram with immediate escalation on consensus mismatches.
+## Bottlenecks Solved
+
+- **Eliminating Confirmation Bias**: Executing **Blind Dual-Model Consensus** across strictly isolated branches prevented a verifier model from rubber-stamping subtle hallucinations from the primary model.
+- **Controlling Context Bloat & Latency**: A **bounded session memory window** kept token budgets predictable across multi-turn threads without blocking Telegram webhook responses.
+- **Resilience to Malformed Model Outputs**: Strict JSON normalization and targeted retry guards prevented workflow crashes on partially malformed responses.
+
+## Performance Metrics
+
+- **Verification Coverage**: Automated cross-model comparison across 100% of extracted clinical and financial fields prior to delivery.
+- **Webhook Responsiveness**: Immediate Telegram acknowledgment paired with asynchronous **n8n** worker execution to avoid gateway timeouts.
+- **Schema Determinism**: Uniform **JSON** contract across both inference workers enabling reliable diff checks without brittle fallbacks.

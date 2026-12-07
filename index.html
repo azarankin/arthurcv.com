@@ -3,16 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Arthur Zarankin | AI Systems &amp; Edge Computer Vision Engineer</title>
+    <title>Arthur Zarankin | C++, CUDA, Computer Vision &amp; Edge AI Engineer</title>
 
     <!-- Primary SEO Meta Tags -->
     <meta
       name="description"
-      content="Engineering portfolio of Arthur Zarankin — AI Systems &amp; Edge Computer Vision Engineer specializing in C++17/20, CUDA, OpenAI Triton, TensorRT, NVIDIA DeepStream, and Agentic AI orchestration."
+      content="Engineering portfolio of Arthur Zarankin — C++20, CUDA, TensorRT, NVIDIA DeepStream, Edge AI, and Autonomous Systems Engineer. Live demos, benchmarks, and architecture briefs."
     />
     <meta
       name="keywords"
-      content="Arthur Zarankin, AI Systems Engineer, Edge Computer Vision, CUDA, C++20, TensorRT, NVIDIA DeepStream, OpenAI Triton, LangGraph, Robotics, ROS2"
+      content="Arthur Zarankin, ארתור זרנקין, C++, C++20, CUDA, TensorRT, NVIDIA DeepStream, Computer Vision, Edge AI, Deep Learning, ROS2, OpenCV, Dear ImGui, LangGraph, Agentic AI, GPU Optimization, Nsight"
     />
     <meta name="author" content="Arthur Zarankin" />
     <link rel="canonical" href="https://arthurcv.com/" />
@@ -22,17 +22,27 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
+    <!-- Google Fonts: Heebo (HE), Inter (EN), JetBrains Mono (Tech UI & Code) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+
     <!-- Open Graph / WhatsApp / LinkedIn / Telegram -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Arthur Zarankin Portfolio" />
     <meta property="og:url" content="https://arthurcv.com/" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="he_IL" />
     <meta
       property="og:title"
-      content="Arthur Zarankin — AI Systems &amp; Edge Computer Vision Engineer"
+      content="Arthur Zarankin | C++, CUDA, Computer Vision &amp; Edge AI Engineer"
     />
     <meta
       property="og:description"
-      content="Production Edge AI, C++/CUDA GPU Kernels, NVIDIA DeepStream Multi-Camera Tracking, and Multi-Agent Code Optimization."
+      content="Engineering portfolio of Arthur Zarankin — C++20, CUDA, TensorRT, NVIDIA DeepStream, Edge AI, and Autonomous Systems Engineer. Live demos, benchmarks, and architecture briefs."
     />
     <meta property="og:image" content="https://arthurcv.com/social/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -40,7 +50,7 @@
     <meta property="og:image:type" content="image/png" />
     <meta
       property="og:image:alt"
-      content="Arthur Zarankin — AI Systems &amp; Edge Computer Vision Engineer"
+      content="Arthur Zarankin | C++, CUDA, Computer Vision &amp; Edge AI Engineer"
     />
     <meta property="og:image" content="https://arthurcv.com/social/og-image-square.png" />
     <meta property="og:image:width" content="600" />
@@ -51,11 +61,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Arthur Zarankin — AI Systems &amp; Edge Computer Vision Engineer"
+      content="Arthur Zarankin | C++, CUDA, Computer Vision &amp; Edge AI Engineer"
     />
     <meta
       name="twitter:description"
-      content="Production Edge AI, C++/CUDA GPU Kernels, NVIDIA DeepStream Multi-Camera Tracking, and Multi-Agent Code Optimization."
+      content="Engineering portfolio of Arthur Zarankin — C++20, CUDA, TensorRT, NVIDIA DeepStream, Edge AI, and Autonomous Systems Engineer. Live demos, benchmarks, and architecture briefs."
     />
     <meta name="twitter:image" content="https://arthurcv.com/social/og-image.png" />
 
@@ -90,7 +100,7 @@
       }
     </script>
 
-    <!-- Prevent Theme FOUC -->
+    <!-- Prevent Theme & Language FOUC -->
     <script>
       ;(function () {
         try {
@@ -100,8 +110,15 @@
           } else {
             document.documentElement.classList.remove('dark')
           }
+
+          var savedLang = window.localStorage.getItem('arthurcv-lang')
+          var lang = savedLang === 'en' || savedLang === 'he' ? savedLang : 'he'
+          document.documentElement.lang = lang
+          document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr'
         } catch {
           document.documentElement.classList.remove('dark')
+          document.documentElement.lang = 'he'
+          document.documentElement.dir = 'rtl'
         }
       })()
     </script>

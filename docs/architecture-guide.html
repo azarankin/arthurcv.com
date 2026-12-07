@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>מדריך ארכיטקטורה ותחזוקה — arthurcv.com</title>
+    <style>
+      :root {
+        --bg: #0b1220;
+        --surface: #111b2e;
+        --surface-alt: #0d1627;
+        --border: rgba(56, 189, 248, 0.22);
+        --border-strong: rgba(56, 189, 248, 0.45);
+        --text: #e2e8f0;
+        --text-muted: #94a3b8;
+        --sky: #38bdf8;
+        --sky-soft: rgba(56, 189, 248, 0.14);
+        --emerald: #34d399;
+        --emerald-soft: rgba(52, 211, 153, 0.14);
+        --amber: #fbbf24;
+        --code-bg: #070d19;
+        --radius: 16px;
+        --font-sans: 'Heebo', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: radial-gradient(circle at 85% 5%, rgba(56, 189, 248, 0.08), transparent 38%),
+          radial-gradient(circle at 12% 18%, rgba(52, 211, 153, 0.07), transparent 34%),
+          var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 32px 20px 80px;
+      }
+
+      /* Header */
+      header.doc-header {
+        background: linear-gradient(135deg, rgba(17, 27, 46, 0.96), rgba(13, 22, 39, 0.96));
+        border: 1px solid var(--border-strong);
+        border-radius: 20px;
+        padding: 28px 30px;
+        margin-bottom: 28px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      }
+
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--sky-soft);
+        color: #bae6fd;
+      }
+
+      .badge.emerald {
+        border-color: rgba(52, 211, 153, 0.4);
+        background: var(--emerald-soft);
+        color: #a7f3d0;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(24px, 3vw, 34px);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #f8fafc;
+      }
+
+      .subtitle {
+        margin: 0;
+        font-size: 16px;
+        color: var(--text-muted);
+      }
+
+      nav.toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border);
+      }
+
+      nav.toc a {
+        text-decoration: none;
+        color: #e0f2fe;
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 7px 14px;
+        font-size: 13.5px;
+        font-weight: 500;
+        transition: border-color 0.2s, background 0.2s, color 0.2s;
+      }
+
+      nav.toc a:hover {
+        border-color: var(--sky);
+        background: rgba(56, 189, 248, 0.16);
+        color: #ffffff;
+      }
+
+      /* Sections */
+      section.card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 26px 28px;
+        margin-bottom: 24px;
+      }
+
+      section.card h2 {
+        margin: 0 0 8px;
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--emerald);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      section.card > p.lead {
+        margin: 0 0 20px;
+        color: var(--text-muted);
+        font-size: 15px;
+      }
+
+      h3 {
+        margin: 22px 0 10px;
+        font-size: 17px;
+        font-weight: 600;
+        color: #bae6fd;
+      }
+
+      /* Diagram Wrapper */
+      .diagram-box {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        overflow-x: auto;
+      }
+
+      .diagram-box svg {
+        display: block;
+        width: 100%;
+        min-width: 780px;
+        height: auto;
+      }
+
+      /* Grids */
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 16px;
+      }
+
+      .subcard {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px 20px;
+      }
+
+      .subcard h4 {
+        margin: 0 0 8px;
+        font-size: 15.5px;
+        color: #f1f5f9;
+      }
+
+      .subcard p,
+      .subcard li {
+        margin: 0;
+        font-size: 14px;
+        color: #cbd5e1;
+      }
+
+      .subcard ul,
+      .subcard ol {
+        margin: 8px 0 0;
+        padding-inline-start: 20px;
+      }
+
+      .subcard li + li {
+        margin-top: 6px;
+      }
+
+      /* Tables */
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--code-bg);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+
+      th,
+      td {
+        padding: 11px 14px;
+        text-align: right;
+        border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+        vertical-align: top;
+      }
+
+      th {
+        background: rgba(17, 27, 46, 0.95);
+        color: #7dd3fc;
+        font-weight: 600;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      tr:hover td {
+        background: rgba(56, 189, 248, 0.04);
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        direction: ltr;
+        unicode-bidi: isolate;
+        background: rgba(56, 189, 248, 0.11);
+        color: #7dd3fc;
+        border: 1px solid rgba(56, 189, 248, 0.2);
+        border-radius: 6px;
+        padding: 1px 6px;
+      }
+
+      pre {
+        margin: 12px 0 0;
+        padding: 16px 18px;
+        direction: ltr;
+        text-align: left;
+        overflow-x: auto;
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        line-height: 1.65;
+        color: #bae6fd;
+      }
+
+      pre code {
+        background: transparent;
+        border: none;
+        padding: 0;
+        color: inherit;
+        font-size: inherit;
+      }
+
+      .pill-type {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        direction: ltr;
+      }
+
+      .pill-app {
+        background: rgba(56, 189, 248, 0.16);
+        color: #7dd3fc;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+      }
+      .pill-pdf {
+        background: rgba(148, 163, 184, 0.16);
+        color: #cbd5e1;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+      }
+      .pill-gif {
+        background: rgba(52, 211, 153, 0.16);
+        color: #6ee7b7;
+        border: 1px solid rgba(52, 211, 153, 0.35);
+      }
+      .pill-yt {
+        background: rgba(251, 191, 36, 0.16);
+        color: #fde68a;
+        border: 1px solid rgba(251, 191, 36, 0.35);
+      }
+
+      .playbook {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--surface-alt);
+        padding: 20px 22px;
+        margin-bottom: 16px;
+      }
+
+      .playbook:last-child {
+        margin-bottom: 0;
+      }
+
+      .playbook-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--emerald-soft);
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        color: var(--emerald);
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .playbook-header h3 {
+        margin: 0;
+        font-size: 17px;
+        color: #f8fafc;
+      }
+
+      .playbook ol {
+        margin: 8px 0 0;
+        padding-inline-start: 22px;
+        font-size: 14.5px;
+        color: #cbd5e1;
+      }
+
+      .playbook li + li {
+        margin-top: 7px;
+      }
+
+      .note {
+        margin-top: 12px;
+        padding: 11px 14px;
+        border-radius: 10px;
+        border-inline-start: 3px solid var(--amber);
+        background: rgba(251, 191, 36, 0.08);
+        font-size: 13.5px;
+        color: #fef3c7;
+      }
+
+      footer.doc-footer {
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 13px;
+        margin-top: 32px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="doc-header">
+        <div class="badge-row">
+          <span class="badge emerald">מסמך פנימי למפתח · docs/architecture-guide.html</span>
+          <span class="badge">arthurcv.com</span>
+          <span class="badge">React 19 · Vite 8 · TypeScript · Tailwind v4</span>
+        </div>
+        <h1>מדריך ארכיטקטורה ותחזוקה — arthurcv.com</h1>
+        <p class="subtitle">
+          מסמך ייחוס מקומי ומחוץ לתיקיית <code>public/</code> המתעד את מבנה הקוד, זרימת הנתונים, מכונת הגלילה הדו-כיוונית ונהלי ההרחבה והפרסום של אתר הפורטפוליו.
+        </p>
+
+        <nav class="toc" aria-label="תוכן עניינים">
+          <a href="#flowchart">1. תרשים זרימה ארכיטקטוני</a>
+          <a href="#engines">2. מנגנון Pre-Expand ובידוד Modal</a>
+          <a href="#file-map">3. מפת קבצים מלאה וסדר הפרויקטים</a>
+          <a href="#playbooks">4. מדריכי תחזוקה והרחבה</a>
+        </nav>
+      </header>
+
+      <!-- SECTION 1: FLOWCHART -->
+      <section id="flowchart" class="card">
+        <h2>1. תרשים זרימה ארכיטקטוני</h2>
+        <p class="lead">
+          זרימת הטעינה, ניהול המצב, הגלילה והצגת המדיה מרגע טעינת <code>index.html</code> ועד רינדור כרטיסי הפרויקטים וחלון ה-Modal המבודד ב-<code>document.body</code>.
+        </p>
+
+        <div class="diagram-box">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 540" fill="none">
+            <defs>
+              <pattern id="archGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M 24 0 L 0 0 0 24" stroke="#16233A" stroke-width="0.7" />
+              </pattern>
+              <marker id="arrowSky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8" />
+              </marker>
+              <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399" />
+              </marker>
+              <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24" />
+              </marker>
+            </defs>
+
+            <rect width="1040" height="540" rx="12" fill="#070D19" />
+            <rect width="1040" height="540" rx="12" fill="url(#archGrid)" opacity="0.65" />
+
+            <!-- Row 1: index.html -->
+            <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+              <rect x="310" y="20" width="420" height="68" rx="10" fill="#0E192D" stroke="#38BDF8" stroke-width="1.6" />
+              <text x="520" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#BAE6FD">index.html + FOUC Bootstrap</text>
+              <text x="520" y="65" text-anchor="middle" font-size="10.5" fill="#94A3B8">Static SEO / Open Graph / JSON-LD · Pre-paint dir(rtl/ltr) &amp; dark class</text>
+            </g>
+
+            <!-- Arrow Row 1 -> Row 2 -->
+            <line x1="520" y1="88" x2="520" y2="118" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arrowSky)" />
+
+            <!-- Row 2: App.tsx -->
+            <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+              <rect x="240" y="122" width="560" height="78" rx="10" fill="#111B2E" stroke="#34D399" stroke-width="1.8" />
+              <text x="520" y="147" text-anchor="middle" font-size="13.5" font-weight="700" fill="#A7F3D0">src/App.tsx (Root State &amp; Anti-Flicker Shell)</text>
+              <text x="520" y="167" text-anchor="middle" font-size="10.5" fill="#CBD5E1">useLanguage (RTL/LTR + Dynamic SEO) · useTheme (Light/Dark) · activeView · activeMedia</text>
+              <text x="520" y="185" text-anchor="middle" font-size="10" fill="#6EE7B7">When Modal Open → [data-testid="app-shell"] gets invisible + pointer-events-none + inert</text>
+            </g>
+
+            <!-- Side Input: src/content/projects/*.md -> useProjects.ts -->
+            <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+              <rect x="24" y="246" width="216" height="84" rx="10" fill="#0B1528" stroke="#FBBF24" stroke-width="1.4" stroke-dasharray="5 3" />
+              <text x="132" y="270" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FDE68A">src/content/projects/*.md</text>
+              <text x="132" y="290" text-anchor="middle" font-size="10" fill="#CBD5E1">01-metropolis ... 07-imgui</text>
+              <text x="132" y="308" text-anchor="middle" font-size="9.5" fill="#94A3B8">YAML Frontmatter + ---EN--- split</text>
+
+              <rect x="24" y="366" width="216" height="74" rx="10" fill="#0E192D" stroke="#FBBF24" stroke-width="1.4" />
+              <text x="132" y="391" text-anchor="middle" font-size="12" font-weight="700" fill="#FBBF24">useProjects.ts</text>
+              <text x="132" y="410" text-anchor="middle" font-size="10" fill="#CBD5E1">import.meta.glob(?raw)</text>
+              <text x="132" y="426" text-anchor="middle" font-size="9.5" fill="#94A3B8">Descending sort: 07 → 01 (08+ first)</text>
+            </g>
+            <line x1="132" y1="330" x2="132" y2="362" stroke="#FBBF24" stroke-width="1.6" marker-end="url(#arrowAmber)" />
+
+            <!-- Row 3 Left/Center/Right Branches from App.tsx -->
+            <path d="M 350 200 L 350 226 L 350 242" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arrowSky)" />
+            <path d="M 520 200 L 520 242" stroke="#34D399" stroke-width="1.8" marker-end="url(#arrowEmerald)" />
+            <path d="M 690 200 L 690 222 L 892 222 L 892 242" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arrowSky)" />
+
+            <!-- Hero.tsx + Subviews -->
+            <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+              <rect x="272" y="246" width="160" height="84" rx="10" fill="#0E192D" stroke="#38BDF8" stroke-width="1.4" />
+              <text x="352" y="270" text-anchor="middle" font-size="12" font-weight="700" fill="#BAE6FD">Hero.tsx</text>
+              <text x="352" y="289" text-anchor="middle" font-size="9.5" fill="#CBD5E1">Top Navbar + Avatar</text>
+              <text x="352" y="305" text-anchor="middle" font-size="9.5" fill="#94A3B8">Zero Auto-Scroll</text>
+              <text x="352" y="320" text-anchor="middle" font-size="9" fill="#64748B">Projects / CV / Contact</text>
+            </g>
+
+            <!-- ProjectStage.tsx + ProjectCarousel.tsx -->
+            <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+              <rect x="454" y="246" width="290" height="84" rx="10" fill="#0E192D" stroke="#34D399" stroke-width="1.6" />
+              <text x="599" y="269" text-anchor="middle" font-size="12.5" font-weight="700" fill="#A7F3D0">ProjectStage.tsx</text>
+              <text x="599" y="288" text-anchor="middle" font-size="10" fill="#CBD5E1">ProjectCarousel (Sticky RTL/LTR)</text>
+              <text x="599" y="305" text-anchor="middle" font-size="10" fill="#7DD3FC">Floating 16:9 Media Views (UiPrimitives)</text>
+              <text x="599" y="320" text-anchor="middle" font-size="9.5" fill="#6EE7B7">GIF DOM Mount ONLY on active/pre-expanded</text>
+            </g>
+
+            <!-- useProjectTransition.ts -->
+            <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+              <rect x="454" y="366" width="290" height="74" rx="10" fill="#0B1528" stroke="#38BDF8" stroke-width="1.5" />
+              <text x="599" y="390" text-anchor="middle" font-size="12" font-weight="700" fill="#38BDF8">useProjectTransition.ts</text>
+              <text x="599" y="409" text-anchor="middle" font-size="10" fill="#CBD5E1">Bidirectional Pre-Expand &amp; Handoff FSM</text>
+              <text x="599" y="426" text-anchor="middle" font-size="9.5" fill="#94A3B8">useLayoutEffect Anchor Compensation (0px jump)</text>
+            </g>
+
+            <!-- InteractiveCV & ContactView -->
+            <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+              <rect x="774" y="246" width="242" height="84" rx="10" fill="#0E192D" stroke="#38BDF8" stroke-width="1.4" />
+              <text x="895" y="270" text-anchor="middle" font-size="11.5" font-weight="700" fill="#BAE6FD">InteractiveCV &amp; ContactView</text>
+              <text x="895" y="290" text-anchor="middle" font-size="10" fill="#CBD5E1">Shared SubViewHeader (Green + X)</text>
+              <text x="895" y="308" text-anchor="middle" font-size="9.5" fill="#94A3B8">2-Col Contact Grid · CV PDF Link</text>
+            </g>
+
+            <!-- Connectors: useProjects -> ProjectStage & ProjectStage <-> useProjectTransition -->
+            <path d="M 240 403 L 450 403" stroke="#FBBF24" stroke-width="1.6" marker-end="url(#arrowAmber)" />
+            <path d="M 240 388 L 414 388 L 414 300 L 450 300" stroke="#FBBF24" stroke-width="1.5" marker-end="url(#arrowAmber)" />
+            <line x1="599" y1="330" x2="599" y2="362" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arrowSky)" marker-start="url(#arrowSky)" />
+
+            <!-- Bottom Row: MediaModalViewer Portal -->
+            <path d="M 744 295 L 758 295 L 758 490 L 744 490" stroke="#34D399" stroke-width="1.6" fill="none" />
+            <path d="M 599 440 L 599 462" stroke="#34D399" stroke-width="1.6" marker-end="url(#arrowEmerald)" />
+
+            <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+              <rect x="190" y="466" width="660" height="58" rx="10" fill="#0F1F38" stroke="#34D399" stroke-width="1.8" />
+              <text x="520" y="490" text-anchor="middle" font-size="12.5" font-weight="700" fill="#A7F3D0">MediaModalViewer.tsx  —  createPortal(document.body)</text>
+              <text x="520" y="510" text-anchor="middle" font-size="10.5" fill="#E2E8F0">pdf (RTL/LTR Viewer)  |  youtube (CleanYouTubePlayer API)  |  gif (Enlarged 16:9)  |  app (WASM / Sandbox)</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- SECTION 2: CORE ENGINES -->
+      <section id="engines" class="card">
+        <h2>2. מנגנון Pre-Expand &amp; Handoff ובידוד ה-Modal</h2>
+        <p class="lead">
+          תרשים ויזואלי של שני מנגנוני הליבה: מכונת המצבים הדו-כיוונית לגלילה ללא קפיצות גובה, ובידוד שכבות הציור (GPU Compositor) בעת פתיחת חלון מדיה.
+        </p>
+
+        <div class="diagram-box" style="margin-bottom: 18px">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 330" fill="none">
+            <rect width="1040" height="330" rx="12" fill="#070D19" />
+            <rect width="1040" height="330" rx="12" fill="url(#archGrid)" opacity="0.55" />
+
+            <!-- Left Zone: Bidirectional Pre-Expand & Handoff -->
+            <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+              <rect x="20" y="18" width="500" height="294" rx="12" fill="#0B1426" stroke="#38BDF8" stroke-width="1.4" />
+              <text x="270" y="44" text-anchor="middle" font-size="12.5" font-weight="700" fill="#BAE6FD">Bidirectional Pre-Expand &amp; Handoff FSM</text>
+
+              <!-- Step 1: Active -->
+              <rect x="42" y="64" width="136" height="68" rx="8" fill="#11223D" stroke="#38BDF8" stroke-width="1.6" />
+              <text x="110" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#E0F2FE">1. ACTIVE (N)</text>
+              <text x="110" y="106" text-anchor="middle" font-size="9.5" fill="#94A3B8">Single expanded card</text>
+              <text x="110" y="121" text-anchor="middle" font-size="9" fill="#7DD3FC">Others minimized</text>
+
+              <!-- Step 2: 50% Trigger + Pre-Expand -->
+              <rect x="206" y="64" width="148" height="68" rx="8" fill="#0E2925" stroke="#34D399" stroke-width="1.6" />
+              <text x="280" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#A7F3D0">2. PRE-EXPAND</text>
+              <text x="280" y="106" text-anchor="middle" font-size="9.5" fill="#CBD5E1">Past 50% Up / Down</text>
+              <text x="280" y="121" text-anchor="middle" font-size="9" fill="#6EE7B7">Open N+1 or N-1 early</text>
+
+              <!-- Step 3: Handoff -->
+              <rect x="382" y="64" width="118" height="68" rx="8" fill="#11223D" stroke="#FBBF24" stroke-width="1.6" />
+              <text x="441" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#FDE68A">3. HANDOFF</text>
+              <text x="441" y="106" text-anchor="middle" font-size="9.5" fill="#CBD5E1">Switch Active</text>
+              <text x="441" y="121" text-anchor="middle" font-size="9" fill="#FBBF24">Collapse old N</text>
+
+              <line x1="178" y1="98" x2="202" y2="98" stroke="#34D399" stroke-width="1.8" marker-end="url(#arrowEmerald)" />
+              <line x1="354" y1="98" x2="378" y2="98" stroke="#FBBF24" stroke-width="1.8" marker-end="url(#arrowAmber)" />
+
+              <!-- Anchor Compensation Box -->
+              <rect x="42" y="158" width="458" height="62" rx="8" fill="#091120" stroke="#34D399" stroke-width="1.2" stroke-dasharray="5 3" />
+              <text x="271" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#6EE7B7">Synchronous Scroll Anchor Compensation (useLayoutEffect)</text>
+              <text x="271" y="198" text-anchor="middle" font-size="9.5" fill="#CBD5E1">Before paint: measure anchorTop → adjust window.scrollBy(0, ΔH) instant</text>
+              <text x="271" y="212" text-anchor="middle" font-size="9.5" fill="#94A3B8">CSS [overflow-anchor:none] disables browser drift → 0.00px visual jump</text>
+
+              <!-- Carousel Click Path -->
+              <rect x="42" y="236" width="458" height="58" rx="8" fill="#0D192E" stroke="#38BDF8" stroke-width="1.1" />
+              <text x="271" y="258" text-anchor="middle" font-size="11" font-weight="700" fill="#7DD3FC">Carousel Click Path (Transition Lock)</text>
+              <text x="271" y="276" text-anchor="middle" font-size="9.5" fill="#CBD5E1">Locks Scroll Observer → expands target → smooth scrollTo → unlocks on settle</text>
+            </g>
+
+            <!-- Right Zone: GPU Compositor Layer Isolation -->
+            <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+              <rect x="540" y="18" width="480" height="294" rx="12" fill="#0B1426" stroke="#34D399" stroke-width="1.4" />
+              <text x="780" y="44" text-anchor="middle" font-size="12.5" font-weight="700" fill="#A7F3D0">GPU Layer Isolation (Anti-Flicker Modal)</text>
+
+              <!-- Bottom DOM Layer: app-shell -->
+              <rect x="564" y="184" width="432" height="108" rx="10" fill="#091120" stroke="#64748B" stroke-width="1.4" stroke-dasharray="5 3" />
+              <text x="780" y="208" text-anchor="middle" font-size="11.5" font-weight="700" fill="#94A3B8">Layer 0: [data-testid="app-shell"] (Hidden During Modal)</text>
+              <text x="780" y="228" text-anchor="middle" font-size="10" fill="#CBD5E1">visibility: hidden (NOT display: none) + pointer-events-none + inert</text>
+              <text x="780" y="248" text-anchor="middle" font-size="9.5" fill="#6EE7B7">✓ Preserves exact DOM height &amp; scrollY (0.00px delta on close)</text>
+              <text x="780" y="266" text-anchor="middle" font-size="9.5" fill="#7DD3FC">✓ Stops GPU repainting of sticky SVG carousel behind iframes</text>
+              <text x="780" y="282" text-anchor="middle" font-size="9" fill="#94A3B8">html { scrollbar-gutter: stable } prevents horizontal width shift</text>
+
+              <!-- Top Portal Layer: MediaModalViewer -->
+              <rect x="564" y="64" width="432" height="96" rx="10" fill="#11223D" stroke="#34D399" stroke-width="1.8" />
+              <text x="780" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#A7F3D0">Layer 1 (z-100): MediaModalViewer via createPortal(body)</text>
+              <text x="780" y="108" text-anchor="middle" font-size="10" fill="#E0F2FE">Opaque bg-slate-900/950 (no backdrop-blur) · overscroll-contain</text>
+              <text x="780" y="127" text-anchor="middle" font-size="9.5" fill="#BAE6FD">PDF Viewer · CleanYouTubePlayer · GIF Lightbox · WASM App Runner</text>
+              <text x="780" y="146" text-anchor="middle" font-size="9.5" fill="#FDE68A">Close: Outer Backdrop Click | Corner X | Escape Key</text>
+
+              <!-- Isolation Barrier Arrow -->
+              <line x1="780" y1="160" x2="780" y2="180" stroke="#34D399" stroke-width="1.6" stroke-dasharray="3 2" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="grid-3">
+          <div class="subcard">
+            <h4>Pre-Expand &amp; Handoff דו-כיווני</h4>
+            <p>
+              ב-<code>useProjectTransition.ts</code>, גלילה מעבר ל-50% מגובה הכרטיס הפעיל (למטה או למעלה) פותחת מראש את הכרטיס השכן (<code>pre-expanded</code>) לפני שינוי הפרויקט הפעיל.
+              קיזוז הגובה מתבצע סינכרונית ב-<code>useLayoutEffect</code> יחד עם <code>overflow-anchor: none</code> למניעת כל קפיצת מסך.
+            </p>
+          </div>
+
+          <div class="subcard">
+            <h4>בידוד GPU במודאל המאוחד</h4>
+            <p>
+              <code>MediaModalViewer.tsx</code> מרונדר ב-<code>createPortal</code> ישירות ל-<code>document.body</code> עם רקע אטום (ללא <code>backdrop-blur</code>) ונעילת <code>scrollY</code>.
+              במקביל, <code>App.tsx</code> מחיל <code>invisible</code>, <code>pointer-events-none</code> ו-<code>inert</code> על מעטפת האתר (סטייה של <code>0.00px</code> בסגירה).
+            </p>
+          </div>
+
+          <div class="subcard">
+            <h4>רינדור מדיה חסכוני</h4>
+            <p>
+              בקובץ <code>UiPrimitives.tsx</code> סרטוני YouTube נטענים בכרטיס כ-<strong>Facade</strong> בלבד (תמונת <code>hqdefault.jpg</code> ללא <code>iframe</code>), וקובצי GIF מונפשים מרונדרים ב-DOM אך ורק במצבי <code>active</code> או <code>pre-expanded</code> עם <code>loading="lazy"</code> ו-<code>decoding="async"</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: FILE MAP -->
+      <section id="file-map" class="card">
+        <h2>3. מפת קבצים מלאה וסדר הפרויקטים הנוכחי</h2>
+        <p class="lead">
+          מיפוי מדויק של כל תיקייה וקובץ בריפוזיטורי ושל שבעת הפרויקטים לפי המיון היורד ב-<code>useProjects.ts</code> (<code>07</code> ראשון → <code>01</code> אחרון).
+        </p>
+
+        <h3>סדר הצגת הפרויקטים באתר — מיון יורד (<code>src/content/projects/</code>)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>מיקום באתר</th>
+                <th>קובץ Markdown (כרונולוגי)</th>
+                <th>פרויקט</th>
+                <th>סוג מדיה</th>
+                <th>נכס מדיה / תמונה</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>#1 (order: 7)</code></td>
+                <td><code>07-imgui-vision-inspector.md</code></td>
+                <td>מערכת טלמטריה ודיבוג בזמן אמת (Dear ImGui &amp; CUDA)</td>
+                <td><span class="pill-type pill-app">app</span></td>
+                <td><code>/thumbnails/07-imgui-inspector.svg</code> · <code>appUrl: ""</code></td>
+              </tr>
+              <tr>
+                <td><code>#2 (order: 6)</code></td>
+                <td><code>06-arthurcam-iot-node.md</code></td>
+                <td>ArthurCam Live IoT Node</td>
+                <td><span class="pill-type pill-pdf">pdf</span></td>
+                <td><code>/thumbnails/06-arthurcam.svg</code> + PDF דו-לשוני</td>
+              </tr>
+              <tr>
+                <td><code>#3 (order: 5)</code></td>
+                <td><code>05-uav-flight-simulation.md</code></td>
+                <td>Autonomous UAV Flight Simulation</td>
+                <td><span class="pill-type pill-gif">gif</span></td>
+                <td><code>/gifs/uav-simulation-demo.gif</code> + <code>05-uav-sim.svg</code></td>
+              </tr>
+              <tr>
+                <td><code>#4 (order: 4)</code></td>
+                <td><code>04-enterprise-n8n-automation.md</code></td>
+                <td>Enterprise n8n + Telegram Automation</td>
+                <td><span class="pill-type pill-pdf">pdf</span></td>
+                <td><code>/thumbnails/04-n8n-telegram.svg</code> + PDF דו-לשוני</td>
+              </tr>
+              <tr>
+                <td><code>#5 (order: 3)</code></td>
+                <td><code>03-agentic-code-optimizer.md</code></td>
+                <td>Agentic Code Optimizer</td>
+                <td><span class="pill-type pill-pdf">pdf</span></td>
+                <td><code>/thumbnails/03-optimizer.svg</code> + PDF דו-לשוני</td>
+              </tr>
+              <tr>
+                <td><code>#6 (order: 2)</code></td>
+                <td><code>02-rosmaster-voice-agent.md</code></td>
+                <td>Voice Agent on Rosmaster X3 Plus</td>
+                <td><span class="pill-type pill-yt">youtube</span></td>
+                <td><code>youtubeId: "SUPT8yU3pgg"</code> + <code>02-rosmaster.svg</code></td>
+              </tr>
+              <tr>
+                <td><code>#7 (order: 1)</code></td>
+                <td><code>01-metropolis-tracking.md</code></td>
+                <td>NVIDIA Metropolis &amp; DeepStream Multi-Camera Tracking</td>
+                <td><span class="pill-type pill-pdf">pdf</span></td>
+                <td><code>/thumbnails/01-mcmt.svg</code> + PDF דו-לשוני</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>מפת קבצי המערכת והקוד</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>נתיב</th>
+                <th>תפקיד ואחריות</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>index.html</code></td>
+                <td>תגיות SEO סטטיות, Open Graph, Twitter Card, Schema.org JSON-LD וסקריפט מניעת FOUC לשפה ול-Dark Mode.</td>
+              </tr>
+              <tr>
+                <td><code>src/App.tsx</code></td>
+                <td>שורש האפליקציה: ניהול <code>activeView</code> (ללא גלילה אוטומטית), <code>activeMedia</code> ונעילת <code>invisible + inert</code> בעת פתיחת Modal.</td>
+              </tr>
+              <tr>
+                <td><code>src/index.css</code></td>
+                <td>הגדרת Tailwind v4, פונטים (<code>Heebo</code>, <code>Inter</code>, <code>JetBrains Mono</code>), <code>scrollbar-gutter: stable</code> ו-<code>overflow-anchor: none</code>.</td>
+              </tr>
+              <tr>
+                <td><code>src/config/site.ts</code></td>
+                <td>קישורי פרופיל (GitHub, LinkedIn, מייל, טלפון, קובץ CV), מפתחות <code>localStorage</code> ותגיות הטכנולוגיה ב-Footer.</td>
+              </tr>
+              <tr>
+                <td><code>src/styles/ui.ts</code></td>
+                <td>טוקני עיצוב מרוכזים לכפתורים, כרטיסים ותגיות במצבי Light ו-Dark.</td>
+              </tr>
+              <tr>
+                <td><code>src/i18n/translations.ts</code></td>
+                <td>מילוני טקסטים מלאים ל-<code>he</code> ו-<code>en</code> כולל כותרות ותיאורי SEO דינמיים.</td>
+              </tr>
+              <tr>
+                <td><code>src/hooks/useLanguage.ts</code></td>
+                <td>ניהול שפה עם שמירה ב-<code>localStorage</code>, עדכון <code>dir</code>/<code>lang</code> וסנכרון חי של תגיות <code>meta</code> ו-<code>document.title</code>.</td>
+              </tr>
+              <tr>
+                <td><code>src/hooks/useTheme.ts</code></td>
+                <td>ניהול מצב Light/Dark עם שמירה ב-<code>arthurcv-theme</code> וסנכרון מחלקת <code>dark</code> על <code>&lt;html&gt;</code>.</td>
+              </tr>
+              <tr>
+                <td><code>src/hooks/useProjects.ts</code></td>
+                <td>טעינת קובצי ה-Markdown, פיענוח Frontmatter בדפדפן, פיצול עברית/אנגלית (<code>---EN---</code>) ומיון יורד (<code>07 → 01</code>) כך שפרויקטים חדשים (<code>08-</code>, <code>09-</code>) מופיעים אוטומטית בראש האתר.</td>
+              </tr>
+              <tr>
+                <td><code>src/hooks/useProjectTransition.ts</code></td>
+                <td>מכונת המצבים הדו-כיוונית (Pre-Expand, Handoff, Transition Lock וקיזוז עוגן גלילה סינכרוני).</td>
+              </tr>
+              <tr>
+                <td><code>src/components/Hero.tsx</code></td>
+                <td>שורת הניווט העליונה עם סמל אישי <code>/avatar.png</code> (כולל SVG fallback של <code>AZ</code>), מעברי תצוגה, שפה ונושא.</td>
+              </tr>
+              <tr>
+                <td><code>src/components/ProjectCarousel.tsx</code></td>
+                <td>קרוסלה דביקה דו-כיוונית (RTL/LTR) עם תמונות SVG קלות, גלילה בריחוף חיצים וסנכרון לפרויקט הפעיל.</td>
+              </tr>
+              <tr>
+                <td><code>src/components/ProjectStage.tsx</code></td>
+                <td>פיד הפרויקטים, פריסת <code>flow-root</code> צפה למדיה לפי שפה ורינדור Markdown מלא.</td>
+              </tr>
+              <tr>
+                <td><code>src/components/MediaModalViewer.tsx</code></td>
+                <td>חלון Modal מאוחד ב-<code>createPortal</code> עבור <code>pdf</code>, <code>youtube</code>, <code>gif</code> ו-<code>app</code> (חי או Sandbox).</td>
+              </tr>
+              <tr>
+                <td><code>src/components/CleanYouTubePlayer.tsx</code></td>
+                <td>נגן YouTube נקי על בסיס YouTube IFrame Player API עם Play/Pause מרכזי ופס Seek Bar מותאם אישית.</td>
+              </tr>
+              <tr>
+                <td><code>src/components/InteractiveCV.tsx</code></td>
+                <td>תצוגת קורות החיים האינטראקטיבית עם כותרת <code>SubViewHeader</code> וכפתור הורדת PDF.</td>
+              </tr>
+              <tr>
+                <td><code>src/components/ContactView.tsx</code></td>
+                <td>תצוגת יצירת קשר דו-עמודתית (אימייל עם העתקה מהירה + טלפון) וקישורי פרופילים.</td>
+              </tr>
+              <tr>
+                <td><code>src/components/shared/UiPrimitives.tsx</code></td>
+                <td>רכיבים משותפים: <code>SubViewHeader</code>, <code>ProjectVideoFacade</code>, <code>ProjectGifFrame</code>, <code>ProjectAppPreview</code>, <code>ProjectDiagramFrame</code>, <code>TechTagList</code> ו-<code>ExternalLinkButton</code>.</td>
+              </tr>
+              <tr>
+                <td><code>public/</code></td>
+                <td>נכסים סטטיים הנארזים ל-<code>dist/</code>: <code>avatar.png</code>, <code>CNAME</code>, <code>thumbnails/*.svg</code>, <code>gifs/*.gif</code>, <code>pdfs/*.pdf</code>, <code>social/*.png</code>.</td>
+              </tr>
+              <tr>
+                <td><code>docs/architecture-guide.html</code></td>
+                <td>מדריך פנימי זה (מחוץ ל-<code>public/</code>, אינו נחשף באתר הציבורי).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 4: STEP-BY-STEP PLAYBOOKS -->
+      <section id="playbooks" class="card">
+        <h2>4. מדריך מעשי שלב-אחר-שלב</h2>
+        <p class="lead">
+          פעולות התחזוקה הנפוצות ביותר באתר — ללא צורך בשינויי ארכיטקטורה.
+        </p>
+
+        <!-- Playbook 1 -->
+        <div class="playbook">
+          <div class="playbook-header">
+            <span class="step-num">1</span>
+            <h3>איך להוסיף פרויקט עתידי בראש הרשימה (<code>08-...</code>, <code>09-...</code>)</h3>
+          </div>
+          <ol>
+            <li>הוסף תמונת SVG ביחס <code>16:9</code> לתיקייה <code>public/thumbnails/</code> (למשל <code>08-my-project.svg</code>).</li>
+            <li>צור קובץ Markdown חדש בתיקייה <code>src/content/projects/</code> עם המספר העוקב הבא (למשל <code>08-my-project.md</code>) והגדר <code>order: 8</code>. בזכות המיון היורד ב-<code>useProjects.ts</code>, הוא יופיע <strong>אוטומטית ראשון</strong> בראש הפיד והקרוסלה בלי לגעת באף קובץ קיים.</li>
+            <li>בחר את <code>mediaType</code> המתאים: <code>"pdf"</code>, <code>"youtube"</code>, <code>"gif"</code> או <code>"app"</code>, והזן את השדות המשלימים.</li>
+            <li>כתוב את התוכן בעברית, הוסף שורה בודדת עם <code>---EN---</code>, ולאחריה את התוכן באנגלית.</li>
+          </ol>
+<pre><code>---
+order: 8
+thumbnail: "/thumbnails/08-my-project.svg"
+mediaType: "pdf" # "pdf" | "youtube" | "gif" | "app"
+pdfHeUrl: "/pdfs/my-doc-he.pdf"
+pdfEnUrl: "/pdfs/my-doc-en.pdf"
+# youtubeId: "VIDEO_ID"
+# gifUrl: "/gifs/my-demo.gif"
+# appUrl: "/apps/my-app/index.html"
+hardware: "NVIDIA Jetson Orin"
+stack:
+  - "C++20"
+  - "CUDA"
+  - "TensorRT"
+githubUrl: "https://github.com/azarankin/"
+title_he: "שם הפרויקט בעברית"
+title_en: "Project Title in English"
+subtitle_he: "תקציר טכני קצר בעברית"
+subtitle_en: "Short technical subtitle in English"
+---
+
+- **נקודה מרכזית בעברית**: הסבר הנדסי תמציתי.
+
+---EN---
+
+- **Key Engineering Highlight**: Concise technical overview.</code></pre>
+        </div>
+
+        <!-- Playbook 2 -->
+        <div class="playbook">
+          <div class="playbook-header">
+            <span class="step-num">2</span>
+            <h3>איך לשנות סדר פרויקטים</h3>
+          </div>
+          <ol>
+            <li>המיון בפועל באתר מתבצע בקובץ <code>src/hooks/useProjects.ts</code> ב<strong>מיון יורד (Descending)</strong> לפי שדה <code>order</code> (ואם הושמט — לפי הקידומת המספרית בשם הקובץ): המספר הגבוה ביותר (<code>7</code>, <code>8</code>, <code>9</code>...) מוצג ראשון.</li>
+            <li>שמות הקבצים נשארים קבועים בסדר הכרונולוגי שבו נוצרו (<code>01-metropolis-tracking.md</code> עד <code>07-imgui-vision-inspector.md</code>).</li>
+            <li>אם תרצה להקפיץ פרויקט ישן לראש האתר באופן זמני, פשוט תן לו ערך <code>order</code> גבוה יותר ב-Frontmatter בלי לשנות את שם הקובץ או את נתיבי התמונות.</li>
+          </ol>
+        </div>
+
+        <!-- Playbook 3 -->
+        <div class="playbook">
+          <div class="playbook-header">
+            <span class="step-num">3</span>
+            <h3>איך לחבר אפליקציית WebAssembly / Dear ImGui עתידית ל-<code>appUrl</code></h3>
+          </div>
+          <ol>
+            <li>קמפל את אפליקציית ה-C++20 / Dear ImGui באמצעות <strong>Emscripten</strong> עם backend של <strong>WebGL2</strong>.</li>
+            <li>העתק את תוצרי הבנייה הסטטיים (<code>index.html</code>, קובצי <code>.js</code>, <code>.wasm</code> ונכסים) אל תיקייה חדשה: <code>public/apps/imgui-inspector/</code>.</li>
+            <li>פתח את <code>src/content/projects/07-imgui-vision-inspector.md</code> ועדכן את שדה ה-Frontmatter מ-<code>appUrl: ""</code> אל:</li>
+          </ol>
+<pre><code>appUrl: "/apps/imgui-inspector/index.html"</code></pre>
+          <div class="note">
+            ברגע שקיים ערך ב-<code>appUrl</code>, רכיב <code>MediaModalViewer.tsx</code> עובר אוטומטית ממסך ה-Sandbox המוכן לטעינת <code>&lt;iframe&gt;</code> חי של האפליקציה עם הרשאות WebGL2/WebGPU מתאימות.
+          </div>
+        </div>
+
+        <!-- Playbook 4 -->
+        <div class="playbook">
+          <div class="playbook-header">
+            <span class="step-num">4</span>
+            <h3>איך להחליף את הסמל האישי <code>public/avatar.png</code></h3>
+          </div>
+          <ol>
+            <li>הכן תמונה ריבועית (יחס <code>1:1</code>, מומלץ <code>256×256</code> עד <code>512×512</code> פיקסלים לטעינה מיידית).</li>
+            <li>החלף ישירות את הקובץ <code>public/avatar.png</code> באותו שם קובץ בדיוק — ללא שום שינוי בקוד.</li>
+            <li>רכיב <code>Hero.tsx</code> יחתוך אותה אוטומטית במסגרת <code>aspect-square rounded-xl object-cover</code>, ואם הקובץ יוסר יוצג fallback וקטורי עם האותיות <code>AZ</code>.</li>
+          </ol>
+        </div>
+
+        <!-- Playbook 5 -->
+        <div class="playbook">
+          <div class="playbook-header">
+            <span class="step-num">5</span>
+            <h3>איך להריץ בדיקות, בנייה ו-Deploy</h3>
+          </div>
+          <ol>
+            <li><strong>הרצה מקומית</strong> לצורך פיתוח ותצוגה חיה ב-<code>http://localhost:5173</code>:</li>
+          </ol>
+<pre><code>npm install
+npm run dev</code></pre>
+          <ol start="2">
+            <li><strong>שער אימות מלא לפני פרסום</strong> (חייב לעבור עם 0 שגיאות ו-0 אזהרות):</li>
+          </ol>
+<pre><code>npx tsc --noEmit &amp;&amp; npm run lint &amp;&amp; npm run build</code></pre>
+          <ol start="3">
+            <li><strong>תצוגה מקדימה של גרסת הפרודקשן</strong> מתוך <code>dist/</code>:</li>
+          </ol>
+<pre><code>npm run preview</code></pre>
+          <ol start="4">
+            <li><strong>פרסום (Deploy) ל-arthurcv.com</strong>: לאחר אימות מקומי, בצע <code>git add</code>, <code>git commit</code> ו-<code>git push origin main</code> — תהליך GitHub Actions יבנה אוטומטית את <code>dist/</code> ויפרוס ל-GitHub Pages תחת הדומיין המוגדר ב-<code>public/CNAME</code>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        arthurcv.com · Internal Developer Architecture &amp; Maintenance Guide · שמור ב-<code>docs/architecture-guide.html</code>
+      </footer>
+    </div>
+  </body>
+</html>

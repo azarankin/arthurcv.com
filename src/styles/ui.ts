@@ -1,15 +1,17 @@
 /**
- * Shared Tailwind class tokens ensuring consistent Dark & Light parity across views.
+ * Shared Tailwind class tokens for the Deep Navy/Cyan/Emerald dark palette and Ice-Blue/Sky/Emerald light palette.
  */
 export const UI_CLASSES = {
   btnPrimary:
-    'inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-900 bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:border-zinc-200 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white',
+    'font-tech-btn inline-flex cursor-pointer items-center gap-2 rounded-lg border border-sky-600 bg-sky-600 px-4 py-2.5 text-sm sm:text-[15px] font-semibold text-white transition-colors hover:bg-sky-700 dark:border-sky-400 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400',
   btnSecondary:
-    'inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition-colors hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/80',
+    'font-tech-btn inline-flex cursor-pointer items-center gap-2 rounded-lg border border-sky-200/80 bg-white px-4 py-2.5 text-sm sm:text-[15px] font-medium text-slate-700 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-slate-900 dark:border-sky-900/60 dark:bg-[#111B2E] dark:text-slate-200 dark:hover:border-sky-700 dark:hover:bg-[#15233C] dark:hover:text-white',
   sectionCard:
-    'space-y-6 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-zinc-800/80 dark:bg-zinc-900/40 dark:shadow-none',
+    'space-y-6 rounded-2xl border border-sky-200/80 bg-white p-6 shadow-sm shadow-sky-900/5 sm:p-8 dark:border-sky-900/50 dark:bg-[#111B2E] dark:shadow-none',
   subCard:
-    'rounded-xl border border-zinc-200 bg-zinc-50/80 p-5 dark:border-zinc-800/80 dark:bg-zinc-950/60',
+    'rounded-xl border border-sky-200/80 bg-sky-50/50 p-5 dark:border-sky-900/50 dark:bg-[#0D1627]',
   pill:
-    'rounded-full border border-zinc-200 bg-white px-3 py-1 font-mono text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300',
+    'font-tech-btn rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs sm:text-[13px] font-medium text-sky-800 dark:border-sky-800/60 dark:bg-sky-950/70 dark:text-sky-300',
+  statusBadge:
+    'font-tech-btn inline-flex max-w-full items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs sm:text-[13px] font-medium text-emerald-700 dark:border-emerald-800/50 dark:bg-emerald-950/50 dark:text-emerald-400',
 } as const
