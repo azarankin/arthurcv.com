@@ -53,7 +53,7 @@ export function ProjectMediaView({
       })
 
     return (
-      <div className="space-y-3 rounded-xl border border-sky-200/80 bg-white p-3.5 dark:border-sky-900/60 dark:bg-[#0D1627]">
+      <div className="space-y-3 rounded-xl border border-border-light bg-surface-light-alt p-3.5 dark:border-border-dark dark:bg-surface-dark-alt">
         <ProjectVideoFacade
           lang={lang}
           title={project.title}
@@ -105,7 +105,7 @@ export function ProjectMediaView({
       })
 
     return (
-      <div className="space-y-3 rounded-xl border border-sky-200/80 bg-white p-3.5 dark:border-sky-900/60 dark:bg-[#0D1627]">
+      <div className="space-y-3 rounded-xl border border-border-light bg-surface-light-alt p-3.5 dark:border-border-dark dark:bg-surface-dark-alt">
         <ProjectAppPreview
           thumbnail={project.thumbnail}
           title={project.title}
@@ -127,7 +127,7 @@ export function ProjectMediaView({
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-sky-200/80 bg-white p-3.5 dark:border-sky-900/60 dark:bg-[#0D1627]">
+    <div className="space-y-3 rounded-xl border border-border-light bg-surface-light-alt p-3.5 dark:border-border-dark dark:bg-surface-dark-alt">
       <div className="font-tech-btn flex items-center gap-2 text-xs uppercase tracking-wider text-sky-700 dark:text-sky-400">
         <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>{t.pdfPreviewEyebrow}</span>
@@ -193,12 +193,12 @@ export function ProjectMarkdownBody({ content }: ProjectMarkdownBodyProps) {
       <ReactMarkdown
         components={{
           h2: ({ children }) => (
-            <h3 className="mt-6 overflow-hidden border-b border-sky-200/80 pb-2 text-lg font-semibold text-slate-900 first:mt-0 sm:text-xl dark:border-sky-900/50 dark:text-slate-100">
+            <h3 className="mt-6 overflow-hidden border-b border-border-light/80 pb-2 text-lg font-semibold text-slate-900 first:mt-0 sm:text-xl dark:border-border-dark dark:text-slate-200">
               {children}
             </h3>
           ),
           h3: ({ children }) => (
-            <h4 className="mt-5 text-base font-semibold text-slate-800 sm:text-[17px] dark:text-sky-200">
+            <h4 className="mt-5 text-base font-semibold text-slate-800 sm:text-[17px] dark:text-sky-300">
               {children}
             </h4>
           ),
@@ -219,7 +219,7 @@ export function ProjectMarkdownBody({ content }: ProjectMarkdownBodyProps) {
           ),
           li: ({ children }) => <li className="leading-relaxed">{children}</li>,
           strong: ({ children }) => (
-            <strong className="font-semibold text-slate-950 dark:text-white">{children}</strong>
+            <strong className="font-semibold text-slate-950 dark:text-slate-100">{children}</strong>
           ),
           img: ({ src, alt }) => (
             <img
@@ -235,7 +235,7 @@ export function ProjectMarkdownBody({ content }: ProjectMarkdownBodyProps) {
           pre: ({ children }) => (
             <pre
               dir="ltr"
-              className="clear-both my-4 overflow-x-auto rounded-xl border border-sky-200 bg-sky-50/80 p-4 font-mono text-[13px] leading-relaxed text-slate-900 sm:text-sm [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit dark:border-sky-900/60 dark:bg-[#0D1627] dark:text-sky-200"
+              className="clear-both my-4 overflow-x-auto rounded-xl border border-border-light bg-surface-light-alt p-4 font-mono text-[13px] leading-relaxed text-slate-900 sm:text-sm [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit dark:border-border-dark dark:bg-surface-dark-alt dark:text-sky-200"
             >
               {children}
             </pre>
@@ -243,7 +243,7 @@ export function ProjectMarkdownBody({ content }: ProjectMarkdownBodyProps) {
           code: ({ children }) => (
             <code
               dir="ltr"
-              className="rounded border border-sky-200 bg-sky-50 px-1.5 py-0.5 font-mono text-[13.5px] text-sky-900 sm:text-sm dark:border-sky-800/60 dark:bg-sky-950/70 dark:text-sky-300"
+              className="rounded border border-border-light bg-surface-light-alt px-1.5 py-0.5 font-mono text-[13.5px] text-slate-800 sm:text-sm dark:border-slate-600 dark:bg-surface-dark-hover dark:text-sky-200"
             >
               {children}
             </code>
@@ -276,7 +276,7 @@ export function ProjectActionLinks({ lang, project }: ProjectActionLinksProps) {
         <ExternalLinkButton
           href={project.githubUrl}
           label={t.githubSource}
-          icon={<FolderGit2 className="h-4 w-4 text-white dark:text-slate-950" aria-hidden="true" />}
+          icon={<FolderGit2 className="h-4 w-4 text-slate-50 dark:text-slate-950" aria-hidden="true" />}
           variant="primary"
         />
       )}
@@ -325,13 +325,13 @@ function ProjectCardHeader({ project, isActive, onSelect }: ProjectCardHeaderPro
 
       <div className="space-y-1.5">
         <h2
-          className={`font-semibold leading-snug tracking-tight text-slate-900 dark:text-slate-100 ${
+          className={`font-semibold leading-snug tracking-tight text-slate-900 dark:text-slate-200 ${
             isActive ? 'text-2xl sm:text-[26px]' : 'text-xl sm:text-2xl'
           }`}
         >
           {project.title}
         </h2>
-        <p className="text-base leading-relaxed text-slate-600 md:text-[17px] dark:text-slate-300">
+        <p className="text-base leading-relaxed text-slate-700 md:text-[17px] dark:text-slate-400">
           {project.subtitle}
         </p>
       </div>
@@ -375,8 +375,8 @@ function ProjectFeedCard({
       aria-label={project.title}
       className={`scroll-mt-48 rounded-2xl border-2 transition-colors duration-200 ${
         isActive
-          ? 'border-sky-600 bg-sky-50/70 shadow-lg shadow-sky-900/10 dark:border-cyan-400 dark:bg-[#15233C] dark:shadow-[0_0_25px_rgba(34,211,238,0.16)]'
-          : 'border-sky-200/80 bg-white opacity-95 hover:border-sky-300 hover:opacity-100 dark:border-sky-900/50 dark:bg-[#111B2E] dark:opacity-90 dark:hover:border-sky-700/70 dark:hover:opacity-100'
+          ? 'border-sky-600 bg-surface-light-hover shadow-md shadow-slate-900/10 dark:border-sky-400/80 dark:bg-surface-dark-alt dark:shadow-none'
+          : 'border-border-light bg-surface-light opacity-95 hover:border-slate-500 hover:opacity-100 dark:border-border-dark dark:bg-surface-dark dark:opacity-95 dark:hover:border-slate-500 dark:hover:opacity-100'
       }`}
     >
       {isExpanded ? (
@@ -402,7 +402,7 @@ function ProjectFeedCard({
           </div>
 
           {/* תגיות Stack בתחתית הפוסט מעל כפתורי הקישור */}
-          <div className="mt-6 space-y-4 border-t border-sky-200/80 pt-5 dark:border-sky-800/50">
+          <div className="mt-6 space-y-4 border-t border-border-light/80 pt-5 dark:border-border-dark">
             <TechTagList
               items={project.stack}
               ariaLabel={TRANSLATIONS[lang].projects.projectStackAriaLabel}

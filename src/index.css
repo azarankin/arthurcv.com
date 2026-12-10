@@ -4,9 +4,16 @@
 @theme {
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Heebo', monospace;
-  --color-surface-dark: #111B2E;
-  --color-surface-dark-alt: #0D1627;
-  --color-surface-dark-hover: #15233C;
+  --color-page-dark: #18202c;
+  --color-surface-dark: #212b3b;
+  --color-surface-dark-alt: #243042;
+  --color-surface-dark-hover: #2b384d;
+  --color-border-dark: #334155;
+  --color-page-light: #bfcddc;
+  --color-surface-light: #dce5ef;
+  --color-surface-light-alt: #cfdbe6;
+  --color-surface-light-hover: #e2e8f0;
+  --color-border-light: #94a3b8;
 }
 
 :root {
@@ -23,7 +30,7 @@
 
   html,
   body {
-    background-color: #f0f6fc;
+    background-color: #bfcddc;
     color: #0f172a;
     margin: 0;
     /* מונע מ-Scroll Anchoring של הדפדפן להזיז את הגלילה בזמן סגירת כרטיס פרויקט מעל אזור התצוגה */
@@ -48,8 +55,8 @@
 
   html.dark,
   html.dark body {
-    background-color: #0b1220;
-    color: #f1f5f9;
+    background-color: #18202c;
+    color: #e2e8f0;
   }
 
   code,

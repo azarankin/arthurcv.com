@@ -94,10 +94,10 @@ export function ProjectDetailPane({
       <article
         data-project-slug={project.slug}
         data-active="true"
-        className="rounded-2xl border-2 border-sky-600/85 bg-white p-6 shadow-lg shadow-sky-900/10 xl:p-7 dark:border-cyan-400/75 dark:bg-surface-dark dark:shadow-[0_0_28px_rgba(34,211,238,0.12)]"
+        className="rounded-2xl border-2 border-sky-600/80 bg-surface-light p-6 shadow-md shadow-slate-900/10 xl:p-7 dark:border-border-dark dark:bg-surface-dark dark:shadow-none"
       >
         {/* כותרת עליונה, תגית חומרה ורצועת תגי טכנולוגיה */}
-        <header className="mb-5 space-y-3 border-b border-sky-200/80 pb-5 dark:border-sky-800/60">
+        <header className="mb-5 space-y-3 border-b border-border-light/80 pb-5 dark:border-border-dark">
           {project.hardware && (
             <div className="flex flex-wrap items-center">
               <span dir="ltr" className={UI_CLASSES.statusBadge}>
@@ -108,10 +108,10 @@ export function ProjectDetailPane({
           )}
 
           <div className="space-y-1.5">
-            <h2 className="text-2xl font-bold leading-snug tracking-tight text-slate-900 xl:text-[28px] dark:text-slate-100">
+            <h2 className="text-2xl font-bold leading-snug tracking-tight text-slate-900 xl:text-[28px] dark:text-slate-200">
               {project.title}
             </h2>
-            <p className="text-base leading-relaxed text-slate-600 xl:text-[17px] dark:text-slate-300">
+            <p className="text-base leading-relaxed text-slate-700 xl:text-[17px] dark:text-slate-400">
               {project.subtitle}
             </p>
           </div>
@@ -137,9 +137,9 @@ export function ProjectDetailPane({
         {project.thumbnail && !hasEmbeddedDiagram && (
           <div
             data-testid="detail-architecture-box"
-            className="mt-6 space-y-3 rounded-xl border border-sky-200/80 bg-sky-50/50 p-4 dark:border-sky-800/60 dark:bg-surface-dark-alt"
+            className="mt-6 space-y-3 rounded-xl border border-border-light bg-surface-light-alt p-4 dark:border-border-dark dark:bg-surface-dark-alt"
           >
-            <h3 className="font-tech-btn text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+            <h3 className="font-tech-btn text-xs font-semibold uppercase tracking-wider text-sky-800 dark:text-sky-300">
               {t.architectureFlowTitle}
             </h3>
             <ProjectDiagramFrame src={project.thumbnail} alt={project.title} />
@@ -147,7 +147,7 @@ export function ProjectDetailPane({
         )}
 
         {/* שורת קישורי פעולה בתחתית */}
-        <div className="mt-6 border-t border-sky-200/80 pt-5 dark:border-sky-800/50">
+        <div className="mt-6 border-t border-border-light/80 pt-5 dark:border-border-dark">
           <ProjectActionLinks lang={lang} project={project} />
         </div>
       </article>

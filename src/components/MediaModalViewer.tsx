@@ -43,7 +43,7 @@ function ModalCloseButton({ label, onClose, variant }: ModalCloseButtonProps) {
       ? 'absolute top-3 end-3 z-30 inline-flex cursor-pointer items-center justify-center rounded-full border border-white/20 bg-slate-950/75 p-2 text-slate-100 transition-colors hover:border-sky-400/70 hover:bg-slate-900 hover:text-white'
       : variant === 'headerDark'
         ? 'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-sky-900/60 bg-[#15233C] p-1.5 text-sky-300 transition-colors hover:border-sky-700 hover:bg-[#1A2B49] hover:text-white'
-        : 'inline-flex cursor-pointer items-center justify-center rounded-lg border border-sky-200/80 bg-white p-1.5 text-slate-600 transition-colors hover:border-sky-300 hover:bg-sky-100 hover:text-slate-900 dark:border-sky-900/60 dark:bg-[#15233C] dark:text-sky-300 dark:hover:border-sky-700 dark:hover:bg-[#1A2B49] dark:hover:text-white'
+        : 'inline-flex cursor-pointer items-center justify-center rounded-lg border border-border-light bg-surface-light p-1.5 text-slate-700 transition-colors hover:border-slate-500 hover:bg-surface-light-hover hover:text-slate-900 dark:border-border-dark dark:bg-surface-dark dark:text-sky-300 dark:hover:border-sky-500/60 dark:hover:bg-surface-dark-hover dark:hover:text-slate-100'
 
   return (
     <button
@@ -182,19 +182,19 @@ export function MediaModalViewer({ lang, media, onClose }: MediaModalViewerProps
           aria-label={`${media.title} — ${badgeText}`}
           data-media-type="pdf"
           onWheel={(event) => event.stopPropagation()}
-          className="flex h-[90vh] w-full max-w-[1000px] flex-col overflow-hidden overscroll-contain rounded-2xl border border-sky-200/80 bg-white shadow-2xl dark:border-sky-800/70 dark:bg-[#0B1220]"
+          className="flex h-[90vh] w-full max-w-[1000px] flex-col overflow-hidden overscroll-contain rounded-2xl border border-border-light bg-surface-light shadow-2xl dark:border-border-dark dark:bg-surface-dark"
         >
           {/* סרגל עליון נקי למסמך PDF */}
-          <header className="flex items-center justify-between gap-3 border-b border-sky-200/80 bg-sky-50/70 px-4 py-3 sm:px-5 dark:border-sky-900/60 dark:bg-[#111B2E]">
+          <header className="flex items-center justify-between gap-3 border-b border-border-light/80 bg-surface-light-alt px-4 py-3 sm:px-5 dark:border-border-dark dark:bg-surface-dark-alt">
             <div className="flex min-w-0 items-center gap-2.5">
               <FileText
                 className="h-4 w-4 shrink-0 text-sky-700 dark:text-sky-400"
                 aria-hidden="true"
               />
-              <h3 className="truncate text-sm font-semibold text-slate-900 sm:text-base dark:text-slate-100">
+              <h3 className="truncate text-sm font-semibold text-slate-900 sm:text-base dark:text-slate-200">
                 {media.title}
               </h3>
-              <span className="font-tech-btn hidden shrink-0 rounded-full border border-sky-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-sky-800 sm:inline-flex dark:border-sky-800/60 dark:bg-sky-950/70 dark:text-sky-300">
+              <span className="font-tech-btn hidden shrink-0 rounded-full border border-border-light bg-surface-light px-2.5 py-0.5 text-[11px] font-medium text-slate-800 sm:inline-flex dark:border-slate-600 dark:bg-surface-dark-hover dark:text-sky-200">
                 {badgeText}
               </span>
             </div>
@@ -258,7 +258,7 @@ export function MediaModalViewer({ lang, media, onClose }: MediaModalViewerProps
           className="flex max-h-[90vh] w-full max-w-[1080px] flex-col overflow-hidden overscroll-contain rounded-2xl border border-sky-800/70 bg-[#0B1220] shadow-2xl"
         >
           {/* סרגל חלון אפליקציה נקי עם סטטוס סביבת ההרצה וכפתור סגירה */}
-          <header className="flex items-center justify-between gap-3 border-b border-sky-900/70 bg-[#111B2E] px-4 py-3 sm:px-5">
+          <header className="flex items-center justify-between gap-3 border-b border-border-dark bg-surface-dark px-4 py-3 sm:px-5">
             <div className="flex min-w-0 items-center gap-2.5">
               <AppWindow className="h-4 w-4 shrink-0 text-sky-400" aria-hidden="true" />
               <h3 className="truncate text-sm font-semibold text-slate-100 sm:text-base">
@@ -306,7 +306,7 @@ export function MediaModalViewer({ lang, media, onClose }: MediaModalViewerProps
                 </div>
               )}
 
-              <div className="border-t border-sky-900/70 bg-[#0D1627] px-4 py-3.5 sm:px-5">
+              <div className="border-t border-border-dark bg-surface-dark-alt px-4 py-3.5 sm:px-5">
                 <div className="flex items-start gap-3">
                   <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sky-700/60 bg-sky-950/70 text-sky-300">
                     <Terminal className="h-4 w-4" aria-hidden="true" />

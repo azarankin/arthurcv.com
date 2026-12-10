@@ -83,15 +83,15 @@ export function ProjectSidebar({
       data-scroll-dir={nav.scrollDir}
       data-step-through={nav.stepThroughActive ? 'true' : 'false'}
       data-active-visible-ratio={nav.activeVisibleRatio.toFixed(2)}
-      className="sticky top-0 flex h-full w-full flex-col overflow-hidden rounded-2xl border border-sky-200/80 bg-white p-3 shadow-sm shadow-sky-900/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-sky-900/50 dark:bg-surface-dark dark:shadow-none"
+      className="sticky top-0 flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border-light bg-surface-light p-3 shadow-sm shadow-slate-900/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-border-dark dark:bg-surface-dark dark:shadow-none"
     >
       {/* כותרת קומפקטית + קפסולת ניווט תלת-כפתורית [ ▲ | • | ▼ ] */}
-      <div className="mb-2.5 flex shrink-0 items-center justify-between gap-2 border-b border-sky-200/70 pb-2.5 dark:border-sky-900/60">
+      <div className="mb-2.5 flex shrink-0 items-center justify-between gap-2 border-b border-border-light/80 pb-2.5 dark:border-border-dark">
         <div className="min-w-0">
-          <h2 className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h2 className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-slate-200">
             {t.sidebarTitle}
           </h2>
-          <p className="font-tech-btn text-[10px] text-slate-500 dark:text-sky-300/70">
+          <p className="font-tech-btn text-[10px] text-slate-700 dark:text-slate-400">
             {t.sidebarNavHint}
           </p>
         </div>
@@ -152,7 +152,7 @@ export function ProjectSidebar({
       </div>
 
       {/* קפסולת שליטה תחתונה זהה המיושרת לאותו צד אופקי של הקפסולה העליונה */}
-      <div className="mt-2 flex shrink-0 items-center justify-end border-t border-sky-200/70 pt-2 dark:border-sky-900/60">
+      <div className="mt-2 flex shrink-0 items-center justify-end border-t border-border-light/80 pt-2 dark:border-border-dark">
         <SidebarNavCapsule
           lang={lang}
           testIdPrefix="sidebar-bottom"

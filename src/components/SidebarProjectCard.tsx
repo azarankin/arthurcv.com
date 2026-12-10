@@ -53,16 +53,16 @@ export function SidebarProjectCard({
       data-active={isActive ? 'true' : 'false'}
       data-candidate={showCandidateAccent ? 'true' : 'false'}
       data-space-pulse={showPulseAccent ? 'true' : 'false'}
-      className={`relative flex w-full cursor-pointer flex-col gap-2 rounded-xl border p-2.5 text-start transition-all duration-200 focus:outline-none ${
+      className={`group relative flex w-full cursor-pointer flex-col gap-2 rounded-xl border p-2.5 text-start transition-all duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
         showPulseAccent
-          ? 'animate-pulse border-emerald-400 bg-sky-100/90 ring-2 ring-emerald-400 shadow-[0_0_24px_rgba(16,185,129,0.4)] dark:border-emerald-400 dark:bg-[#143047] dark:ring-emerald-400'
+          ? 'animate-pulse border-emerald-500 bg-surface-light-hover ring-2 ring-emerald-500 shadow-md dark:border-emerald-400 dark:bg-surface-dark-hover dark:ring-emerald-400'
           : isActive
             ? isWindowFocused
-              ? 'border-[#10B981] bg-emerald-50/75 shadow-[0_0_20px_rgba(16,185,129,0.2)] dark:border-[#10B981] dark:bg-[#0D2129] dark:shadow-[0_0_22px_rgba(16,185,129,0.24)]'
-              : 'border-slate-300 bg-slate-100/70 dark:border-slate-700 dark:bg-surface-dark-alt'
+              ? 'border-emerald-600 bg-emerald-100/60 shadow-sm dark:border-emerald-400/75 dark:bg-surface-dark-alt dark:shadow-[0_0_18px_rgba(16,185,129,0.16)]'
+              : 'border-border-light bg-surface-light-alt dark:border-border-dark dark:bg-surface-dark-alt'
             : showCandidateAccent
-              ? 'border-sky-400 bg-sky-50/90 shadow-[0_0_16px_rgba(56,189,248,0.28)] dark:border-[#38BDF8] dark:bg-[#152847] dark:shadow-[0_0_18px_rgba(56,189,248,0.32)]'
-              : 'border-sky-200/80 bg-slate-50/70 dark:border-sky-900/50 dark:bg-surface-dark-alt'
+              ? 'border-[#38bdf8] bg-[#d2ecfc] shadow-sm hover:border-[#0ea5e9] hover:bg-[#cbe7fa] dark:border-[#38bdf8] dark:bg-[#23394b] dark:shadow-[0_0_14px_rgba(56,189,248,0.18)] dark:hover:border-[#38bdf8] dark:hover:bg-[#23394b]'
+              : 'border-border-light/85 bg-surface-light-alt hover:border-[#0ea5e9] hover:bg-[#cbe7fa] dark:border-border-dark dark:bg-surface-dark-alt dark:hover:border-[#38bdf8] dark:hover:bg-[#23394b]'
       }`}
     >
       {project.thumbnail && (
@@ -85,7 +85,7 @@ export function SidebarProjectCard({
               className={`font-tech-btn absolute top-1.5 end-1.5 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition-colors duration-200 ${
                 isWindowFocused
                   ? 'border-emerald-400/70 bg-emerald-950/90 text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.45)]'
-                  : 'border-slate-300 bg-slate-100/95 text-slate-600 dark:border-slate-600 dark:bg-slate-800/95 dark:text-slate-300'
+                  : 'border-border-light bg-surface-light text-slate-700 dark:border-slate-600 dark:bg-surface-dark-hover dark:text-slate-300'
               }`}
             >
               <span
@@ -100,7 +100,7 @@ export function SidebarProjectCard({
         </div>
       )}
 
-      <span className="line-clamp-2 text-[13.5px] font-semibold leading-snug text-slate-900 dark:text-slate-100">
+      <span className="line-clamp-2 text-[13.5px] font-semibold leading-snug text-slate-900 dark:text-slate-200">
         {project.title}
       </span>
 
@@ -109,7 +109,11 @@ export function SidebarProjectCard({
           {project.stack.slice(0, 3).map((tech) => (
             <span
               key={tech}
-              className="font-tech-btn rounded-md border border-sky-200/80 bg-white px-1.5 py-0.5 text-[10px] font-medium text-sky-800 dark:border-sky-800/60 dark:bg-surface-dark-hover dark:text-sky-300"
+              className={`font-tech-btn rounded-md border border-border-light/80 bg-surface-light px-1.5 py-0.5 text-[10px] font-medium text-slate-800 transition-colors duration-150 ease-out dark:border-slate-600 dark:bg-surface-dark-hover dark:text-sky-200 ${
+                !isActive
+                  ? 'group-hover:border-sky-300 group-hover:bg-[#e0f2fe] group-hover:text-slate-900 dark:group-hover:border-sky-500/50 dark:group-hover:bg-[#2b455b] dark:group-hover:text-sky-100'
+                  : ''
+              }`}
             >
               {tech}
             </span>

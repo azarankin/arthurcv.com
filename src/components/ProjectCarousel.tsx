@@ -225,16 +225,16 @@ export function ProjectCarousel({
   }
 
   const arrowButtonClasses =
-    'inline-flex w-11 shrink-0 cursor-pointer items-center justify-center self-stretch rounded-xl border border-sky-200/80 bg-sky-50 text-slate-700 transition-colors hover:border-sky-300 hover:bg-sky-100 hover:text-sky-700 active:scale-[0.98] dark:border-sky-900/60 dark:bg-[#15233C] dark:text-sky-300 dark:hover:border-sky-700 dark:hover:bg-[#192B4A] dark:hover:text-sky-200'
+    'inline-flex w-11 shrink-0 cursor-pointer items-center justify-center self-stretch rounded-xl border border-border-light bg-surface-light-alt text-slate-800 transition-colors hover:border-slate-500 hover:bg-surface-light-hover hover:text-sky-700 active:scale-[0.98] dark:border-border-dark dark:bg-surface-dark-alt dark:text-sky-300 dark:hover:border-sky-500/60 dark:hover:bg-surface-dark-hover dark:hover:text-sky-200'
 
   return (
     <div
       ref={stickyRef}
       dir={dir}
       data-testid="project-carousel-sticky"
-      className="sticky top-0 z-30 isolate -mx-4 bg-[#F0F6FC] px-4 pt-5 pb-2.5 [transform:translateZ(0)] [backface-visibility:hidden] before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-[#F0F6FC] transition-colors duration-300 sm:-mx-6 sm:px-6 dark:bg-[#0B1220] dark:before:bg-[#0B1220]"
+      className="sticky top-0 z-30 isolate -mx-4 bg-page-light px-4 pt-5 pb-2.5 [transform:translateZ(0)] [backface-visibility:hidden] before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-page-light transition-colors duration-300 sm:-mx-6 sm:px-6 dark:bg-page-dark dark:before:bg-page-dark"
     >
-      <div className="flex items-stretch gap-2 overflow-hidden rounded-2xl border border-sky-200/80 bg-white p-2 shadow-lg shadow-sky-900/5 dark:border-sky-900/50 dark:bg-[#111B2E] dark:shadow-2xl dark:shadow-black/50">
+      <div className="flex items-stretch gap-2 overflow-hidden rounded-2xl border border-border-light bg-surface-light p-2 shadow-md shadow-slate-900/10 dark:border-border-dark dark:bg-surface-dark dark:shadow-none">
         <button
           type="button"
           onClick={() => scrollByOneCard(startDirection)}
@@ -273,8 +273,8 @@ export function ProjectCarousel({
                 onClick={() => onSelectProject(project.slug)}
                 className={`group flex w-[256px] shrink-0 snap-start cursor-pointer flex-col gap-2.5 rounded-xl p-2.5 text-start transition-colors duration-200 ${
                   isSelected
-                    ? 'border-2 border-sky-600 bg-sky-50/70 text-slate-900 shadow-md shadow-sky-900/10 dark:border-sky-400 dark:bg-[#15233C] dark:text-slate-100 dark:shadow-[0_0_25px_rgba(56,189,248,0.14)]'
-                    : 'border border-sky-200/80 bg-white text-slate-600 hover:border-sky-300 hover:text-slate-900 dark:border-sky-900/50 dark:bg-[#111B2E] dark:text-slate-300 dark:hover:border-sky-700/70 dark:hover:text-white'
+                    ? 'border-2 border-sky-600 bg-surface-light-hover text-slate-900 shadow-sm dark:border-sky-400 dark:bg-surface-dark-hover dark:text-slate-200'
+                    : 'border border-border-light/85 bg-surface-light-alt text-slate-700 hover:border-slate-500 hover:text-slate-900 dark:border-border-dark dark:bg-surface-dark-alt dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-slate-100'
                 }`}
               >
                 {project.thumbnail && (

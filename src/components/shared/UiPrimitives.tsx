@@ -161,7 +161,7 @@ export function ProjectGifFrame({
   const showAnimatedGif = isAnimatedMediaActive && !gifError
 
   return (
-    <div className="rounded-xl border border-sky-200/80 bg-white p-2.5 dark:border-sky-900/60 dark:bg-[#0D1627]">
+    <div className="rounded-xl border border-border-light bg-surface-light-alt p-2.5 dark:border-border-dark dark:bg-surface-dark-alt">
       <button
         type="button"
         onClick={onOpen}

@@ -49,7 +49,7 @@ export function Hero({
       initial={{ opacity: 0, filter: 'blur(8px)', y: -4 }}
       animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
       transition={{ duration: 0.45, ease: 'easeOut' }}
-      className="relative z-40 -mx-4 border-b border-sky-200/80 bg-white px-4 transition-colors duration-300 sm:-mx-6 sm:px-6 dark:border-sky-900/50 dark:bg-[#0B1220]"
+      className="relative z-40 -mx-4 border-b border-border-light bg-surface-light px-4 transition-colors duration-300 sm:-mx-6 sm:px-6 dark:border-border-dark dark:bg-page-dark"
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
         <button
@@ -98,10 +98,10 @@ export function Hero({
           </span>
 
           <div className="min-w-0">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 transition-colors group-hover:text-sky-700 sm:text-2xl dark:text-slate-100 dark:group-hover:text-sky-400">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 transition-colors group-hover:text-sky-700 sm:text-2xl dark:text-slate-200 dark:group-hover:text-sky-400">
               {t.name}
             </h1>
-            <p className="mt-0.5 text-sm font-medium text-slate-600 sm:text-[15px] dark:text-sky-200/75">
+            <p className="mt-0.5 text-sm font-medium text-slate-700 sm:text-[15px] dark:text-slate-400">
               {t.role}
             </p>
           </div>
@@ -141,7 +141,7 @@ export function Hero({
             onClick={onToggleTheme}
             aria-label={themeLabel}
             title={themeLabel}
-            className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-sky-200/80 bg-white p-2 text-slate-700 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 dark:border-sky-900/60 dark:bg-[#111B2E] dark:text-sky-300 dark:hover:border-sky-700 dark:hover:bg-[#15233C] dark:hover:text-sky-200"
+            className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-border-light bg-surface-light-alt p-2 text-slate-700 transition-colors hover:border-slate-500 hover:bg-surface-light-hover hover:text-sky-700 dark:border-border-dark dark:bg-surface-dark dark:text-sky-300 dark:hover:border-sky-500/60 dark:hover:bg-surface-dark-hover dark:hover:text-sky-200"
           >
             <ThemeIcon className="h-4 w-4" aria-hidden="true" />
           </button>

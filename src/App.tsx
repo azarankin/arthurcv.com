@@ -38,7 +38,7 @@ function App() {
         data-testid="app-shell"
         aria-hidden={isMediaOpen || undefined}
         inert={isMediaOpen || undefined}
-        className={`min-h-screen bg-[#F0F6FC] px-4 pb-16 text-slate-900 transition-colors duration-300 sm:px-6 lg:pb-8 dark:bg-[#0B1220] dark:text-slate-100 ${
+        className={`min-h-screen bg-page-light px-4 pb-16 text-slate-900 transition-colors duration-300 sm:px-6 lg:pb-8 dark:bg-page-dark dark:text-slate-200 ${
           isMediaOpen ? 'invisible pointer-events-none select-none' : ''
         }`}
       >
@@ -99,7 +99,7 @@ function App() {
         </main>
 
         <footer className="mx-auto mt-16 w-full max-w-5xl space-y-5 pt-4 pb-8">
-          <p className="text-base leading-relaxed text-slate-600 md:text-[17px] dark:text-slate-400">
+          <p className="text-base leading-relaxed text-slate-700 md:text-[17px] dark:text-slate-400">
             {heroT.background}
           </p>
 
