@@ -15,7 +15,7 @@ export interface SidebarNavCapsuleProps {
 
 /**
  * קפסולת ניווט תלת-כפתורית `[ ▲ | • | ▼ ]` (ללא מיקוד Tab עצמאי: `tabIndex={-1}`).
- * מציגה עמעום עדין (`opacity-50 saturate-50`) כאשר חלון הדפדפן אינו בפוקוס.
+ * מציגה דהייה קלה וקריאה (`opacity-75`) כאשר חלון הדפדפן אינו בפוקוס.
  */
 export function SidebarNavCapsule({
   lang,
@@ -32,8 +32,8 @@ export function SidebarNavCapsule({
   return (
     <div
       data-testid={`${testIdPrefix}-capsule`}
-      className={`inline-flex shrink-0 items-center overflow-hidden rounded-full border border-sky-400/50 bg-sky-50/90 shadow-[0_0_12px_rgba(56,189,248,0.18)] transition-all duration-200 dark:border-emerald-500/45 dark:bg-[#0B1628] dark:shadow-[0_0_14px_rgba(16,185,129,0.18)] ${
-        !isWindowFocused ? 'opacity-50 saturate-50' : ''
+      className={`inline-flex shrink-0 items-center overflow-hidden rounded-full border border-sky-400/50 bg-sky-50/90 shadow-[0_0_12px_rgba(56,189,248,0.18)] transition-opacity duration-200 dark:border-emerald-500/45 dark:bg-[#0B1628] dark:shadow-[0_0_14px_rgba(16,185,129,0.18)] ${
+        !isWindowFocused ? 'opacity-75' : ''
       }`}
     >
       <button

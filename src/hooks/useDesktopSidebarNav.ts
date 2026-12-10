@@ -12,7 +12,6 @@ import type { Lang } from '../i18n/translations'
 import {
   findEdgeCandidateIndexFromMetrics,
   measureSidebarCards,
-  scrollDetailPaneIntoViewIfObscured,
   type ScrollDir,
 } from '../utils/sidebarGeometry'
 import type { ProjectItem } from './useProjects'
@@ -27,7 +26,6 @@ export interface UseDesktopSidebarNavOptions {
   asideRef: RefObject<HTMLElement | null>
   listRef: RefObject<HTMLDivElement | null>
   itemRefs: RefObject<Record<string, HTMLButtonElement | null>>
-  detailPaneRef?: RefObject<HTMLDivElement | null>
   onSelectProject: (slug: string) => void
   onEnterDetail: () => void
 }
@@ -37,7 +35,7 @@ export interface UseDesktopSidebarNavOptions {
  * - מעקב כיוון דו-מצבי (`down`/`up`) לפי חוק 7%/93%.
  * - קידום מדורג אחיד `stepCandidate(delta)` ל-Step-Through, גלגלת בקצוות ומקלדת.
  * - נעילת ריחוף `lockPointerHoverDebounced()`, ניקוי טיימרים `clearAllTimers()`,
- *   שחזור פוקוס ללא קפיצת גלילה, מחזור 2 תחנות Tab, מקש `Space` ו-`Hover Intent`.
+ *   שחזור פוקוס ללא קפיצת גלילה, Composite Widget (תחנת Tab יחידה), מקש `Space` ו-`Hover Intent`.
  */
 export function useDesktopSidebarNav({
   lang,
@@ -48,7 +46,6 @@ export function useDesktopSidebarNav({
   asideRef,
   listRef,
   itemRefs,
-  detailPaneRef,
   onSelectProject,
   onEnterDetail,
 }: UseDesktopSidebarNavOptions) {
@@ -732,30 +729,6 @@ export function useDesktopSidebarNav({
     listEl.addEventListener('wheel', handleWheel, { passive: false })
     return () => listEl.removeEventListener('wheel', handleWheel)
   }, [listRef, lockPointerHoverDebounced, projects, restoreSidebarFocus, setScrollDir, stepCandidate])
-
-  // מחזור 2 תחנות Tab בלבד בדסקטופ (בין asideRef ל-detailPaneRef) כשחלון ה-Modal סגור
-  useEffect(() => {
-    if (!isDesktop || isModalOpen || !detailPaneRef) return
-
-    const handleGlobalTab = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== 'Tab') return
-      event.preventDefault()
-
-      const activeEl = document.activeElement
-      const asideEl = asideRef.current
-      const isInSidebar = Boolean(asideEl && activeEl && (asideEl === activeEl || asideEl.contains(activeEl)))
-
-      if (isInSidebar) {
-        detailPaneRef.current?.focus({ preventScroll: true })
-        scrollDetailPaneIntoViewIfObscured(detailPaneRef.current)
-      } else {
-        asideEl?.focus({ preventScroll: true })
-      }
-    }
-
-    window.addEventListener('keydown', handleGlobalTab)
-    return () => window.removeEventListener('keydown', handleGlobalTab)
-  }, [asideRef, detailPaneRef, isDesktop, isModalOpen])
 
   const handleListScroll = useCallback(
     (event: UIEvent<HTMLDivElement>) => {

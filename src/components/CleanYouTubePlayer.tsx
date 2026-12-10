@@ -308,6 +308,10 @@ export function CleanYouTubePlayer({ lang, title, youtubeId }: CleanYouTubePlaye
         <img
           src={`https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`}
           alt={title}
+          width={480}
+          height={360}
+          loading="eager"
+          decoding="async"
           className="pointer-events-none absolute inset-0 z-[5] h-full w-full object-cover"
         />
       )}

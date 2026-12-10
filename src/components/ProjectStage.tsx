@@ -228,6 +228,7 @@ export function ProjectMarkdownBody({ content }: ProjectMarkdownBodyProps) {
               width={480}
               height={270}
               loading="lazy"
+              decoding="async"
               className="clear-both my-4 block aspect-video w-full max-w-xl rounded-xl border border-sky-200/80 bg-[#09090b] object-contain p-1 dark:border-sky-800/60"
             />
           ),
@@ -534,7 +535,6 @@ export function ProjectStage({ lang, isModalOpen, onOpenMedia }: ProjectStagePro
           activeSlug={activeProject.slug}
           isDesktop={isDesktop}
           isModalOpen={isModalOpen}
-          detailPaneRef={detailPaneRef}
           onSelectProject={handleDesktopSelectProject}
           onEnterDetail={() => detailPaneRef.current?.focus({ preventScroll: true })}
         />

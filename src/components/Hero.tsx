@@ -11,7 +11,6 @@ interface HeroProps {
   lang: Lang
   theme: ThemeMode
   activeView: ViewMode
-  disableTabStop?: boolean
   onToggleLang: () => void
   onToggleTheme: () => void
   onSelectView: (view: ViewMode) => void
@@ -24,14 +23,12 @@ export function Hero({
   lang,
   theme,
   activeView,
-  disableTabStop = false,
   onToggleLang,
   onToggleTheme,
   onSelectView,
 }: HeroProps) {
   const t = TRANSLATIONS[lang].hero
   const [avatarFailed, setAvatarFailed] = useState(false)
-  const navTabIndex = disableTabStop ? -1 : undefined
 
   const isCvActive = activeView === 'cv'
   const isContactActive = activeView === 'contact'
@@ -57,7 +54,6 @@ export function Hero({
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"
-          tabIndex={navTabIndex}
           onClick={() => onSelectView('projects')}
           className="group flex cursor-pointer items-center gap-3 text-start focus:outline-none"
         >
@@ -88,10 +84,11 @@ export function Hero({
               </svg>
             ) : (
               <img
-                src="/avatar.png"
+                src="/avatar.webp"
                 alt={t.name}
                 width={40}
                 height={40}
+                loading="eager"
                 decoding="async"
                 onError={() => setAvatarFailed(true)}
                 data-testid="navbar-avatar-img"
@@ -113,7 +110,6 @@ export function Hero({
         <nav aria-label="Primary actions" className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            tabIndex={navTabIndex}
             onClick={onToggleLang}
             aria-label={lang === 'he' ? 'Switch language to English' : 'החלף שפה לעברית'}
             className={`${UI_CLASSES.btnSecondary} px-3.5 py-2 text-xs sm:text-sm`}
@@ -124,7 +120,6 @@ export function Hero({
 
           <button
             type="button"
-            tabIndex={navTabIndex}
             onClick={() => onSelectView(cvButtonTarget)}
             className={`${UI_CLASSES.btnPrimary} px-3.5 py-2 text-xs sm:text-sm`}
           >
@@ -134,7 +129,6 @@ export function Hero({
 
           <button
             type="button"
-            tabIndex={navTabIndex}
             onClick={() => onSelectView(contactButtonTarget)}
             className={`${UI_CLASSES.btnSecondary} px-3.5 py-2 text-xs sm:text-sm`}
           >
@@ -144,7 +138,6 @@ export function Hero({
 
           <button
             type="button"
-            tabIndex={navTabIndex}
             onClick={onToggleTheme}
             aria-label={themeLabel}
             title={themeLabel}

@@ -7,7 +7,6 @@ import { MediaModalViewer, type MediaModalItem } from './components/MediaModalVi
 import { ProjectStage } from './components/ProjectStage'
 import { TechTagList } from './components/shared/UiPrimitives'
 import { FOOTER_TECH_STACK } from './config/site'
-import { useIsDesktop } from './hooks/useIsDesktop'
 import { useLanguage } from './hooks/useLanguage'
 import { useTheme } from './hooks/useTheme'
 import { TRANSLATIONS } from './i18n/translations'
@@ -15,7 +14,6 @@ import { TRANSLATIONS } from './i18n/translations'
 function App() {
   const { lang, dir, toggleLang } = useLanguage()
   const { theme, toggleTheme } = useTheme()
-  const isDesktop = useIsDesktop()
   const [activeView, setActiveView] = useState<ViewMode>('projects')
   const [activeMedia, setActiveMedia] = useState<MediaModalItem | null>(null)
 
@@ -48,7 +46,6 @@ function App() {
           lang={lang}
           theme={theme}
           activeView={activeView}
-          disableTabStop={isDesktop && activeView === 'projects' && !isMediaOpen}
           onToggleLang={toggleLang}
           onToggleTheme={toggleTheme}
           onSelectView={handleSelectView}

@@ -1,4 +1,4 @@
-import { useImperativeHandle, useRef, type Ref, type RefObject } from 'react'
+import { useImperativeHandle, useRef, type Ref } from 'react'
 import { useDesktopSidebarNav } from '../hooks/useDesktopSidebarNav'
 import type { ProjectItem } from '../hooks/useProjects'
 import { TRANSLATIONS, type Lang } from '../i18n/translations'
@@ -18,7 +18,6 @@ interface ProjectSidebarProps {
   activeSlug: string
   isDesktop: boolean
   isModalOpen: boolean
-  detailPaneRef?: RefObject<HTMLDivElement | null>
   onSelectProject: (slug: string) => void
   onEnterDetail: () => void
 }
@@ -34,7 +33,6 @@ export function ProjectSidebar({
   activeSlug,
   isDesktop,
   isModalOpen,
-  detailPaneRef,
   onSelectProject,
   onEnterDetail,
 }: ProjectSidebarProps) {
@@ -69,7 +67,6 @@ export function ProjectSidebar({
     asideRef,
     listRef,
     itemRefs,
-    detailPaneRef,
     onSelectProject,
     onEnterDetail,
   })
@@ -114,6 +111,7 @@ export function ProjectSidebar({
       {/* רשימת כרטיסי פרויקטים אנכית עם גלילה פנימית מוגנת */}
       <div
         ref={listRef}
+        tabIndex={-1}
         onMouseDown={nav.handleListMouseDown}
         onPointerDown={nav.cancelProgrammaticOnManualInput}
         onScroll={nav.handleListScroll}

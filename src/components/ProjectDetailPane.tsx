@@ -1,8 +1,17 @@
 import { Cpu } from 'lucide-react'
-import { useEffect, useImperativeHandle, useRef, type KeyboardEvent, type Ref } from 'react'
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  type FocusEvent,
+  type KeyboardEvent,
+  type Ref,
+} from 'react'
+import { NAV_CONFIG } from '../config/navigation'
 import type { ProjectItem } from '../hooks/useProjects'
 import { TRANSLATIONS, type Lang } from '../i18n/translations'
 import { UI_CLASSES } from '../styles/ui'
+import { scrollDetailPaneIntoViewIfObscured } from '../utils/sidebarGeometry'
 import type { MediaModalItem } from './MediaModalViewer'
 import {
   ProjectActionLinks,
@@ -43,12 +52,31 @@ export function ProjectDetailPane({
     pane.scrollTo({ top: 0, behavior: 'instant' })
   }, [project.slug, lang])
 
+  const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const relatedTarget = event.relatedTarget as Node | null
+    if (relatedTarget && paneRef.current?.contains(relatedTarget)) {
+      return
+    }
+    scrollDetailPaneIntoViewIfObscured(paneRef.current, NAV_CONFIG)
+  }
+
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const returnKey = lang === 'he' ? 'ArrowRight' : 'ArrowLeft'
-    if (event.key === returnKey) {
-      event.preventDefault()
-      onReturnToSidebar()
-    }
+    if (event.key !== returnKey) return
+
+    const activeEl = document.activeElement
+    if (!paneRef.current || !activeEl || !paneRef.current.contains(activeEl)) return
+
+    const tagName = activeEl instanceof HTMLElement ? activeEl.tagName : ''
+    const isTextInput =
+      tagName === 'INPUT' ||
+      tagName === 'TEXTAREA' ||
+      tagName === 'SELECT' ||
+      (activeEl instanceof HTMLElement && activeEl.isContentEditable)
+    if (isTextInput) return
+
+    event.preventDefault()
+    onReturnToSidebar()
   }
 
   const hasEmbeddedDiagram = project.content.includes('![')
@@ -57,6 +85,7 @@ export function ProjectDetailPane({
     <div
       ref={paneRef}
       tabIndex={0}
+      onFocus={handleFocus}
       onKeyDown={handleKeyDown}
       data-testid="project-detail-pane"
       aria-label={project.title}

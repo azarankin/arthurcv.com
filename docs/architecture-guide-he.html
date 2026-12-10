@@ -475,7 +475,7 @@
               <tr>
                 <td>Custom Hooks</td>
                 <td><code>src/hooks/useDesktopSidebarNav.ts</code></td>
-                <td>מכונת המצבים של הדסקטופ: חוק 7%/93%, <code>stepCandidate</code>, נעילת ריחוף debounced, <code>clearAllTimers</code>, שחזור פוקוס, 2 תחנות Tab, מקש Space ו-Hover Intent.</td>
+                <td>מכונת המצבים של הדסקטופ: חוק 7%/93%, <code>stepCandidate</code>, נעילת ריחוף debounced, <code>clearAllTimers</code>, שחזור פוקוס, Composite Widget (תחנת Tab יחידה), מקש Space ו-Hover Intent.</td>
               </tr>
               <tr>
                 <td>Custom Hooks</td>
@@ -603,18 +603,21 @@
               </li>
               <li>
                 <code>useWindowFocus</code> מזהה יציאת פוקוס מחלון הדפדפן, מנקה טיימרים
-                (<code>clearAllTimers</code>) ומעמעם את כרטיסי הסרגל (<code>opacity-65 saturate-50</code>)
-                ואת הקפסולות (<code>opacity-50 saturate-50</code>) בלבד, בעוד חלונית הפירוט נשארת חדה ב-100%.
+                (<code>clearAllTimers</code>) ומעביר בעדינות את הדגשת הכרטיס הפעיל לגוון צפחה
+                רגוע (תוך הסתרת הדגשת ה-hover המועמדת) ואת הקפסולות ל-<code>opacity-75</code>,
+                בעוד הכרטיסים, התמונות וחלונית הפירוט נשארים חדים ב-100%.
               </li>
             </ul>
           </li>
           <li>
-            <strong>ניווט מקלדת:</strong> בדיוק <strong>2 תחנות <code>Tab</code></strong> בכל תצוגת
-            הפרויקטים בדסקטופ (סרגל &lt;-&gt; חלונית פירוט, כולל
-            <code>scrollDetailPaneIntoViewIfObscured</code> אם ראש החלונית מוסתר). מקשי
-            <code>ArrowUp</code>/<code>ArrowDown</code> מזיזים רק את ה-hover, <code>Space</code>
-            מדגיש בפולס (<code>1200ms</code>), ו-<code>Enter</code> או חץ הכניסה (<code>ArrowLeft</code>
-            בעברית / <code>ArrowRight</code> באנגלית) מפעילים ונכנסים לחלונית הפירוט.
+            <strong>ניווט מקלדת (Composite Widget וסדר Tab טבעי):</strong> סדר ה-<code>Tab</code>
+            זורם באופן טבעי לפי ה-DOM ללא מלכודת מקלדת (Header -&gt; תחנת <code>Tab</code> יחידה
+            על מעטפת הסרגל הצידי -&gt; חלונית הפירוט והכפתורים הפנימיים -&gt; Footer). הכרטיסים
+            והקפסולות שומרים על <code>tabIndex={-1}</code> כך ש-<code>ArrowUp</code>/<code>ArrowDown</code>
+            מזיזים את ה-hover, <code>Space</code> מדגיש בפולס (<code>1200ms</code>), ו-<code>Enter</code>
+            או חץ הכניסה (<code>ArrowLeft</code> בעברית / <code>ArrowRight</code> באנגלית) מפעילים
+            ונכנסים לחלונית הפירוט (שקוראת ל-<code>scrollDetailPaneIntoViewIfObscured</code> רק
+            בכניסה מבחוץ, ומחזירה פוקוס לסרגל בחץ החזרה גם מכפתורים פנימיים).
           </li>
         </ul>
       </section>

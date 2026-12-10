@@ -231,7 +231,7 @@ export function ProjectAppPreview({
           alt={title}
           width={960}
           height={540}
-          loading="lazy"
+          loading="eager"
           decoding="async"
           onError={() => setImgError(true)}
           data-testid="app-preview-image"

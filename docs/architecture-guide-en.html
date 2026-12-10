@@ -471,7 +471,7 @@
               <tr>
                 <td>Custom Hooks</td>
                 <td><code>src/hooks/useDesktopSidebarNav.ts</code></td>
-                <td>Desktop sidebar state machine: 7%/93% rule, <code>stepCandidate</code>, debounced hover lock, <code>clearAllTimers</code>, focus restoration, 2 Tab stops, Space reveal, and Hover Intent.</td>
+                <td>Desktop sidebar state machine: 7%/93% rule, <code>stepCandidate</code>, debounced hover lock, <code>clearAllTimers</code>, focus restoration, Composite Widget (single Tab stop), Space reveal, and Hover Intent.</td>
               </tr>
               <tr>
                 <td>Custom Hooks</td>
@@ -604,21 +604,25 @@
               </li>
               <li>
                 <code>useWindowFocus</code> detects window blur/visibility loss, clears all timers
-                via <code>clearAllTimers()</code>, and dims only sidebar cards
-                (<code>opacity-65 saturate-50</code>) and capsules (<code>opacity-50 saturate-50</code>)
-                while keeping <code>ProjectDetailPane</code> 100% sharp.
+                via <code>clearAllTimers()</code>, switches only the active card accent/badge to
+                calm slate (hiding candidate hover highlight), and applies a subtle
+                <code>opacity-75</code> fade to capsules while keeping all cards, thumbnails, and
+                <code>ProjectDetailPane</code> 100% sharp.
               </li>
             </ul>
           </li>
           <li>
-            <strong>Keyboard Navigation:</strong> Exactly <strong>2 <code>Tab</code> stops</strong>
-            in desktop project view (sidebar &lt;-&gt; detail pane, invoking
-            <code>scrollDetailPaneIntoViewIfObscured</code> if the pane header is obscured).
-            <code>ArrowUp</code>/<code>ArrowDown</code> move only the hover candidate,
-            <code>Space</code> triggers a <code>1200ms</code> reveal pulse, and <code>Enter</code>
-            or the directional enter arrow (<code>ArrowLeft</code> in <code>he</code>,
-            <code>ArrowRight</code> in <code>en</code>) activates the project and focuses the
-            detail pane.
+            <strong>Keyboard Navigation (Composite Widget &amp; Natural Tab Order):</strong>
+            <code>Tab</code> follows the natural DOM order without a keyboard trap (Header -&gt;
+            single <code>Tab</code> stop on the sidebar wrapper -&gt; Detail Pane and its internal
+            action buttons -&gt; Footer). Internal sidebar cards and capsules keep
+            <code>tabIndex={-1}</code> so <code>ArrowUp</code>/<code>ArrowDown</code> move the
+            hover candidate, <code>Space</code> triggers a <code>1200ms</code> reveal pulse, and
+            <code>Enter</code> or the directional enter arrow (<code>ArrowLeft</code> in
+            <code>he</code>, <code>ArrowRight</code> in <code>en</code>) activates the project and
+            focuses the Detail Pane (which calls <code>scrollDetailPaneIntoViewIfObscured</code>
+            only when entered from outside, and returns focus to the sidebar via the return arrow
+            from any non-input element inside the pane).
           </li>
         </ul>
       </section>
