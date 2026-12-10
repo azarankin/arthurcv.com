@@ -54,6 +54,15 @@ export interface Translations {
     mediaModalClose: string
     scrollLeft: string
     scrollRight: string
+    sidebarTitle: string
+    sidebarNavHint: string
+    sidebarPrevProject: string
+    sidebarNextProject: string
+    sidebarDotJump: string
+    sidebarActiveBadge: string
+    sidebarClickHint: string
+    architectureFlowTitle: string
+    projectStackAriaLabel: string
     empty: string
   }
   cv: {
@@ -153,6 +162,15 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       mediaModalClose: 'סגירת תצוגת מדיה',
       scrollLeft: 'גלול שמאלה בקרוסלה',
       scrollRight: 'גלול ימינה בקרוסלה',
+      sidebarTitle: 'פרויקטים הנדסיים',
+      sidebarNavHint: 'ניווט / גלילה',
+      sidebarPrevProject: 'פרויקט קודם',
+      sidebarNextProject: 'פרויקט הבא',
+      sidebarDotJump: 'קפיצה לפרויקט המרומז',
+      sidebarActiveBadge: 'פעיל',
+      sidebarClickHint: 'לחץ לתצוגה',
+      architectureFlowTitle: 'דיאגרמת ארכיטקטורה וזרימת נתונים',
+      projectStackAriaLabel: 'טכנולוגיות הפרויקט',
       empty: 'לא נמצאו פרויקטים.',
     },
     cv: {
@@ -273,6 +291,15 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       mediaModalClose: 'Close media viewer',
       scrollLeft: 'Scroll carousel left',
       scrollRight: 'Scroll carousel right',
+      sidebarTitle: 'Engineering Projects',
+      sidebarNavHint: 'Nav / Scroll',
+      sidebarPrevProject: 'Previous project',
+      sidebarNextProject: 'Next project',
+      sidebarDotJump: 'Jump to hinted project',
+      sidebarActiveBadge: 'Active',
+      sidebarClickHint: 'Click to view',
+      architectureFlowTitle: 'Architecture & Data Flow Diagram',
+      projectStackAriaLabel: 'Project stack',
       empty: 'No projects found.',
     },
     cv: {

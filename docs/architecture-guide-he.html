@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>מדריך ארכיטקטורה ותחזוקה — arthurcv.com</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f0f6fc;
+        --surface: #ffffff;
+        --surface-alt: #f8fafc;
+        --border: rgba(14, 165, 233, 0.25);
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #0284c7;
+        --emerald: #059669;
+        --code-bg: #e2e8f0;
+        --code-text: #0f172a;
+        --warn-bg: rgba(245, 158, 11, 0.12);
+        --warn-border: rgba(245, 158, 11, 0.45);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1220;
+          --surface: #111b2e;
+          --surface-alt: #0d1627;
+          --border: rgba(56, 189, 248, 0.22);
+          --text: #f1f5f9;
+          --muted: #94a3b8;
+          --accent: #38bdf8;
+          --emerald: #10b981;
+          --code-bg: #15233c;
+          --code-text: #7dd3fc;
+          --warn-bg: rgba(245, 158, 11, 0.1);
+          --warn-border: rgba(245, 158, 11, 0.4);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      main {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+      }
+
+      header.hero {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px 28px;
+        margin-bottom: 24px;
+      }
+
+      .hero-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .lang-switch {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--accent);
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      .lang-switch:hover {
+        border-color: var(--accent);
+      }
+
+      header.hero h1 {
+        margin: 0 0 8px;
+        font-size: 1.75rem;
+        line-height: 1.25;
+      }
+
+      header.hero p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.98rem;
+      }
+
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--accent);
+      }
+
+      .badge.emerald {
+        color: var(--emerald);
+      }
+
+      nav.toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+
+      nav.toc a {
+        text-decoration: none;
+        color: var(--accent);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 6px 12px;
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+
+      section.card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px 26px;
+        margin-bottom: 22px;
+      }
+
+      h2 {
+        margin: 0 0 14px;
+        font-size: 1.25rem;
+        color: var(--emerald);
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 8px;
+      }
+
+      h3 {
+        margin: 18px 0 8px;
+        font-size: 1.02rem;
+        color: var(--accent);
+      }
+
+      p,
+      li {
+        font-size: 0.94rem;
+      }
+
+      ul,
+      ol {
+        margin: 8px 0 0;
+        padding-inline-start: 22px;
+      }
+
+      li + li {
+        margin-top: 6px;
+      }
+
+      code {
+        font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+        font-size: 0.85em;
+        background: var(--code-bg);
+        color: var(--code-text);
+        padding: 2px 6px;
+        border-radius: 6px;
+        direction: ltr;
+        unicode-bidi: isolate;
+      }
+
+      pre {
+        margin: 12px 0;
+        padding: 14px 16px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow-x: auto;
+        direction: ltr;
+        text-align: left;
+        font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+        font-size: 0.84rem;
+        line-height: 1.5;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 14px;
+        margin-top: 12px;
+      }
+
+      .subcard {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+
+      .subcard h3 {
+        margin-top: 0;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-top: 10px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+        text-align: right;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      th {
+        background: var(--surface-alt);
+        color: var(--accent);
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      .callout {
+        margin-top: 14px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-border);
+        font-size: 0.9rem;
+      }
+
+      .diagram-wrap {
+        margin-top: 14px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        overflow-x: auto;
+      }
+
+      svg.arch-svg {
+        width: 100%;
+        min-width: 720px;
+        height: auto;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <div class="hero-top">
+          <div>
+            <h1>מדריך ארכיטקטורה ותחזוקה — <code>arthurcv.com</code></h1>
+            <p>
+              תיעוד הנדסי עדכני של מערכת הפורטפוליו לאחר פיצול ה-Master-Detail Split View,
+              הוצאת לוגיקת הדסקטופ ל-Hooks ייעודיים וריכוז קבועי כיול ועיצוב.
+            </p>
+          </div>
+          <a class="lang-switch" href="./architecture-guide-en.html" lang="en" dir="ltr">English</a>
+        </div>
+        <div class="badges">
+          <span class="badge">React 19.3 + TypeScript 7</span>
+          <span class="badge">Vite 8.4 + Tailwind CSS v4.3</span>
+          <span class="badge emerald">Multi-Layout: Mobile Feed &lt; 1024px / Desktop Split View &gt;= 1024px</span>
+          <span class="badge">oxlint (0 שגיאות ואזהרות)</span>
+        </div>
+      </header>
+
+      <nav class="toc" aria-label="תוכן עניינים">
+        <a href="#overview">1. סקירת ארכיטקטורה ופריסה</a>
+        <a href="#files">2. מפת הקבצים והשכבות</a>
+        <a href="#desktop-ux">3. מנוע הניווט וה-UX בדסקטופ</a>
+        <a href="#config-css">4. קבועי NAV_CONFIG ומשתני CSS</a>
+        <a href="#runbook">5. מדריך תחזוקה מעשי</a>
+      </nav>
+
+      <!-- 1. סקירת ארכיטקטורה ופריסה רספונסיבית -->
+      <section id="overview" class="card">
+        <h2>1. סקירת ארכיטקטורה ופריסה רספונסיבית (Multi-Layout)</h2>
+        <p>
+          <code>App.tsx</code> משמש כשכבת המעטפת הראשית: מנהל את התצוגה הפעילה
+          (<code>projects</code> / <code>cv</code> / <code>contact</code>), את מצב ה-Modal
+          (<code>activeMedia</code>) ואת החלת המחלקה <code>invisible pointer-events-none</code> על
+          עטיפת התוכן בעת פתיחת חלון מדיה למניעת ריצודי GPU Compositor.
+        </p>
+
+        <div class="grid-2">
+          <div class="subcard">
+            <h3>מובייל וטאבלט (&lt; 1024px, מתחת ל-<code>lg</code>)</h3>
+            <ul>
+              <li>
+                רכיב <code>ProjectCarousel.tsx</code> מציג קרוסלה אופקית דביקה עם תמונות SVG קלות
+                וסנכרון אוטומטי לפרויקט הפעיל.
+              </li>
+              <li>
+                פיד הפרויקטים האנכי ב-<code>ProjectStage.tsx</code> פועל עם
+                <code>useProjectTransition.ts</code> (מנגנון Pre-Expand &amp; Handoff דו-כיווני
+                וקיזוז עוגן גלילה סינכרוני ללא קפיצות גובה).
+              </li>
+              <li>תמונות GIF מונפשות נטענות ל-DOM אך ורק כשהכרטיס פתוח.</li>
+            </ul>
+          </div>
+
+          <div class="subcard">
+            <h3>דסקטופ (&gt;= 1024px, מ-<code>lg:</code> ומעלה)</h3>
+            <ul>
+              <li>
+                פריסת Master-Detail Split View בגובה <code>calc(100vh - var(--header-height))</code>
+                ובחלוקה ל-<code>var(--sidebar-width)</code> (<code>290px</code>) + חלונית פירוט.
+              </li>
+              <li>
+                <code>ProjectSidebar.tsx</code> משלב את <code>useDesktopSidebarNav.ts</code>,
+                <code>SidebarNavCapsule.tsx</code> ו-<code>SidebarProjectCard.tsx</code>.
+              </li>
+              <li>
+                <code>ProjectDetailPane.tsx</code> מציג את הפרויקט הפעיל עם גלילה פנימית עצמאית
+                ונשאר חד ב-100% גם כשהחלון מאבד פוקוס.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="subcard">
+            <h3>שפה, כיווניות וערכת נושא</h3>
+            <ul>
+              <li>
+                <code>useLanguage.ts</code> מנהל <code>he</code> (<code>dir="rtl"</code>) ו-
+                <code>en</code> (<code>dir="ltr"</code>), שומר ב-<code>localStorage</code> ומעדכן
+                דינמית <code>document.title</code> ותגיות Meta ל-SEO.
+              </li>
+              <li>
+                <code>useTheme.ts</code> מנהל Light/Dark מול <code>html.dark</code> עם שמירה ב-
+                <code>arthurcv-theme</code>.
+              </li>
+            </ul>
+          </div>
+
+          <div class="subcard">
+            <h3>תצוגת מדיה פנימית (<code>MediaModalViewer.tsx</code>)</h3>
+            <ul>
+              <li>
+                מרונדר דרך <code>createPortal</code> ישירות לתוך <code>document.body</code> ב-
+                <code>z-[100]</code> עם רקע אטום ו-<code>overscroll-contain</code>.
+              </li>
+              <li>
+                תומך ב-4 סוגי מדיה: <code>pdf</code> (iframe), <code>youtube</code>
+                (<code>CleanYouTubePlayer.tsx</code>), <code>gif</code>, ו-<code>app</code> (iframe
+                חי או Sandbox מוכן ל-WebAssembly).
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="diagram-wrap" aria-label="תרשים זרימת ארכיטקטורה">
+          <svg class="arch-svg" viewBox="0 0 920 265" role="img" aria-label="תרשים זרימת רכיבים">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+            </defs>
+            <rect x="350" y="12" width="220" height="44" rx="10" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.5" />
+            <text x="460" y="39" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">App.tsx + Hero.tsx</text>
+
+            <line x1="460" y1="56" x2="460" y2="86" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)" />
+
+            <rect x="330" y="90" width="260" height="44" rx="10" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5" />
+            <text x="460" y="117" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">ProjectStage.tsx (useProjects)</text>
+
+            <line x1="330" y1="112" x2="185" y2="152" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="590" y1="112" x2="735" y2="152" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="460" y1="134" x2="460" y2="205" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)" />
+
+            <rect x="24" y="156" width="290" height="88" rx="10" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1.2" />
+            <text x="169" y="180" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">Desktop lg: (&gt;= 1024px)</text>
+            <text x="169" y="201" text-anchor="middle" fill="currentColor" font-size="11.5">ProjectSidebar + useDesktopSidebarNav</text>
+            <text x="169" y="220" text-anchor="middle" fill="currentColor" font-size="11.5">SidebarNavCapsule + SidebarProjectCard</text>
+            <text x="169" y="236" text-anchor="middle" fill="currentColor" font-size="11">ProjectDetailPane + useWindowFocus</text>
+
+            <rect x="606" y="156" width="290" height="88" rx="10" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1.2" />
+            <text x="751" y="180" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">Mobile / Tablet (&lt; 1024px)</text>
+            <text x="751" y="203" text-anchor="middle" fill="currentColor" font-size="11.5">ProjectCarousel (Sticky SVG)</text>
+            <text x="751" y="224" text-anchor="middle" fill="currentColor" font-size="11.5">useProjectTransition (Pre-Expand &amp; Handoff)</text>
+
+            <rect x="350" y="209" width="220" height="44" rx="10" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5" />
+            <text x="460" y="236" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">MediaModalViewer (Portal)</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 2. מפת הקבצים והשכבות -->
+      <section id="files" class="card">
+        <h2>2. מפת הקבצים והשכבות (<code>src/</code>)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>שכבה</th>
+                <th>נתיב קובץ</th>
+                <th>תפקיד ואחריות בפועל</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>קונפיגורציה</td>
+                <td><code>src/config/navigation.ts</code></td>
+                <td>אובייקט מוקלד <code>NAV_CONFIG</code> המרכז את כל ספי החשיפה, זמני החסד, השהיות, מהירות גלילה ונקודת השבירה לדסקטופ.</td>
+              </tr>
+              <tr>
+                <td>קונפיגורציה</td>
+                <td><code>src/config/site.ts</code></td>
+                <td>קישורי פרופיל (GitHub, LinkedIn, מייל, טלפון, נתיב CV), מפתחות <code>localStorage</code> ותגיות Footer.</td>
+              </tr>
+              <tr>
+                <td>עיצוב</td>
+                <td><code>src/index.css</code></td>
+                <td>הגדרת Tailwind v4, בלוק <code>@theme</code> עם צבעי משטח כהים, משתני פריסה ב-<code>:root</code>, <code>scrollbar-gutter: stable</code>, <code>overflow-anchor: none</code> ו-<code>.custom-scrollbar</code>.</td>
+              </tr>
+              <tr>
+                <td>עיצוב</td>
+                <td><code>src/styles/ui.ts</code></td>
+                <td>אובייקט <code>UI_CLASSES</code> לטוקנים משותפים (כפתורים, כרטיסים, תגיות) המשתמש ב-<code>surface-dark*</code> ללא ערכי Hex קשיחים.</td>
+              </tr>
+              <tr>
+                <td>שפה ותוכן</td>
+                <td><code>src/i18n/translations.ts</code></td>
+                <td>מילוני <code>he</code> ו-<code>en</code> כולל כותרות SEO דינמיות, תוויות סרגל, קפסולות ו-<code>projectStackAriaLabel</code>.</td>
+              </tr>
+              <tr>
+                <td>שפה ותוכן</td>
+                <td><code>src/content/projects/01..07.md</code></td>
+                <td>7 פרויקטים ב-Markdown עם Frontmatter ופיצול <code>---EN---</code> (ממוינים בירידה <code>07 -&gt; 01</code>).</td>
+              </tr>
+              <tr>
+                <td>גיאומטריה</td>
+                <td><code>src/utils/sidebarGeometry.ts</code></td>
+                <td>פונקציות טהורות: <code>measureCardVisibility</code>, <code>measureSidebarCards</code>, <code>findEdgeCandidateIndex</code>, <code>findEdgeCandidateIndexFromMetrics</code> ו-<code>scrollDetailPaneIntoViewIfObscured</code>.</td>
+              </tr>
+              <tr>
+                <td>Custom Hooks</td>
+                <td><code>src/hooks/useDesktopSidebarNav.ts</code></td>
+                <td>מכונת המצבים של הדסקטופ: חוק 7%/93%, <code>stepCandidate</code>, נעילת ריחוף debounced, <code>clearAllTimers</code>, שחזור פוקוס, 2 תחנות Tab, מקש Space ו-Hover Intent.</td>
+              </tr>
+              <tr>
+                <td>Custom Hooks</td>
+                <td><code>src/hooks/useWindowFocus.ts</code></td>
+                <td>מעקב אחר פוקוס החלון (<code>focus</code>, <code>blur</code>, <code>visibilitychange</code>, <code>pointerdown</code>) והפעלת callbacks לניקוי ולשחזור תגובתיות.</td>
+              </tr>
+              <tr>
+                <td>Custom Hooks</td>
+                <td><code>src/hooks/useIsDesktop.ts</code></td>
+                <td>מעקב <code>matchMedia</code> לפי <code>NAV_CONFIG.desktopBreakpointPx</code> (<code>1024px</code>).</td>
+              </tr>
+              <tr>
+                <td>Custom Hooks</td>
+                <td><code>src/hooks/useProjects.ts</code></td>
+                <td>טעינת קובצי Markdown דרך <code>import.meta.glob</code>, פיענוח Frontmatter, בחירת שפה ומיון יורד (<code>07 -&gt; 01</code>).</td>
+              </tr>
+              <tr>
+                <td>Custom Hooks</td>
+                <td><code>src/hooks/useProjectTransition.ts</code></td>
+                <td>מכונת המצבים של תצוגת המובייל (Pre-Expand &amp; Handoff דו-כיווני, נעילת מעבר וקיזוז גלילה סינכרוני).</td>
+              </tr>
+              <tr>
+                <td>Custom Hooks</td>
+                <td><code>src/hooks/useLanguage.ts</code></td>
+                <td>ניהול שפה (<code>he</code>/<code>en</code>), כיווניות <code>dir</code> וסנכרון תגיות Meta ו-<code>document.title</code>.</td>
+              </tr>
+              <tr>
+                <td>Custom Hooks</td>
+                <td><code>src/hooks/useTheme.ts</code></td>
+                <td>ניהול ערכת נושא Light/Dark וסנכרון המחלקה <code>dark</code> על <code>&lt;html&gt;</code>.</td>
+              </tr>
+              <tr>
+                <td>קומפוננטות</td>
+                <td><code>src/main.tsx</code>, <code>src/App.tsx</code></td>
+                <td>נקודת הכניסה והמעטפת הראשית: ניהול תצוגות, Media Modal ובידוד ציור בזמן שהמודאל פתוח.</td>
+              </tr>
+              <tr>
+                <td>קומפוננטות</td>
+                <td><code>src/components/Hero.tsx</code></td>
+                <td>סרגל הניווט העליון עם סמל <code>/avatar.png</code> (ו-SVG fallback), מעברי תצוגה, שפה ונושא.</td>
+              </tr>
+              <tr>
+                <td>קומפוננטות</td>
+                <td><code>src/components/ProjectStage.tsx</code></td>
+                <td>רכיב הרכבה דקלרטיבי המפצל בין תצוגת מובייל (<code>&lt; lg</code>) לבין Master-Detail Split View בדסקטופ (<code>lg:</code>).</td>
+              </tr>
+              <tr>
+                <td>קומפוננטות</td>
+                <td><code>src/components/ProjectSidebar.tsx</code></td>
+                <td>הרכבת הסרגל הצידי בדסקטופ: חיבור <code>useDesktopSidebarNav</code>, כותרת, שתי קפסולות ורשימת כרטיסים.</td>
+              </tr>
+              <tr>
+                <td>קומפוננטות</td>
+                <td><code>src/components/SidebarNavCapsule.tsx</code></td>
+                <td>קפסולת השליטה <code>[ ▲ | • | ▼ ]</code> המשותפת לראש הסרגל ולתחתיתו (כולל עמעום ב-<code>!isWindowFocused</code>).</td>
+              </tr>
+              <tr>
+                <td>קומפוננטות</td>
+                <td><code>src/components/SidebarProjectCard.tsx</code></td>
+                <td>כרטיס תצוגה נקי לפרויקט בודד בסרגל הצידי עם מצבי פעיל, מועמד, Pulse, רמז לחיצה ועמעום פוקוס חלון.</td>
+              </tr>
+              <tr>
+                <td>קומפוננטות</td>
+                <td><code>src/components/ProjectDetailPane.tsx</code></td>
+                <td>חלונית הפירוט המרכזית בדסקטופ (גלילה פנימית עצמאית, חזרה לסרגל ב-<code>Escape</code>/חץ חזרה, ותצוגה חדה תמיד).</td>
+              </tr>
+              <tr>
+                <td>קומפוננטות</td>
+                <td><code>src/components/ProjectCarousel.tsx</code></td>
+                <td>קרוסלת הפרויקטים הדביקה לתצוגת מובייל/טאבלט עם גלילה בריחוף חיצים וסנכרון לפרויקט הפעיל.</td>
+              </tr>
+              <tr>
+                <td>קומפוננטות</td>
+                <td><code>src/components/MediaModalViewer.tsx</code>, <code>CleanYouTubePlayer.tsx</code></td>
+                <td>חלון Modal בפורטל לתצוגת PDF, נגן YouTube מותאם אישית, GIF ואפליקציית ImGui/WASM.</td>
+              </tr>
+              <tr>
+                <td>קומפוננטות</td>
+                <td><code>InteractiveCV.tsx</code>, <code>ContactView.tsx</code>, <code>LinkedInIcon.tsx</code>, <code>shared/UiPrimitives.tsx</code></td>
+                <td>תצוגות קורות חיים ויצירת קשר, אייקון LinkedIn ורכיבי בסיס משותפים (<code>SubViewHeader</code>, <code>TechTagList</code>, תצוגות מדיה).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. מנוע הניווט וה-UX בדסקטופ -->
+      <section id="desktop-ux" class="card">
+        <h2>3. מנוע הניווט וה-UX בדסקטופ (<code>useDesktopSidebarNav</code>)</h2>
+        <ul>
+          <li>
+            <strong>חוק ה-7%/93% הדו-כיווני:</strong> בגלילה למטה (<code>down</code>) נבדק הכרטיס
+            העליון החופף — אם חשיפתו היא <code>&gt;= 0.93</code> הוא נבחר, ואם הוסתר ביותר מ-7%
+            נבחר הכרטיס שמתחתיו. בגלילה למעלה (<code>up</code>) פועל העוגן התחתון באופן סימטרי,
+            עם מחסום מונוטוניות המונע קפיצה אחורה לראש הרשימה בעת היפוך כיוון.
+          </li>
+          <li>
+            <strong><code>candidateSlug</code> מתמשך כמקור אמת יחיד:</strong> הסמן המועמד אינו מתאפס
+            ב-<code>onMouseLeave</code> של כרטיס או של הסרגל. כל אמצעי השליטה (עכבר, גלגלת,
+            קפסולות ומקלדת) קוראים ומתקדמים מתוך אותו <code>candidateSlugRef</code>.
+          </li>
+          <li>
+            <strong><code>Step-Through</code> בקצוות (פונקציה משותפת <code>stepCandidate</code>):</strong>
+            בהגעה לתחתית או לראש הרשימה, המשך ריחוף על <code>▼</code> / <code>▲</code> מקדם
+            מדורג כל <code>550ms</code>, וגלילת גלגלת מקדמת על פני צובר <code>deltaY &gt;= 45</code>
+            עם מניעת זליגת גלילה לדף הראשי (<code>e.preventDefault()</code>).
+          </li>
+          <li>
+            <strong>כפתור הנקודה (<code>•</code>, "האי הבטוח") וקפסולה כפולה:</strong> קפסולת
+            <code>SidebarNavCapsule</code> מופיעה בראש הסרגל ובתחתיתו; מעבר מהחיצים אל
+            <code>•</code> משמר את ה-<code>candidateSlug</code>, לחיצה עליו מפעילה מיד את הפרויקט
+            המסומן, ולחיצה על חץ מפעילה cooldown של <code>2500ms</code> לגלילת ריחוף.
+          </li>
+          <li>
+            <strong>בקרת עכבר, שחזור פוקוס ועמעום חלון:</strong>
+            <ul>
+              <li>
+                <code>Hover Intent</code> (<code>250ms</code>) עם סף תזוזת מצביע של <code>6px</code>
+                ונעילת חסד <code>lockPointerHoverDebounced()</code> (<code>400ms</code>) בגלילה,
+                בלחיצה אמצעית ובמקשי חיצים.
+              </li>
+              <li>
+                <code>restoreSidebarFocus()</code> מחזיר פוקוס אל הסרגל ב-<code>onMouseEnter</code>
+                על הקפסולות ובאירוע <code>wheel</code> עם <code>preventScroll: true</code> (כשהמודאל סגור).
+              </li>
+              <li>
+                <code>useWindowFocus</code> מזהה יציאת פוקוס מחלון הדפדפן, מנקה טיימרים
+                (<code>clearAllTimers</code>) ומעמעם את כרטיסי הסרגל (<code>opacity-65 saturate-50</code>)
+                ואת הקפסולות (<code>opacity-50 saturate-50</code>) בלבד, בעוד חלונית הפירוט נשארת חדה ב-100%.
+              </li>
+            </ul>
+          </li>
+          <li>
+            <strong>ניווט מקלדת:</strong> בדיוק <strong>2 תחנות <code>Tab</code></strong> בכל תצוגת
+            הפרויקטים בדסקטופ (סרגל &lt;-&gt; חלונית פירוט, כולל
+            <code>scrollDetailPaneIntoViewIfObscured</code> אם ראש החלונית מוסתר). מקשי
+            <code>ArrowUp</code>/<code>ArrowDown</code> מזיזים רק את ה-hover, <code>Space</code>
+            מדגיש בפולס (<code>1200ms</code>), ו-<code>Enter</code> או חץ הכניסה (<code>ArrowLeft</code>
+            בעברית / <code>ArrowRight</code> באנגלית) מפעילים ונכנסים לחלונית הפירוט.
+          </li>
+        </ul>
+      </section>
+
+      <!-- 4. טבלת קבועי כיול ומשתני CSS -->
+      <section id="config-css" class="card">
+        <h2>4. טבלת קבועי כיול (<code>NAV_CONFIG</code>) ומשתני CSS</h2>
+        <h3>קבועי <code>src/config/navigation.ts</code></h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>מפתח ב-<code>NAV_CONFIG</code></th>
+                <th>ערך נוכחי</th>
+                <th>השפעה בפועל</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>visibilityHideThreshold</code></td><td><code>0.07</code></td><td>סף 7% להסתרת כרטיס פעיל ולחישוב הצצת הכרטיס שמעל</td></tr>
+              <tr><td><code>visibilityShowThreshold</code></td><td><code>0.93</code></td><td>סף 93% חשיפה לבחירת כרטיס קצה כחשוף מספיק</td></tr>
+              <tr><td><code>peekRatio</code></td><td><code>0.07</code></td><td>יחס ההצצה של הכרטיס שמעל לאחר גלילת יישור</td></tr>
+              <tr><td><code>hoverIntentMs</code></td><td><code>250</code></td><td>השהיית Hover Intent לפני החלפת <code>candidateSlug</code> עם העכבר</td></tr>
+              <tr><td><code>navHoverGraceMs</code></td><td><code>400</code></td><td>משך נעילת ה-hover (Debounce) לאחר גלילה, גלגלת אמצעית או חיצים</td></tr>
+              <tr><td><code>buttonClickCooldownMs</code></td><td><code>2500</code></td><td>השהיית cooldown לאחר לחיצה על כפתור חץ בקפסולה</td></tr>
+              <tr><td><code>stepThroughMs</code></td><td><code>550</code></td><td>קצב קידום מדורג בריחוף על <code>▼</code>/<code>▲</code> בקצוות הרשימה</td></tr>
+              <tr><td><code>wheelStepCooldownMs</code></td><td><code>180</code></td><td>מרווח מינימלי בין צעדי גלגלת בקצוות הרשימה</td></tr>
+              <tr><td><code>hoverScrollSpeedPxPerSec</code></td><td><code>240</code></td><td>מהירות הגלילה הרציפה בריחוף על כפתורי החיצים</td></tr>
+              <tr><td><code>programmaticScrollLockMs</code></td><td><code>480</code></td><td>זמן נעילת מאזין <code>onScroll</code> בזמן גלילת יישור תכנותית</td></tr>
+              <tr><td><code>spacePulseMs</code></td><td><code>1200</code></td><td>משך הבהוב ההדגשה בלחיצה על מקש <code>Space</code></td></tr>
+              <tr><td><code>hintThrottleMs</code></td><td><code>650</code></td><td>מרווח מינימלי בין קידומי מונה רמזי הלחיצה</td></tr>
+              <tr><td><code>wheelStepDelta</code></td><td><code>45</code></td><td>סף הצטברות <code>deltaY</code> להפעלת צעד גלגלת בקצה</td></tr>
+              <tr><td><code>pointerMoveThresholdPx</code></td><td><code>6</code></td><td>תזוזת עכבר מינימלית הנדרשת לשבירת נעילת מצביע נייח</td></tr>
+              <tr><td><code>maxClickHints</code></td><td><code>4</code></td><td>מספר ההופעות המרבי של רמז הלחיצה בזיכרון</td></tr>
+              <tr><td><code>headerSafeMarginPx</code></td><td><code>16</code></td><td>מרווח בטחון מתחת לתחתית ה-Header בגלילת חלונית הפירוט</td></tr>
+              <tr><td><code>minSafeTopPx</code></td><td><code>20</code></td><td>גבול עליון מינימלי לגלילת חלון ראשי בדסקטופ</td></tr>
+              <tr><td><code>defaultSafeTopPx</code></td><td><code>96</code></td><td>ערך ברירת מחדל לראש בטוח כשאין מדידת <code>header</code></td></tr>
+              <tr><td><code>desktopBreakpointPx</code></td><td><code>1024</code></td><td>נקודת המעבר למצב דסקטופ ב-<code>useIsDesktop</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>משתני פריסה וצבע ב-<code>src/index.css</code></h3>
+        <ul>
+          <li>
+            <strong>משתני <code>:root</code>:</strong> <code>--sidebar-width: 290px</code>,
+            <code>--header-height: 80px</code>, <code>--layout-max-width: 1152px</code>.
+          </li>
+          <li>
+            <strong>טוקני <code>@theme</code> (Tailwind v4):</strong>
+            <code>--color-surface-dark: #111B2E</code>,
+            <code>--color-surface-dark-alt: #0D1627</code>,
+            <code>--color-surface-dark-hover: #15233C</code> (מייצרים את המחלקות
+            <code>bg-surface-dark</code>, <code>bg-surface-dark-alt</code>,
+            <code>bg-surface-dark-hover</code>).
+          </li>
+        </ul>
+
+        <div class="callout">
+          <strong>אזהרת Tailwind v4 ונקודת שבירה:</strong> אסור להרכיב שמות מחלקות Tailwind
+          דינמית ב-JS (למשל מחרוזות template), כי הסורק הסטטי לא יכלול אותן ב-CSS. יש להשתמש
+          במחלקות סטטיות עם משתני CSS (לדוגמה <code>lg:grid-cols-[var(--sidebar-width)_1fr]</code>),
+          ולשמור את <code>NAV_CONFIG.desktopBreakpointPx</code> מסונכרן תמיד על <code>1024</code>
+          כדי שיתאים ל-<code>lg:</code>.
+        </div>
+      </section>
+
+      <!-- 5. מדריך תחזוקה מעשי -->
+      <section id="runbook" class="card">
+        <h2>5. מדריך תחזוקה מעשי (Maintenance Runbook)</h2>
+
+        <h3>הוספת פרויקט חדש (בראש הרשימה)</h3>
+        <ol>
+          <li>
+            צור קובץ Markdown חדש תחת <code>src/content/projects/</code> עם תחילית מספרית גבוהה
+            יותר (למשל <code>08-new-project.md</code>) — המיון ב-<code>useProjects.ts</code> הוא
+            יורד, כך שהוא יופיע ראשון אוטומטית.
+          </li>
+          <li>
+            הגדר ב-Frontmatter את השדות: <code>title</code>, <code>summary</code>,
+            <code>thumbnail</code>, <code>stack</code>, <code>mediaType</code> (<code>pdf</code> /
+            <code>youtube</code> / <code>gif</code> / <code>app</code>), ואת הנתיב המתאים
+            (<code>pdfHeUrl</code>/<code>pdfEnUrl</code>, <code>youtubeId</code>, <code>gifUrl</code>,
+            או <code>appUrl</code> לחיבור אפליקציית WebAssembly/HTML עתידית).
+          </li>
+          <li>הפרד את התוכן בעברית מהתוכן באנגלית באמצעות שורת <code>---EN---</code>.</li>
+        </ol>
+
+        <h3>עריכת תוויות דו-לשוניות ומונה רמזי לחיצה</h3>
+        <ul>
+          <li>
+            כל טקסט ממשק חדש מתווסף במקביל תחת <code>he</code> ו-<code>en</code> בקובץ
+            <code>src/i18n/translations.ts</code>.
+          </li>
+          <li>
+            מונה רמזי הלחיצה בסרגל נשמר בזיכרון הקומפוננטה בלבד (In-Memory, עד
+            <code>NAV_CONFIG.maxClickHints = 4</code>) ללא שימוש ב-<code>localStorage</code>, ונעלם
+            מיד לאחר בחירת פרויקט ראשונה.
+          </li>
+        </ul>
+
+        <h3>פקודות אימות ובנייה חובה לפני Commit</h3>
+        <pre><code>npx tsc --noEmit && npm run lint && npm run build</code></pre>
+      </section>
+    </main>
+  </body>
+</html>

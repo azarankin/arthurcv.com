@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Architecture &amp; Maintenance Guide — arthurcv.com</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f0f6fc;
+        --surface: #ffffff;
+        --surface-alt: #f8fafc;
+        --border: rgba(14, 165, 233, 0.25);
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #0284c7;
+        --emerald: #059669;
+        --code-bg: #e2e8f0;
+        --code-text: #0f172a;
+        --warn-bg: rgba(245, 158, 11, 0.12);
+        --warn-border: rgba(245, 158, 11, 0.45);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1220;
+          --surface: #111b2e;
+          --surface-alt: #0d1627;
+          --border: rgba(56, 189, 248, 0.22);
+          --text: #f1f5f9;
+          --muted: #94a3b8;
+          --accent: #38bdf8;
+          --emerald: #10b981;
+          --code-bg: #15233c;
+          --code-text: #7dd3fc;
+          --warn-bg: rgba(245, 158, 11, 0.1);
+          --warn-border: rgba(245, 158, 11, 0.4);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      main {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+      }
+
+      header.hero {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px 28px;
+        margin-bottom: 24px;
+      }
+
+      .hero-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .lang-switch {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--accent);
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      .lang-switch:hover {
+        border-color: var(--accent);
+      }
+
+      header.hero h1 {
+        margin: 0 0 8px;
+        font-size: 1.75rem;
+        line-height: 1.25;
+      }
+
+      header.hero p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.98rem;
+      }
+
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background: var(--surface-alt);
+        color: var(--accent);
+      }
+
+      .badge.emerald {
+        color: var(--emerald);
+      }
+
+      nav.toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+
+      nav.toc a {
+        text-decoration: none;
+        color: var(--accent);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 6px 12px;
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+
+      section.card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px 26px;
+        margin-bottom: 22px;
+      }
+
+      h2 {
+        margin: 0 0 14px;
+        font-size: 1.25rem;
+        color: var(--emerald);
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 8px;
+      }
+
+      h3 {
+        margin: 18px 0 8px;
+        font-size: 1.02rem;
+        color: var(--accent);
+      }
+
+      p,
+      li {
+        font-size: 0.94rem;
+      }
+
+      ul,
+      ol {
+        margin: 8px 0 0;
+        padding-inline-start: 22px;
+      }
+
+      li + li {
+        margin-top: 6px;
+      }
+
+      code {
+        font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+        font-size: 0.85em;
+        background: var(--code-bg);
+        color: var(--code-text);
+        padding: 2px 6px;
+        border-radius: 6px;
+      }
+
+      pre {
+        margin: 12px 0;
+        padding: 14px 16px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow-x: auto;
+        font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+        font-size: 0.84rem;
+        line-height: 1.5;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 14px;
+        margin-top: 12px;
+      }
+
+      .subcard {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+
+      .subcard h3 {
+        margin-top: 0;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-top: 10px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      th {
+        background: var(--surface-alt);
+        color: var(--accent);
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      .callout {
+        margin-top: 14px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-border);
+        font-size: 0.9rem;
+      }
+
+      .diagram-wrap {
+        margin-top: 14px;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        overflow-x: auto;
+      }
+
+      svg.arch-svg {
+        width: 100%;
+        min-width: 720px;
+        height: auto;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <div class="hero-top">
+          <div>
+            <h1>Architecture &amp; Maintenance Guide — <code>arthurcv.com</code></h1>
+            <p>
+              Up-to-date engineering reference for the portfolio codebase following the Master-Detail
+              Split View rollout, desktop hook extraction, and configuration centralization.
+            </p>
+          </div>
+          <a class="lang-switch" href="./architecture-guide.html" lang="he" dir="rtl">עברית</a>
+        </div>
+        <div class="badges">
+          <span class="badge">React 19.3 + TypeScript 7</span>
+          <span class="badge">Vite 8.4 + Tailwind CSS v4.3</span>
+          <span class="badge emerald">Multi-Layout: Mobile Feed &lt; 1024px / Desktop Split View &gt;= 1024px</span>
+          <span class="badge">oxlint (0 errors, 0 warnings)</span>
+        </div>
+      </header>
+
+      <nav class="toc" aria-label="Table of Contents">
+        <a href="#overview">1. Architecture Overview &amp; Multi-Layout</a>
+        <a href="#files">2. File Map &amp; Layer Architecture</a>
+        <a href="#desktop-ux">3. Desktop Navigation &amp; UX Engine</a>
+        <a href="#config-css">4. NAV_CONFIG &amp; CSS Variables</a>
+        <a href="#runbook">5. Maintenance Runbook</a>
+      </nav>
+
+      <!-- 1. Architecture Overview & Responsive Multi-Layout -->
+      <section id="overview" class="card">
+        <h2>1. Architecture Overview &amp; Responsive Multi-Layout</h2>
+        <p>
+          <code>App.tsx</code> acts as the top-level shell: it manages the active view
+          (<code>projects</code> / <code>cv</code> / <code>contact</code>), the modal state
+          (<code>activeMedia</code>), and applies <code>invisible pointer-events-none</code> to the
+          main content wrapper while a modal is open to prevent GPU compositor flicker.
+        </p>
+
+        <div class="grid-2">
+          <div class="subcard">
+            <h3>Mobile &amp; Tablet (&lt; 1024px, below <code>lg</code>)</h3>
+            <ul>
+              <li>
+                <code>ProjectCarousel.tsx</code> renders a sticky horizontal carousel with
+                lightweight SVG thumbnails synchronized to the active project.
+              </li>
+              <li>
+                The vertical project feed in <code>ProjectStage.tsx</code> runs on
+                <code>useProjectTransition.ts</code> (bidirectional Pre-Expand &amp; Handoff with
+                synchronous scroll-anchor compensation for zero layout jumps).
+              </li>
+              <li>Animated GIFs are mounted in the DOM only when their project card is expanded.</li>
+            </ul>
+          </div>
+
+          <div class="subcard">
+            <h3>Desktop (&gt;= 1024px, <code>lg:</code> and above)</h3>
+            <ul>
+              <li>
+                Master-Detail Split View sized to <code>calc(100vh - var(--header-height))</code>,
+                split into <code>var(--sidebar-width)</code> (<code>290px</code>) + detail pane.
+              </li>
+              <li>
+                <code>ProjectSidebar.tsx</code> composes <code>useDesktopSidebarNav.ts</code>,
+                <code>SidebarNavCapsule.tsx</code>, and <code>SidebarProjectCard.tsx</code>.
+              </li>
+              <li>
+                <code>ProjectDetailPane.tsx</code> displays the active project with independent
+                internal scrolling and remains 100% sharp even when the browser window loses focus.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="subcard">
+            <h3>Language, Directionality &amp; Theme</h3>
+            <ul>
+              <li>
+                <code>useLanguage.ts</code> manages <code>he</code> (<code>dir="rtl"</code>) and
+                <code>en</code> (<code>dir="ltr"</code>), persists to <code>localStorage</code>, and
+                updates <code>document.title</code> and SEO meta tags dynamically.
+              </li>
+              <li>
+                <code>useTheme.ts</code> toggles Light/Dark mode via the <code>dark</code> class on
+                <code>&lt;html&gt;</code>, persisted under <code>arthurcv-theme</code>.
+              </li>
+            </ul>
+          </div>
+
+          <div class="subcard">
+            <h3>Internal Media Viewer (<code>MediaModalViewer.tsx</code>)</h3>
+            <ul>
+              <li>
+                Rendered via <code>createPortal</code> directly into <code>document.body</code> at
+                <code>z-[100]</code> with an opaque backdrop and <code>overscroll-contain</code>.
+              </li>
+              <li>
+                Supports 4 media types: <code>pdf</code> (iframe), <code>youtube</code>
+                (<code>CleanYouTubePlayer.tsx</code>), <code>gif</code>, and <code>app</code> (live
+                iframe or WebAssembly-ready sandbox).
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="diagram-wrap" aria-label="Architecture Flow Diagram">
+          <svg class="arch-svg" viewBox="0 0 920 265" role="img" aria-label="Component Architecture Diagram">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+            </defs>
+            <rect x="350" y="12" width="220" height="44" rx="10" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.5" />
+            <text x="460" y="39" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">App.tsx + Hero.tsx</text>
+
+            <line x1="460" y1="56" x2="460" y2="86" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)" />
+
+            <rect x="330" y="90" width="260" height="44" rx="10" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5" />
+            <text x="460" y="117" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">ProjectStage.tsx (useProjects)</text>
+
+            <line x1="330" y1="112" x2="185" y2="152" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="590" y1="112" x2="735" y2="152" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="460" y1="134" x2="460" y2="205" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)" />
+
+            <rect x="24" y="156" width="290" height="88" rx="10" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1.2" />
+            <text x="169" y="180" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">Desktop lg: (&gt;= 1024px)</text>
+            <text x="169" y="201" text-anchor="middle" fill="currentColor" font-size="11.5">ProjectSidebar + useDesktopSidebarNav</text>
+            <text x="169" y="220" text-anchor="middle" fill="currentColor" font-size="11.5">SidebarNavCapsule + SidebarProjectCard</text>
+            <text x="169" y="236" text-anchor="middle" fill="currentColor" font-size="11">ProjectDetailPane + useWindowFocus</text>
+
+            <rect x="606" y="156" width="290" height="88" rx="10" fill="rgba(56,189,248,0.08)" stroke="#38bdf8" stroke-width="1.2" />
+            <text x="751" y="180" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">Mobile / Tablet (&lt; 1024px)</text>
+            <text x="751" y="203" text-anchor="middle" fill="currentColor" font-size="11.5">ProjectCarousel (Sticky SVG)</text>
+            <text x="751" y="224" text-anchor="middle" fill="currentColor" font-size="11.5">useProjectTransition (Pre-Expand &amp; Handoff)</text>
+
+            <rect x="350" y="209" width="220" height="44" rx="10" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5" />
+            <text x="460" y="236" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">MediaModalViewer (Portal)</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 2. File Map & Layer Architecture -->
+      <section id="files" class="card">
+        <h2>2. File Map &amp; Layer Architecture (<code>src/</code>)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>File Path</th>
+                <th>Responsibility &amp; Exports</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Config</td>
+                <td><code>src/config/navigation.ts</code></td>
+                <td>Typed <code>NAV_CONFIG</code> object centralizing visibility thresholds, grace/intent timings, scroll speeds, and desktop breakpoint.</td>
+              </tr>
+              <tr>
+                <td>Config</td>
+                <td><code>src/config/site.ts</code></td>
+                <td>Profile links (GitHub, LinkedIn, email, phone, CV path), <code>localStorage</code> keys, and footer stack tags.</td>
+              </tr>
+              <tr>
+                <td>Styling</td>
+                <td><code>src/index.css</code></td>
+                <td>Tailwind v4 setup, <code>@theme</code> dark surface tokens, <code>:root</code> layout vars, <code>scrollbar-gutter: stable</code>, <code>overflow-anchor: none</code>, and <code>.custom-scrollbar</code>.</td>
+              </tr>
+              <tr>
+                <td>Styling</td>
+                <td><code>src/styles/ui.ts</code></td>
+                <td><code>UI_CLASSES</code> shared design tokens (buttons, cards, pills) referencing <code>surface-dark*</code> without hardcoded hex values.</td>
+              </tr>
+              <tr>
+                <td>i18n &amp; Content</td>
+                <td><code>src/i18n/translations.ts</code></td>
+                <td>Full <code>he</code> and <code>en</code> dictionaries including dynamic SEO metadata, sidebar labels, capsule ARIA labels, and <code>projectStackAriaLabel</code>.</td>
+              </tr>
+              <tr>
+                <td>i18n &amp; Content</td>
+                <td><code>src/content/projects/01..07.md</code></td>
+                <td>7 Markdown project briefs with Frontmatter and <code>---EN---</code> separator (sorted descending <code>07 -&gt; 01</code>).</td>
+              </tr>
+              <tr>
+                <td>Geometry Utils</td>
+                <td><code>src/utils/sidebarGeometry.ts</code></td>
+                <td>Pure functions: <code>measureCardVisibility</code>, <code>measureSidebarCards</code>, <code>findEdgeCandidateIndex</code>, <code>findEdgeCandidateIndexFromMetrics</code>, and <code>scrollDetailPaneIntoViewIfObscured</code>.</td>
+              </tr>
+              <tr>
+                <td>Custom Hooks</td>
+                <td><code>src/hooks/useDesktopSidebarNav.ts</code></td>
+                <td>Desktop sidebar state machine: 7%/93% rule, <code>stepCandidate</code>, debounced hover lock, <code>clearAllTimers</code>, focus restoration, 2 Tab stops, Space reveal, and Hover Intent.</td>
+              </tr>
+              <tr>
+                <td>Custom Hooks</td>
+                <td><code>src/hooks/useWindowFocus.ts</code></td>
+                <td>Tracks browser window focus (<code>focus</code>, <code>blur</code>, <code>visibilitychange</code>, <code>pointerdown</code>) with cleanup and restore callbacks.</td>
+              </tr>
+              <tr>
+                <td>Custom Hooks</td>
+                <td><code>src/hooks/useIsDesktop.ts</code></td>
+                <td><code>matchMedia</code> hook synchronized with <code>NAV_CONFIG.desktopBreakpointPx</code> (<code>1024px</code>).</td>
+              </tr>
+              <tr>
+                <td>Custom Hooks</td>
+                <td><code>src/hooks/useProjects.ts</code></td>
+                <td>Loads Markdown files via <code>import.meta.glob</code>, parses Frontmatter, selects language, and sorts descending (<code>07 -&gt; 01</code>).</td>
+              </tr>
+              <tr>
+                <td>Custom Hooks</td>
+                <td><code>src/hooks/useProjectTransition.ts</code></td>
+                <td>Mobile feed transition state machine (bidirectional Pre-Expand &amp; Handoff, transition lock, and synchronous scroll anchoring).</td>
+              </tr>
+              <tr>
+                <td>Custom Hooks</td>
+                <td><code>src/hooks/useLanguage.ts</code></td>
+                <td>Manages <code>he</code>/<code>en</code> state, <code>dir</code> attribute, and live SEO meta/title synchronization.</td>
+              </tr>
+              <tr>
+                <td>Custom Hooks</td>
+                <td><code>src/hooks/useTheme.ts</code></td>
+                <td>Manages Light/Dark theme state and syncs the <code>dark</code> class on <code>&lt;html&gt;</code>.</td>
+              </tr>
+              <tr>
+                <td>Components</td>
+                <td><code>src/main.tsx</code>, <code>src/App.tsx</code></td>
+                <td>Entry point and root shell managing views, Media Modal, and background paint isolation while a modal is open.</td>
+              </tr>
+              <tr>
+                <td>Components</td>
+                <td><code>src/components/Hero.tsx</code></td>
+                <td>Top navigation bar with <code>/avatar.png</code> (plus SVG fallback), view switchers, language toggle, and theme toggle.</td>
+              </tr>
+              <tr>
+                <td>Components</td>
+                <td><code>src/components/ProjectStage.tsx</code></td>
+                <td>Declarative responsive orchestrator switching between mobile feed (<code>&lt; lg</code>) and desktop Master-Detail Split View (<code>lg:</code>).</td>
+              </tr>
+              <tr>
+                <td>Components</td>
+                <td><code>src/components/ProjectSidebar.tsx</code></td>
+                <td>Desktop sidebar container wiring <code>useDesktopSidebarNav</code>, header, twin capsules, and card list.</td>
+              </tr>
+              <tr>
+                <td>Components</td>
+                <td><code>src/components/SidebarNavCapsule.tsx</code></td>
+                <td>Tri-button control capsule <code>[ ▲ | • | ▼ ]</code> shared by top and bottom sidebar bars (with <code>!isWindowFocused</code> dimming).</td>
+              </tr>
+              <tr>
+                <td>Components</td>
+                <td><code>src/components/SidebarProjectCard.tsx</code></td>
+                <td>Pure presentational sidebar card with active, candidate, Space pulse, click hint, and window-blur dimming states.</td>
+              </tr>
+              <tr>
+                <td>Components</td>
+                <td><code>src/components/ProjectDetailPane.tsx</code></td>
+                <td>Desktop central detail pane with independent scroll, keyboard return to sidebar, and always-sharp rendering.</td>
+              </tr>
+              <tr>
+                <td>Components</td>
+                <td><code>src/components/ProjectCarousel.tsx</code></td>
+                <td>Sticky horizontal project carousel for mobile/tablet with arrow hover scrolling and active project sync.</td>
+              </tr>
+              <tr>
+                <td>Components</td>
+                <td><code>src/components/MediaModalViewer.tsx</code>, <code>CleanYouTubePlayer.tsx</code></td>
+                <td>Portal modal viewer supporting PDF, custom YouTube player, GIF, and ImGui/WebAssembly app preview.</td>
+              </tr>
+              <tr>
+                <td>Components</td>
+                <td><code>InteractiveCV.tsx</code>, <code>ContactView.tsx</code>, <code>LinkedInIcon.tsx</code>, <code>shared/UiPrimitives.tsx</code></td>
+                <td>CV and Contact views, LinkedIn SVG icon, and shared UI primitives (<code>SubViewHeader</code>, <code>TechTagList</code>, media frames).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. Desktop Navigation & UX Engine Specification -->
+      <section id="desktop-ux" class="card">
+        <h2>3. Desktop Navigation &amp; UX Engine Specification (<code>useDesktopSidebarNav</code>)</h2>
+        <ul>
+          <li>
+            <strong>Bidirectional 7%/93% Visibility Rule:</strong> When scrolling <code>down</code>,
+            the top overlapping card is selected if its visible ratio is <code>&gt;= 0.93</code>; if
+            more than 7% is clipped, the card below it is chosen. When scrolling <code>up</code>,
+            the bottom edge anchor behaves symmetrically, guarded by a monotonicity check that
+            prevents jumping back to the top on direction reversal.
+          </li>
+          <li>
+            <strong>Persistent <code>candidateSlug</code> as Single Source of Truth:</strong> The
+            candidate marker never resets on card or sidebar <code>onMouseLeave</code>. Every input
+            modality (pointer, wheel, capsules, and keyboard) reads and advances from the same
+            <code>candidateSlugRef</code>.
+          </li>
+          <li>
+            <strong>Edge <code>Step-Through</code> (Shared <code>stepCandidate</code>):</strong> At
+            the bottom or top boundary, holding hover on <code>▼</code> / <code>▲</code> steps
+            candidates every <code>550ms</code>, and wheeling accumulates <code>deltaY &gt;= 45</code>
+            while calling <code>e.preventDefault()</code> to prevent main-page scroll leakage.
+          </li>
+          <li>
+            <strong>Center Dot (<code>•</code>, "Safe Island") &amp; Twin Capsules:</strong>
+            <code>SidebarNavCapsule</code> appears at both the top and bottom of the sidebar.
+            Moving from an arrow button onto <code>•</code> preserves <code>candidateSlug</code>,
+            clicking <code>•</code> activates it immediately, and clicking an arrow engages a
+            <code>2500ms</code> hover-scroll cooldown.
+          </li>
+          <li>
+            <strong>Pointer Control, Focus Restoration &amp; Window Blur Dimming:</strong>
+            <ul>
+              <li>
+                <code>Hover Intent</code> (<code>250ms</code>) requires at least <code>6px</code> of
+                pointer movement to break stationary lock, paired with
+                <code>lockPointerHoverDebounced()</code> (<code>400ms</code>) on scroll, middle-click,
+                and arrow keys.
+              </li>
+              <li>
+                <code>restoreSidebarFocus()</code> restores focus to the sidebar on capsule
+                <code>onMouseEnter</code> and <code>wheel</code> using <code>preventScroll: true</code>
+                (only when the modal is closed).
+              </li>
+              <li>
+                <code>useWindowFocus</code> detects window blur/visibility loss, clears all timers
+                via <code>clearAllTimers()</code>, and dims only sidebar cards
+                (<code>opacity-65 saturate-50</code>) and capsules (<code>opacity-50 saturate-50</code>)
+                while keeping <code>ProjectDetailPane</code> 100% sharp.
+              </li>
+            </ul>
+          </li>
+          <li>
+            <strong>Keyboard Navigation:</strong> Exactly <strong>2 <code>Tab</code> stops</strong>
+            in desktop project view (sidebar &lt;-&gt; detail pane, invoking
+            <code>scrollDetailPaneIntoViewIfObscured</code> if the pane header is obscured).
+            <code>ArrowUp</code>/<code>ArrowDown</code> move only the hover candidate,
+            <code>Space</code> triggers a <code>1200ms</code> reveal pulse, and <code>Enter</code>
+            or the directional enter arrow (<code>ArrowLeft</code> in <code>he</code>,
+            <code>ArrowRight</code> in <code>en</code>) activates the project and focuses the
+            detail pane.
+          </li>
+        </ul>
+      </section>
+
+      <!-- 4. Calibration Constants & CSS Variables -->
+      <section id="config-css" class="card">
+        <h2>4. Calibration Constants (<code>NAV_CONFIG</code>) &amp; CSS Variables</h2>
+        <h3><code>src/config/navigation.ts</code> Keys</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Key in <code>NAV_CONFIG</code></th>
+                <th>Current Value</th>
+                <th>Runtime Behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>visibilityHideThreshold</code></td><td><code>0.07</code></td><td>7% hidden threshold for active card visibility and top peek calculation</td></tr>
+              <tr><td><code>visibilityShowThreshold</code></td><td><code>0.93</code></td><td>93% visible threshold for edge candidate selection</td></tr>
+              <tr><td><code>peekRatio</code></td><td><code>0.07</code></td><td>Peek ratio of the previous card after alignment scroll</td></tr>
+              <tr><td><code>hoverIntentMs</code></td><td><code>250</code></td><td>Hover Intent delay before pointer hover updates <code>candidateSlug</code></td></tr>
+              <tr><td><code>navHoverGraceMs</code></td><td><code>400</code></td><td>Debounced pointer hover lock duration after scroll, middle-click, or arrow keys</td></tr>
+              <tr><td><code>buttonClickCooldownMs</code></td><td><code>2500</code></td><td>Cooldown blocking arrow hover-scroll immediately after an arrow click</td></tr>
+              <tr><td><code>stepThroughMs</code></td><td><code>550</code></td><td>Step interval when hovering <code>▼</code>/<code>▲</code> at list boundaries</td></tr>
+              <tr><td><code>wheelStepCooldownMs</code></td><td><code>180</code></td><td>Minimum cooldown between wheel-driven edge steps</td></tr>
+              <tr><td><code>hoverScrollSpeedPxPerSec</code></td><td><code>240</code></td><td>Continuous scroll speed during arrow button hover</td></tr>
+              <tr><td><code>programmaticScrollLockMs</code></td><td><code>480</code></td><td>Duration <code>onScroll</code> ignores programmatic alignment scrolls</td></tr>
+              <tr><td><code>spacePulseMs</code></td><td><code>1200</code></td><td>Highlight pulse duration triggered by pressing <code>Space</code></td></tr>
+              <tr><td><code>hintThrottleMs</code></td><td><code>650</code></td><td>Minimum throttle interval between click-hint counter increments</td></tr>
+              <tr><td><code>wheelStepDelta</code></td><td><code>45</code></td><td>Accumulated <code>deltaY</code> threshold for an edge wheel step</td></tr>
+              <tr><td><code>pointerMoveThresholdPx</code></td><td><code>6</code></td><td>Minimum pointer travel required to break stationary hover lock</td></tr>
+              <tr><td><code>maxClickHints</code></td><td><code>4</code></td><td>Maximum in-memory appearances of the click hint badge</td></tr>
+              <tr><td><code>headerSafeMarginPx</code></td><td><code>16</code></td><td>Safe margin below the header when scrolling the detail pane into view</td></tr>
+              <tr><td><code>minSafeTopPx</code></td><td><code>20</code></td><td>Minimum safe top offset for main-window desktop scroll</td></tr>
+              <tr><td><code>defaultSafeTopPx</code></td><td><code>96</code></td><td>Fallback safe top offset when no header element is measured</td></tr>
+              <tr><td><code>desktopBreakpointPx</code></td><td><code>1024</code></td><td>Desktop breakpoint used by <code>useIsDesktop</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Layout &amp; Surface Variables in <code>src/index.css</code></h3>
+        <ul>
+          <li>
+            <strong><code>:root</code> Layout Variables:</strong>
+            <code>--sidebar-width: 290px</code>, <code>--header-height: 80px</code>,
+            <code>--layout-max-width: 1152px</code>.
+          </li>
+          <li>
+            <strong><code>@theme</code> Surface Tokens (Tailwind v4):</strong>
+            <code>--color-surface-dark: #111B2E</code>,
+            <code>--color-surface-dark-alt: #0D1627</code>,
+            <code>--color-surface-dark-hover: #15233C</code> (generating
+            <code>bg-surface-dark</code>, <code>bg-surface-dark-alt</code>, and
+            <code>bg-surface-dark-hover</code>).
+          </li>
+        </ul>
+
+        <div class="callout">
+          <strong>Tailwind v4 Static Scanning &amp; Breakpoint Sync:</strong> Never construct
+          Tailwind utility classes dynamically via JS template strings, as the static scanner will
+          omit them from the bundle. Always use static classes referencing CSS variables (e.g.,
+          <code>lg:grid-cols-[var(--sidebar-width)_1fr]</code>), and keep
+          <code>NAV_CONFIG.desktopBreakpointPx</code> synchronized at <code>1024</code> with
+          Tailwind's <code>lg:</code> breakpoint.
+        </div>
+      </section>
+
+      <!-- 5. Maintenance Runbook -->
+      <section id="runbook" class="card">
+        <h2>5. Maintenance Runbook</h2>
+
+        <h3>Adding a New Project (Top of List)</h3>
+        <ol>
+          <li>
+            Create a new Markdown file under <code>src/content/projects/</code> with a higher
+            numeric prefix (e.g., <code>08-new-project.md</code>) — <code>useProjects.ts</code>
+            sorts descending so it automatically appears first.
+          </li>
+          <li>
+            Set Frontmatter fields: <code>title</code>, <code>summary</code>,
+            <code>thumbnail</code>, <code>stack</code>, <code>mediaType</code> (<code>pdf</code> /
+            <code>youtube</code> / <code>gif</code> / <code>app</code>), and the corresponding media
+            URL/ID (<code>pdfHeUrl</code>/<code>pdfEnUrl</code>, <code>youtubeId</code>,
+            <code>gifUrl</code>, or <code>appUrl</code> for future WebAssembly/HTML apps).
+          </li>
+          <li>Separate Hebrew and English Markdown bodies with a <code>---EN---</code> line.</li>
+        </ol>
+
+        <h3>Updating Bilingual Labels &amp; In-Memory Hint Counter</h3>
+        <ul>
+          <li>
+            Add any new UI copy symmetrically under both <code>he</code> and <code>en</code> in
+            <code>src/i18n/translations.ts</code>.
+          </li>
+          <li>
+            The sidebar click-hint counter is kept strictly in component memory (In-Memory up to
+            <code>NAV_CONFIG.maxClickHints = 4</code>, with no <code>localStorage</code> usage) and
+            disappears permanently once a project is selected.
+          </li>
+        </ul>
+
+        <h3>Required Verification Commands Before Commit</h3>
+        <pre><code>npx tsc --noEmit && npm run lint && npm run build</code></pre>
+      </section>
+    </main>
+  </body>
+</html>

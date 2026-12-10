@@ -1,14 +1,18 @@
 import { AppWindow, Cpu, FileText, FolderGit2, Play } from 'lucide-react'
-import { useRef } from 'react'
+import { useCallback, useRef } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { PROFILE_LINKS } from '../config/site'
+import { useIsDesktop } from '../hooks/useIsDesktop'
 import { useProjects, type ProjectItem } from '../hooks/useProjects'
 import { useProjectTransition } from '../hooks/useProjectTransition'
 import { TRANSLATIONS, type Lang } from '../i18n/translations'
 import { UI_CLASSES } from '../styles/ui'
+import { scrollDetailPaneIntoViewIfObscured } from '../utils/sidebarGeometry'
 import { LinkedInIcon } from './LinkedInIcon'
 import type { MediaModalItem } from './MediaModalViewer'
 import { ProjectCarousel } from './ProjectCarousel'
+import { ProjectDetailPane } from './ProjectDetailPane'
+import { ProjectSidebar, type ProjectSidebarHandle } from './ProjectSidebar'
 import {
   ExternalLinkButton,
   ProjectAppPreview,
@@ -32,7 +36,7 @@ interface ProjectMediaViewProps {
  * - App: תמונת ממשק ביחס 16:9 קבוע + כפתור "הרץ את האפליקציה" / "Run the Application" הפותח את סביבת ההרצה ב-Modal.
  * - PDF: תצוגה מקדימה + כפתורי פתיחת PDF דו-לשוניים במודאל.
  */
-function ProjectMediaView({
+export function ProjectMediaView({
   lang,
   project,
   isAnimatedMediaActive,
@@ -183,7 +187,7 @@ interface ProjectMarkdownBodyProps {
 /**
  * מרנדר את גוף ה-Markdown המלא בזרימה צמודה סביב תיבת המדיה הצפה ובהתרחבות לרוחב מלא מיד מתחתיה.
  */
-function ProjectMarkdownBody({ content }: ProjectMarkdownBodyProps) {
+export function ProjectMarkdownBody({ content }: ProjectMarkdownBodyProps) {
   return (
     <div className="space-y-3.5 text-base leading-relaxed text-slate-700 md:text-[17px] dark:text-slate-300">
       <ReactMarkdown
@@ -259,7 +263,7 @@ interface ProjectActionLinksProps {
 /**
  * מציג את שורת הקישורים התחתונה של הפרויקט (קוד מקור GitHub וקישור לפוסט או לפרופיל ב-LinkedIn).
  */
-function ProjectActionLinks({ lang, project }: ProjectActionLinksProps) {
+export function ProjectActionLinks({ lang, project }: ProjectActionLinksProps) {
   const t = TRANSLATIONS[lang].projects
   const hasPostUrl = Boolean(project.linkedinPostUrl)
   const linkedinHref = project.linkedinPostUrl ?? PROFILE_LINKS.linkedin
@@ -398,7 +402,11 @@ function ProjectFeedCard({
 
           {/* תגיות Stack בתחתית הפוסט מעל כפתורי הקישור */}
           <div className="mt-6 space-y-4 border-t border-sky-200/80 pt-5 dark:border-sky-800/50">
-            <TechTagList items={project.stack} ariaLabel="Project stack" compact />
+            <TechTagList
+              items={project.stack}
+              ariaLabel={TRANSLATIONS[lang].projects.projectStackAriaLabel}
+              compact
+            />
             <ProjectActionLinks lang={lang} project={project} />
           </div>
         </div>
@@ -418,7 +426,9 @@ interface ProjectStageProps {
 }
 
 /**
- * פיד פרויקטים עם Pre-Expand & Handoff דו-כיווני וניווט חלק מהקרוסלה העליונה.
+ * פיד פרויקטים רספונסיבי:
+ * - מתחת ל-`lg` (< 1024px): מציג את ה-ProjectCarousel האופקית והפיד האנכי עם Pre-Expand & Handoff ללא שינוי.
+ * - מ-`lg` ומעלה (>= 1024px): מציג פריסת Master-Detail Split View (סרגל ניווט צידי + חלונית פירוט מרכזית).
  */
 export function ProjectStage({ lang, isModalOpen, onOpenMedia }: ProjectStageProps) {
   const projects = useProjects(lang)
@@ -426,6 +436,9 @@ export function ProjectStage({ lang, isModalOpen, onOpenMedia }: ProjectStagePro
 
   const stickyCarouselRef = useRef<HTMLDivElement | null>(null)
   const cardRefs = useRef<Record<string, HTMLElement | null>>({})
+  const sidebarRef = useRef<ProjectSidebarHandle | null>(null)
+  const detailPaneRef = useRef<HTMLDivElement | null>(null)
+  const isDesktop = useIsDesktop()
 
   const {
     activeSlug,
@@ -434,12 +447,25 @@ export function ProjectStage({ lang, isModalOpen, onOpenMedia }: ProjectStagePro
     closingSlug,
     phase,
     transitionToProject,
+    selectProjectDirect,
   } = useProjectTransition({
     projects,
     cardRefs,
     stickyCarouselRef,
-    isPaused: isModalOpen,
+    isPaused: isModalOpen || isDesktop,
   })
+
+  /**
+   * בבחירת פרויקט בדסקטופ: מאפס את הגלילה הפנימית של חלונית הפירוט (ב-ProjectDetailPane)
+   * וגולל חלקית את החלון הראשי לראש החלונית אך ורק אם ראשה מוסתר.
+   */
+  const handleDesktopSelectProject = useCallback(
+    (slug: string) => {
+      selectProjectDirect(slug)
+      scrollDetailPaneIntoViewIfObscured(detailPaneRef.current)
+    },
+    [selectProjectDirect],
+  )
 
   if (projects.length === 0) {
     return (
@@ -449,47 +475,78 @@ export function ProjectStage({ lang, isModalOpen, onOpenMedia }: ProjectStagePro
     )
   }
 
+  const activeProject = projects.find((project) => project.slug === activeSlug) ?? projects[0]
+
   return (
-    <div className="space-y-4">
-      <ProjectCarousel
-        lang={lang}
-        projects={projects}
-        activeSlug={activeSlug}
-        onSelectProject={(slug) => transitionToProject(slug, 'click')}
-        stickyRef={stickyCarouselRef}
-      />
+    <>
+      {/* פריסת מובייל וטאבלט (< 1024px): נשמרת זהה לחלוטין לקרוסלה האופקית ולפיד הנגלל */}
+      <div className="block space-y-4 lg:hidden">
+        <ProjectCarousel
+          lang={lang}
+          projects={projects}
+          activeSlug={activeSlug}
+          onSelectProject={(slug) => transitionToProject(slug, 'click')}
+          stickyRef={stickyCarouselRef}
+        />
 
-      <section
-        aria-label={t.stageAriaLabel}
-        data-testid="project-feed-section"
-        data-transition-phase={phase}
-        data-pre-expanded-next={preExpandedNextSlug ?? ''}
-        data-pre-expanded-prev={preExpandedPrevSlug ?? ''}
-        className="relative z-10 isolate space-y-4 pb-16 [overflow-anchor:none]"
+        <section
+          aria-label={t.stageAriaLabel}
+          data-testid="project-feed-section"
+          data-transition-phase={phase}
+          data-pre-expanded-next={preExpandedNextSlug ?? ''}
+          data-pre-expanded-prev={preExpandedPrevSlug ?? ''}
+          className="relative z-10 isolate space-y-4 pb-16 [overflow-anchor:none]"
+        >
+          {projects.map((project) => {
+            const isActive = project.slug === activeSlug
+            const isPreExpanded =
+              project.slug === preExpandedNextSlug || project.slug === preExpandedPrevSlug
+            const isExpanded = isActive || isPreExpanded || project.slug === closingSlug
+
+            return (
+              <ProjectFeedCard
+                key={project.slug}
+                lang={lang}
+                project={project}
+                isActive={isActive}
+                isPreExpanded={isPreExpanded}
+                isExpanded={isExpanded}
+                onSelect={(slug) => transitionToProject(slug, 'click')}
+                onOpenMedia={onOpenMedia}
+                registerRef={(slug, node) => {
+                  cardRefs.current[slug] = node
+                }}
+              />
+            )
+          })}
+        </section>
+      </div>
+
+      {/* פריסת דסקטופ (>= 1024px): Master-Detail Split View */}
+      <div
+        data-testid="project-split-view"
+        className="hidden lg:grid lg:h-[calc(100vh-var(--header-height))] lg:grid-cols-[var(--sidebar-width)_1fr] lg:items-start lg:gap-6 lg:overflow-hidden"
       >
-        {projects.map((project) => {
-          const isActive = project.slug === activeSlug
-          const isPreExpanded =
-            project.slug === preExpandedNextSlug || project.slug === preExpandedPrevSlug
-          const isExpanded = isActive || isPreExpanded || project.slug === closingSlug
+        <ProjectSidebar
+          ref={sidebarRef}
+          lang={lang}
+          projects={projects}
+          activeSlug={activeProject.slug}
+          isDesktop={isDesktop}
+          isModalOpen={isModalOpen}
+          detailPaneRef={detailPaneRef}
+          onSelectProject={handleDesktopSelectProject}
+          onEnterDetail={() => detailPaneRef.current?.focus({ preventScroll: true })}
+        />
 
-          return (
-            <ProjectFeedCard
-              key={project.slug}
-              lang={lang}
-              project={project}
-              isActive={isActive}
-              isPreExpanded={isPreExpanded}
-              isExpanded={isExpanded}
-              onSelect={(slug) => transitionToProject(slug, 'click')}
-              onOpenMedia={onOpenMedia}
-              registerRef={(slug, node) => {
-                cardRefs.current[slug] = node
-              }}
-            />
-          )
-        })}
-      </section>
-    </div>
+        <ProjectDetailPane
+          ref={detailPaneRef}
+          lang={lang}
+          project={activeProject}
+          onOpenMedia={onOpenMedia}
+          onReturnToSidebar={() => sidebarRef.current?.focusActiveCard()}
+        />
+      </div>
+    </>
   )
 }

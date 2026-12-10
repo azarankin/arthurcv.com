@@ -1,0 +1,127 @@
+import { Cpu } from 'lucide-react'
+import { useEffect, useImperativeHandle, useRef, type KeyboardEvent, type Ref } from 'react'
+import type { ProjectItem } from '../hooks/useProjects'
+import { TRANSLATIONS, type Lang } from '../i18n/translations'
+import { UI_CLASSES } from '../styles/ui'
+import type { MediaModalItem } from './MediaModalViewer'
+import {
+  ProjectActionLinks,
+  ProjectMarkdownBody,
+  ProjectMediaView,
+} from './ProjectStage'
+import { ProjectDiagramFrame, TechTagList } from './shared/UiPrimitives'
+
+interface ProjectDetailPaneProps {
+  ref?: Ref<HTMLDivElement>
+  lang: Lang
+  project: ProjectItem
+  onOpenMedia: (media: MediaModalItem) => void
+  onReturnToSidebar: () => void
+}
+
+/**
+ * חלונית הפירוט המרכזית (Detail Pane) לתצוגת דסקטופ (`lg:` ומעלה):
+ * - בעלת גלילה פנימית עצמאית (`overflow-y-auto h-full`) המתאפסת אוטומטית לראש החלונית בכל מעבר פרויקט.
+ * - נגישה לפוקוס (`tabIndex={0}`) ומחזירה פוקוס אל הכרטיס הפעיל בסרגל באמצעות `ArrowRight` (עברית) או `ArrowLeft` (אנגלית).
+ */
+export function ProjectDetailPane({
+  ref,
+  lang,
+  project,
+  onOpenMedia,
+  onReturnToSidebar,
+}: ProjectDetailPaneProps) {
+  const t = TRANSLATIONS[lang].projects
+  const paneRef = useRef<HTMLDivElement | null>(null)
+
+  useImperativeHandle(ref, () => paneRef.current as HTMLDivElement, [])
+
+  // איפוס חלק לראש הפרויקט בכל החלפת activeSlug או שפה
+  useEffect(() => {
+    const pane = paneRef.current
+    if (!pane) return
+    pane.scrollTo({ top: 0, behavior: 'instant' })
+  }, [project.slug, lang])
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const returnKey = lang === 'he' ? 'ArrowRight' : 'ArrowLeft'
+    if (event.key === returnKey) {
+      event.preventDefault()
+      onReturnToSidebar()
+    }
+  }
+
+  const hasEmbeddedDiagram = project.content.includes('![')
+
+  return (
+    <div
+      ref={paneRef}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      data-testid="project-detail-pane"
+      aria-label={project.title}
+      className="custom-scrollbar h-full overflow-y-auto rounded-2xl pe-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 lg:pe-4"
+    >
+      <article
+        data-project-slug={project.slug}
+        data-active="true"
+        className="rounded-2xl border-2 border-sky-600/85 bg-white p-6 shadow-lg shadow-sky-900/10 xl:p-7 dark:border-cyan-400/75 dark:bg-surface-dark dark:shadow-[0_0_28px_rgba(34,211,238,0.12)]"
+      >
+        {/* כותרת עליונה, תגית חומרה ורצועת תגי טכנולוגיה */}
+        <header className="mb-5 space-y-3 border-b border-sky-200/80 pb-5 dark:border-sky-800/60">
+          {project.hardware && (
+            <div className="flex flex-wrap items-center">
+              <span dir="ltr" className={UI_CLASSES.statusBadge}>
+                <Cpu className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{project.hardware}</span>
+              </span>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <h2 className="text-2xl font-bold leading-snug tracking-tight text-slate-900 xl:text-[28px] dark:text-slate-100">
+              {project.title}
+            </h2>
+            <p className="text-base leading-relaxed text-slate-600 xl:text-[17px] dark:text-slate-300">
+              {project.subtitle}
+            </p>
+          </div>
+
+          <TechTagList items={project.stack} ariaLabel={t.projectStackAriaLabel} compact />
+        </header>
+
+        {/* תוכן זורם סביב רכיב המדיה הראשית (16:9) */}
+        <div className="flow-root">
+          <div className="mb-4 lg:w-[46%] rtl:lg:float-left rtl:lg:mr-6 ltr:lg:float-right ltr:lg:ml-6">
+            <ProjectMediaView
+              lang={lang}
+              project={project}
+              isAnimatedMediaActive={true}
+              onOpenMedia={onOpenMedia}
+            />
+          </div>
+
+          <ProjectMarkdownBody content={project.content} />
+        </div>
+
+        {/* תיבת דיאגרמת ארכיטקטורה וזרימת נתונים מעוגנת בתחתית (עבור פרויקטים ללא תמונה מוטמעת בגוף) */}
+        {project.thumbnail && !hasEmbeddedDiagram && (
+          <div
+            data-testid="detail-architecture-box"
+            className="mt-6 space-y-3 rounded-xl border border-sky-200/80 bg-sky-50/50 p-4 dark:border-sky-800/60 dark:bg-surface-dark-alt"
+          >
+            <h3 className="font-tech-btn text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+              {t.architectureFlowTitle}
+            </h3>
+            <ProjectDiagramFrame src={project.thumbnail} alt={project.title} />
+          </div>
+        )}
+
+        {/* שורת קישורי פעולה בתחתית */}
+        <div className="mt-6 border-t border-sky-200/80 pt-5 dark:border-sky-800/50">
+          <ProjectActionLinks lang={lang} project={project} />
+        </div>
+      </article>
+    </div>
+  )
+}

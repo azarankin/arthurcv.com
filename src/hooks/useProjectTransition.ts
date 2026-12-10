@@ -53,6 +53,7 @@ interface UseProjectTransitionResult {
     source?: TransitionSource,
     preferPageTop?: boolean,
   ) => void
+  selectProjectDirect: (targetSlug: string) => void
 }
 
 /**
@@ -659,6 +660,21 @@ export function useProjectTransition({
     }
   }, [])
 
+  /** בחירה מיידית של פרויקט פעיל ללא גלילת window (לשימוש ב-Split View בדסקטופ). */
+  const selectProjectDirect = useCallback((targetSlug: string) => {
+    cleanupCurrentRunRef.current?.()
+    cleanupCurrentRunRef.current = null
+    transitionLockedRef.current = false
+    setPreExpandedNextSlug(null)
+    setPreExpandedPrevSlug(null)
+    preExpandedNextRef.current = null
+    preExpandedPrevRef.current = null
+    setClosingSlug(null)
+    setPhase('idle')
+    setActiveSlug(targetSlug)
+    activeSlugRef.current = targetSlug
+  }, [])
+
   return {
     activeSlug,
     preExpandedNextSlug,
@@ -666,5 +682,6 @@ export function useProjectTransition({
     closingSlug,
     phase,
     transitionToProject,
+    selectProjectDirect,
   }
 }
