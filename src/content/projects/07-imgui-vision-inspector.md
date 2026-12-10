@@ -1,5 +1,6 @@
 ---
 order: 7
+slug: "imgui_cuda"
 thumbnail: "/thumbnails/07-imgui-inspector.svg"
 mediaType: "app"
 appUrl: ""

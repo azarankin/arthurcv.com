@@ -1,5 +1,5 @@
 import { AppWindow, Cpu, FileText, FolderGit2, Play } from 'lucide-react'
-import { useCallback, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { PROFILE_LINKS } from '../config/site'
 import { useIsDesktop } from '../hooks/useIsDesktop'
@@ -266,9 +266,8 @@ interface ProjectActionLinksProps {
  */
 export function ProjectActionLinks({ lang, project }: ProjectActionLinksProps) {
   const t = TRANSLATIONS[lang].projects
-  const hasPostUrl = Boolean(project.linkedinPostUrl)
   const linkedinHref = project.linkedinPostUrl ?? PROFILE_LINKS.linkedin
-  const linkedinLabel = hasPostUrl ? t.linkedinPost : t.linkedinProfile
+  const linkedinLabel = t.linkedinPost
 
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -420,9 +419,20 @@ function ProjectFeedCard({
   )
 }
 
+export interface ExternalProjectSelectRequest {
+  slug: string
+  token: number
+  focusAndScrollTop: boolean
+}
+
 interface ProjectStageProps {
   lang: Lang
   isModalOpen: boolean
+  pinnedSlug?: string | null
+  initialActiveSlug?: string
+  externalSelectRequest?: ExternalProjectSelectRequest | null
+  onUserSelectProject?: (slug: string) => void
+  onActiveSlugChange?: (slug: string) => void
   onOpenMedia: (media: MediaModalItem) => void
 }
 
@@ -431,11 +441,27 @@ interface ProjectStageProps {
  * - מתחת ל-`lg` (< 1024px): מציג את ה-ProjectCarousel האופקית והפיד האנכי עם Pre-Expand & Handoff ללא שינוי.
  * - מ-`lg` ומעלה (>= 1024px): מציג פריסת Master-Detail Split View (סרגל ניווט צידי + חלונית פירוט מרכזית).
  */
-export function ProjectStage({ lang, isModalOpen, onOpenMedia }: ProjectStageProps) {
-  const projects = useProjects(lang)
+export function ProjectStage({
+  lang,
+  isModalOpen,
+  pinnedSlug = null,
+  initialActiveSlug,
+  externalSelectRequest = null,
+  onUserSelectProject,
+  onActiveSlugChange,
+  onOpenMedia,
+}: ProjectStageProps) {
+  const rawProjects = useProjects(lang)
+  const projects = useMemo(() => {
+    if (!pinnedSlug) return rawProjects
+    const pinnedProject = rawProjects.find((p) => p.slug === pinnedSlug)
+    if (!pinnedProject) return rawProjects
+    return [pinnedProject, ...rawProjects.filter((p) => p.slug !== pinnedSlug)]
+  }, [pinnedSlug, rawProjects])
   const t = TRANSLATIONS[lang].projects
 
   const stickyCarouselRef = useRef<HTMLDivElement | null>(null)
+  const feedSectionRef = useRef<HTMLElement | null>(null)
   const cardRefs = useRef<Record<string, HTMLElement | null>>({})
   const sidebarRef = useRef<ProjectSidebarHandle | null>(null)
   const detailPaneRef = useRef<HTMLDivElement | null>(null)
@@ -454,18 +480,82 @@ export function ProjectStage({ lang, isModalOpen, onOpenMedia }: ProjectStagePro
     cardRefs,
     stickyCarouselRef,
     isPaused: isModalOpen || isDesktop,
+    initialSlug: initialActiveSlug,
+    onActiveSlugChange,
   })
 
+  const focusLoadedProject = useCallback(
+    (slug: string) => {
+      if (isDesktop) {
+        sidebarRef.current?.scrollToTopSmooth()
+        window.requestAnimationFrame(() => {
+          detailPaneRef.current?.focus({ preventScroll: false })
+        })
+      } else {
+        window.requestAnimationFrame(() => {
+          const cardEl = cardRefs.current[slug]
+          if (cardEl) {
+            cardEl.setAttribute('tabindex', '-1')
+            cardEl.focus({ preventScroll: false })
+          }
+        })
+      }
+    },
+    [isDesktop],
+  )
+
+  // מיקוד וגלילה ראשונית של הקרוסלה בכניסה ישירה דרך URL עם slug
+  const initialPinnedHandledRef = useRef(false)
+  useEffect(() => {
+    if (initialPinnedHandledRef.current) return
+    if (!pinnedSlug) return
+    initialPinnedHandledRef.current = true
+    focusLoadedProject(pinnedSlug)
+  }, [focusLoadedProject, pinnedSlug])
+
+  // סנכרון בחירת פרויקט מבחוץ (popstate)
+  useEffect(() => {
+    if (!externalSelectRequest) return
+    selectProjectDirect(externalSelectRequest.slug)
+    if (externalSelectRequest.focusAndScrollTop) {
+      focusLoadedProject(externalSelectRequest.slug)
+    }
+  }, [externalSelectRequest, focusLoadedProject, selectProjectDirect])
+
   /**
-   * בבחירת פרויקט בדסקטופ: מאפס את הגלילה הפנימית של חלונית הפירוט (ב-ProjectDetailPane)
-   * וגולל חלקית את החלון הראשי לראש החלונית אך ורק אם ראשה מוסתר.
+   * בבחירת פרויקט בדסקטופ: מאפס את הגלילה הפנימית של חלונית הפירוט (ב-ProjectDetailPane),
+   * מעדכן את ה-URL ב-pushState וגולל חלקית את החלון הראשי לראש החלונית אם ראשה מוסתר.
    */
   const handleDesktopSelectProject = useCallback(
     (slug: string) => {
       selectProjectDirect(slug)
       scrollDetailPaneIntoViewIfObscured(detailPaneRef.current)
+      onUserSelectProject?.(slug)
     },
-    [selectProjectDirect],
+    [onUserSelectProject, selectProjectDirect],
+  )
+
+  const handleMobileSelectProject = useCallback(
+    (slug: string) => {
+      const isLandscapeMobile = window.matchMedia(
+        '(max-width: 1023px) and (orientation: landscape)',
+      ).matches
+      if (isLandscapeMobile) {
+        selectProjectDirect(slug)
+        window.requestAnimationFrame(() => {
+          const feedEl = feedSectionRef.current
+          const cardEl = cardRefs.current[slug]
+          if (feedEl && cardEl) {
+            const top = Math.max(0, cardEl.offsetTop - feedEl.offsetTop)
+            feedEl.scrollTo({ top, behavior: 'smooth' })
+          }
+        })
+      } else {
+        transitionToProject(slug, 'click')
+      }
+      onUserSelectProject?.(slug)
+    },
+    [onUserSelectProject, selectProjectDirect, transitionToProject],
   )
 
   if (projects.length === 0) {
@@ -480,17 +570,19 @@ export function ProjectStage({ lang, isModalOpen, onOpenMedia }: ProjectStagePro
 
   return (
     <>
-      {/* פריסת מובייל וטאבלט (< 1024px): נשמרת זהה לחלוטין לקרוסלה האופקית ולפיד הנגלל */}
-      <div className="block space-y-4 lg:hidden">
+      {/* פריסת מובייל וטאבלט (< 1024px): ב-Portrait ערימה אנכית; ב-Landscape שתי עמודות עם סרגל צר */}
+      <div className="mobile-stage-shell block space-y-4 lg:hidden">
         <ProjectCarousel
           lang={lang}
           projects={projects}
           activeSlug={activeSlug}
-          onSelectProject={(slug) => transitionToProject(slug, 'click')}
+          pinnedSlug={pinnedSlug}
+          onSelectProject={handleMobileSelectProject}
           stickyRef={stickyCarouselRef}
         />
 
         <section
+          ref={feedSectionRef}
           aria-label={t.stageAriaLabel}
           data-testid="project-feed-section"
           data-transition-phase={phase}
@@ -512,7 +604,7 @@ export function ProjectStage({ lang, isModalOpen, onOpenMedia }: ProjectStagePro
                 isActive={isActive}
                 isPreExpanded={isPreExpanded}
                 isExpanded={isExpanded}
-                onSelect={(slug) => transitionToProject(slug, 'click')}
+                onSelect={handleMobileSelectProject}
                 onOpenMedia={onOpenMedia}
                 registerRef={(slug, node) => {
                   cardRefs.current[slug] = node

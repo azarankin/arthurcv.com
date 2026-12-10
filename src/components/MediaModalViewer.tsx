@@ -5,22 +5,27 @@ import { TRANSLATIONS, type Lang } from '../i18n/translations'
 import { UI_CLASSES } from '../styles/ui'
 import { CleanYouTubePlayer } from './CleanYouTubePlayer'
 
+export type MediaOpenSource = 'url' | 'click'
+
 export type MediaModalItem =
   | {
       type: 'pdf'
       url: string
       title: string
       docLang: Lang
+      openSource?: MediaOpenSource
     }
   | {
       type: 'youtube'
       youtubeId: string
       title: string
+      openSource?: MediaOpenSource
     }
   | {
       type: 'gif'
       url: string
       title: string
+      openSource?: MediaOpenSource
     }
   | {
       type: 'app'
@@ -28,6 +33,7 @@ export type MediaModalItem =
       appUrl?: string
       thumbnail?: string
       hardware?: string
+      openSource?: MediaOpenSource
     }
 
 interface ModalCloseButtonProps {
@@ -352,7 +358,12 @@ export function MediaModalViewer({ lang, media, onClose }: MediaModalViewerProps
           {/* כפתור סגירה נקי בפינה בלבד ללא סרגל כותרת עליון */}
           <ModalCloseButton label={closeLabel} onClose={onClose} variant="floating" />
 
-          <CleanYouTubePlayer lang={lang} title={media.title} youtubeId={media.youtubeId} />
+          <CleanYouTubePlayer
+            lang={lang}
+            title={media.title}
+            youtubeId={media.youtubeId}
+            autoplay={media.openSource !== 'url'}
+          />
         </div>
       )}
     </div>,

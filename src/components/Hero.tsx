@@ -49,9 +49,9 @@ export function Hero({
       initial={{ opacity: 0, filter: 'blur(8px)', y: -4 }}
       animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
       transition={{ duration: 0.45, ease: 'easeOut' }}
-      className="relative z-40 -mx-4 border-b border-border-light bg-surface-light px-4 transition-colors duration-300 sm:-mx-6 sm:px-6 dark:border-border-dark dark:bg-page-dark"
+      className="hero-header relative z-40 -mx-4 border-b border-border-light bg-surface-light px-4 transition-colors duration-300 sm:-mx-6 sm:px-6 dark:border-border-dark dark:bg-page-dark"
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="hero-inner mx-auto flex w-full max-w-5xl flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"
           onClick={() => onSelectView('projects')}
@@ -59,7 +59,7 @@ export function Hero({
         >
           <span
             data-testid="navbar-avatar"
-            className="flex aspect-square h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-sky-400/60 bg-[#0B1220] shadow-sm transition-colors group-hover:border-sky-400 dark:border-sky-400/60 dark:group-hover:border-cyan-300"
+            className="hero-avatar flex aspect-square h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-sky-400/60 bg-[#0B1220] shadow-sm transition-colors group-hover:border-sky-400 dark:border-sky-400/60 dark:group-hover:border-cyan-300"
           >
             {avatarFailed ? (
               <svg
@@ -98,10 +98,10 @@ export function Hero({
           </span>
 
           <div className="min-w-0">
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 transition-colors group-hover:text-sky-700 sm:text-2xl dark:text-slate-200 dark:group-hover:text-sky-400">
+            <h1 className="hero-title text-xl font-bold tracking-tight text-slate-900 transition-colors group-hover:text-sky-700 sm:text-2xl dark:text-slate-200 dark:group-hover:text-sky-400">
               {t.name}
             </h1>
-            <p className="mt-0.5 text-sm font-medium text-slate-700 sm:text-[15px] dark:text-slate-400">
+            <p className="hero-subtitle mt-0.5 text-sm font-medium text-slate-700 sm:text-[15px] dark:text-slate-400">
               {t.role}
             </p>
           </div>

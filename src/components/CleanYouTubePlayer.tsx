@@ -109,6 +109,7 @@ interface CleanYouTubePlayerProps {
   lang: Lang
   title: string
   youtubeId: string
+  autoplay?: boolean
 }
 
 /**
@@ -116,7 +117,12 @@ interface CleanYouTubePlayerProps {
  * - טוען iframe עם controls=0, pointer-events-none וללא allowFullScreen כדי לחסום לחלוטין את ממשק YouTube.
  * - מציג אך ורק כפתור Play/Pause מרכזי (נעלם בזמן ניגון) ופס גלילה (Seek Bar) נקי בתחתית עם זמן נוכחי וזמן כולל.
  */
-export function CleanYouTubePlayer({ lang, title, youtubeId }: CleanYouTubePlayerProps) {
+export function CleanYouTubePlayer({
+  lang,
+  title,
+  youtubeId,
+  autoplay = true,
+}: CleanYouTubePlayerProps) {
   const t = TRANSLATIONS[lang].projects
   const playerHostRef = useRef<HTMLDivElement | null>(null)
   const playerRef = useRef<YTPlayerInstance | null>(null)
@@ -170,7 +176,7 @@ export function CleanYouTubePlayer({ lang, title, youtubeId }: CleanYouTubePlaye
           height: '100%',
           host: 'https://www.youtube-nocookie.com',
           playerVars: {
-            autoplay: 1,
+            autoplay: autoplay ? 1 : 0,
             controls: 0,
             disablekb: 1,
             rel: 0,
@@ -191,7 +197,9 @@ export function CleanYouTubePlayer({ lang, title, youtubeId }: CleanYouTubePlaye
               const totalSec = event.target.getDuration()
               if (totalSec > 0) setDuration(totalSec)
               setIsReady(true)
-              event.target.playVideo()
+              if (autoplay) {
+                event.target.playVideo()
+              }
             },
             onStateChange: (event) => {
               if (cancelled) return
@@ -239,7 +247,7 @@ export function CleanYouTubePlayer({ lang, title, youtubeId }: CleanYouTubePlaye
       }
       playerRef.current = null
     }
-  }, [clearHideTimer, revealControlsTemporarily, t.videoDemoLabel, title, youtubeId])
+  }, [autoplay, clearHideTimer, revealControlsTemporarily, t.videoDemoLabel, title, youtubeId])
 
   // עדכון רציף של מיקום פס ההתקדמות במהלך הניגון.
   useEffect(() => {
@@ -287,6 +295,7 @@ export function CleanYouTubePlayer({ lang, title, youtubeId }: CleanYouTubePlaye
   return (
     <div
       data-testid="clean-youtube-player"
+      data-autoplay={autoplay ? '1' : '0'}
       onMouseMove={() => revealControlsTemporarily(isPlaying)}
       onMouseLeave={() => {
         if (isPlaying) {

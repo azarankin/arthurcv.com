@@ -40,6 +40,8 @@ interface UseProjectTransitionOptions {
   stickyCarouselRef: RefObject<HTMLDivElement | null>
   /** כאשר true (למשל בזמן שחלון תצוגת PDF פתוח), משהה לחלוטין את מאזיני ה-Pre-Expand וה-Handoff ברקע. */
   isPaused?: boolean
+  initialSlug?: string
+  onActiveSlugChange?: (slug: string) => void
 }
 
 interface UseProjectTransitionResult {
@@ -92,8 +94,15 @@ export function useProjectTransition({
   cardRefs,
   stickyCarouselRef,
   isPaused = false,
+  initialSlug,
+  onActiveSlugChange,
 }: UseProjectTransitionOptions): UseProjectTransitionResult {
-  const [activeSlug, setActiveSlug] = useState<string>(() => projects[0]?.slug ?? '')
+  const [activeSlug, setActiveSlug] = useState<string>(() => {
+    if (initialSlug && projects.some((p) => p.slug === initialSlug)) {
+      return initialSlug
+    }
+    return projects[0]?.slug ?? ''
+  })
   const [preExpandedNextSlug, setPreExpandedNextSlug] = useState<string | null>(null)
   const [preExpandedPrevSlug, setPreExpandedPrevSlug] = useState<string | null>(null)
   const [closingSlug, setClosingSlug] = useState<string | null>(null)
@@ -114,6 +123,12 @@ export function useProjectTransition({
    * עוגן שימור מיקום יחסי לשימוש ב-useLayoutEffect (פתיחת N-1 מעל, סגירת N-1 בהיסטרזיס, או כיווץ N ב-Handoff מטה).
    */
   const pendingScrollAnchorRef = useRef<{ slug: string; anchorTop: number } | null>(null)
+
+  useEffect(() => {
+    if (activeSlug) {
+      onActiveSlugChange?.(activeSlug)
+    }
+  }, [activeSlug, onActiveSlugChange])
 
   useEffect(() => {
     isPausedRef.current = isPaused

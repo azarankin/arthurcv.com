@@ -1,5 +1,6 @@
 ---
 order: 6
+slug: "arthurcam_iot"
 thumbnail: "/thumbnails/06-arthurcam.svg"
 mediaType: "pdf"
 pdfHeUrl: "/pdfs/sample-architecture-he.pdf"

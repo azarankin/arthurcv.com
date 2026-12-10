@@ -1,5 +1,6 @@
 ---
 order: 5
+slug: "uav_sim"
 thumbnail: "/thumbnails/05-uav-sim.svg"
 mediaType: "gif"
 gifUrl: "/gifs/uav-simulation-demo.gif"

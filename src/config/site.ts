@@ -1,5 +1,6 @@
 export const THEME_STORAGE_KEY = 'arthurcv-theme' as const
 export const LANG_STORAGE_KEY = 'arthurcv-lang' as const
+export const ACTIVE_PROJECT_STORAGE_KEY = 'arthurcv-active-project' as const
 
 export const PROFILE_LINKS = {
   github: 'https://github.com/azarankin/',

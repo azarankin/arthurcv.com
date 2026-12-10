@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { LANG_STORAGE_KEY } from '../config/site'
+import { useCallback, useEffect, useState } from 'react'
 import { TRANSLATIONS, type Lang } from '../i18n/translations'
+import { readStoredLang, writeStoredLang } from '../utils/urlRouting'
 
 /** מעדכן או יוצר תגית meta ב-head עבור סנכרון SEO דו-לשוני בזמן אמת. */
 function setMetaTag(attr: 'name' | 'property', key: string, content: string): void {
@@ -29,38 +29,32 @@ function syncDocumentSeo(lang: Lang): void {
 /**
  * Manages persisted Hebrew/English language state synchronized with `<html>` `lang`, `dir`, and SEO meta tags.
  */
-export function useLanguage() {
-  const [lang, setLang] = useState<Lang>(() => {
-    if (typeof window === 'undefined') return 'he'
-    try {
-      const stored = window.localStorage.getItem(LANG_STORAGE_KEY)
-      return stored === 'en' || stored === 'he' ? stored : 'he'
-    } catch {
-      return 'he'
-    }
-  })
+export function useLanguage(initialLang?: Lang) {
+  const [lang, setLang] = useState<Lang>(() => initialLang ?? readStoredLang('he'))
 
   const dir = lang === 'he' ? 'rtl' : 'ltr'
 
   useEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.dir = dir
+    writeStoredLang(lang)
     syncDocumentSeo(lang)
   }, [lang, dir])
 
-  const toggleLang = () => {
-    const nextLang: Lang = lang === 'he' ? 'en' : 'he'
+  const setLangDirect = useCallback((nextLang: Lang) => {
     const nextDir = nextLang === 'he' ? 'rtl' : 'ltr'
     setLang(nextLang)
-    try {
-      window.localStorage.setItem(LANG_STORAGE_KEY, nextLang)
-    } catch {
-      // Ignore storage access restrictions
-    }
+    writeStoredLang(nextLang)
     document.documentElement.lang = nextLang
     document.documentElement.dir = nextDir
     syncDocumentSeo(nextLang)
-  }
+  }, [])
 
-  return { lang, dir, toggleLang } as const
+  const toggleLang = useCallback((): Lang => {
+    const nextLang: Lang = lang === 'he' ? 'en' : 'he'
+    setLangDirect(nextLang)
+    return nextLang
+  }, [lang, setLangDirect])
+
+  return { lang, dir, toggleLang, setLangDirect } as const
 }

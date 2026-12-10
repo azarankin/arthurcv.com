@@ -1,5 +1,6 @@
 ---
 order: 3
+slug: "code_optimizer"
 thumbnail: "/thumbnails/03-optimizer.svg"
 mediaType: "pdf"
 pdfHeUrl: "/pdfs/sample-architecture-he.pdf"

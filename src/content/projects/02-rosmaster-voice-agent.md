@@ -1,5 +1,6 @@
 ---
 order: 2
+slug: "agent_robot"
 thumbnail: "/thumbnails/02-rosmaster.svg"
 mediaType: "youtube"
 youtubeId: "SUPT8yU3pgg"

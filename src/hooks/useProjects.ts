@@ -10,6 +10,7 @@ export interface ProjectItem {
   subtitle: string
   hardware: string
   stack: string[]
+  aliases?: string[]
   thumbnail?: string
   mediaType: ProjectMediaType
   youtubeId?: string
@@ -130,16 +131,17 @@ function splitLocalizedBody(body: string, lang: Lang): string {
  */
 function parseProjectModule(path: string, raw: string, lang: Lang): ProjectItem {
   const { data, content } = parseFrontmatter(raw)
-  const slug = path.split('/').pop()?.replace(/\.md$/, '') ?? path
+  const fileBase = path.split('/').pop()?.replace(/\.md$/, '') ?? path
+  const slug = nonEmptyString(data.slug) ?? fileBase
   const youtubeId = nonEmptyString(data.youtubeId)
   const gifUrl = nonEmptyString(data.gifUrl)
   const appUrl = nonEmptyString(data.appUrl)
-  const slugPrefixOrder = Number.parseInt(slug.match(/^(\d+)-/)?.[1] ?? '', 10)
+  const filePrefixOrder = Number.parseInt(fileBase.match(/^(\d+)-/)?.[1] ?? '', 10)
   const order =
     typeof data.order === 'number'
       ? data.order
-      : Number.isFinite(slugPrefixOrder)
-        ? slugPrefixOrder
+      : Number.isFinite(filePrefixOrder)
+        ? filePrefixOrder
         : Number.MIN_SAFE_INTEGER
   const mediaType: ProjectMediaType =
     data.mediaType === 'youtube' && youtubeId
@@ -150,6 +152,13 @@ function parseProjectModule(path: string, raw: string, lang: Lang): ProjectItem 
           ? 'app'
           : 'pdf'
 
+  const aliases = Array.isArray(data.aliases)
+    ? data.aliases
+        .filter((item): item is string => typeof item === 'string' && !item.includes('.'))
+        .map((item) => item.trim().toLowerCase())
+        .filter(Boolean)
+    : undefined
+
   return {
     slug,
     order,
@@ -159,6 +168,7 @@ function parseProjectModule(path: string, raw: string, lang: Lang): ProjectItem 
     stack: Array.isArray(data.stack)
       ? data.stack.filter((item): item is string => typeof item === 'string')
       : [],
+    aliases: aliases && aliases.length > 0 ? aliases : undefined,
     thumbnail: nonEmptyString(data.thumbnail),
     mediaType,
     youtubeId,
@@ -176,12 +186,26 @@ function parseProjectModule(path: string, raw: string, lang: Lang): ProjectItem 
  * טוען וממיין את כל קובצי ה-Markdown של הפרויקטים בסדר יורד (Descending: 07 -> 01),
  * כך שכל פרויקט חדש עם מספר גבוה יותר (08-, 09- וכו') מופיע אוטומטית ראשון בראש האתר ובקרוסלה.
  */
+export function loadProjectsForLang(lang: Lang): ProjectItem[] {
+  const items = Object.entries(rawProjectModules)
+    .map(([path, raw]) => parseProjectModule(path, raw, lang))
+    .sort((a, b) => b.order - a.order || b.slug.localeCompare(a.slug))
+
+  const seen = new Set<string>()
+  for (const item of items) {
+    if (seen.has(item.slug)) {
+      throw new Error(`Duplicate project slug detected: "${item.slug}"`)
+    }
+    seen.add(item.slug)
+  }
+
+  return items
+}
+
+export function getAllProjectSlugs(): string[] {
+  return loadProjectsForLang('en').map((p) => p.slug)
+}
+
 export function useProjects(lang: Lang): ProjectItem[] {
-  return useMemo(
-    () =>
-      Object.entries(rawProjectModules)
-        .map(([path, raw]) => parseProjectModule(path, raw, lang))
-        .sort((a, b) => b.order - a.order || b.slug.localeCompare(a.slug)),
-    [lang],
-  )
+  return useMemo(() => loadProjectsForLang(lang), [lang])
 }

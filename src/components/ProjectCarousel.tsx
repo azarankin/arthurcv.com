@@ -13,6 +13,7 @@ interface ProjectCarouselProps {
   lang: Lang
   projects: readonly ProjectItem[]
   activeSlug: string
+  pinnedSlug?: string | null
   onSelectProject: (slug: string) => void
   stickyRef?: RefObject<HTMLDivElement | null>
 }
@@ -24,6 +25,7 @@ export function ProjectCarousel({
   lang,
   projects,
   activeSlug,
+  pinnedSlug,
   onSelectProject,
   stickyRef,
 }: ProjectCarouselProps) {
@@ -43,6 +45,18 @@ export function ProjectCarousel({
       snapRestoreTimerRef.current = null
     }
   }
+
+  useEffect(() => {
+    if (!pinnedSlug) return
+    const container = scrollContainerRef.current
+    if (!container) return
+    const isLandscapeVertical = window.matchMedia(
+      '(max-width: 1023px) and (orientation: landscape)',
+    ).matches
+    container.scrollTo(
+      isLandscapeVertical ? { top: 0, behavior: 'smooth' } : { left: 0, behavior: 'smooth' },
+    )
+  }, [pinnedSlug])
 
   const restoreScrollStyles = useCallback(() => {
     const container = scrollContainerRef.current
@@ -116,6 +130,23 @@ export function ProjectCarousel({
 
         const itemRect = activeItem.getBoundingClientRect()
         const containerRect = container.getBoundingClientRect()
+        const isLandscapeVertical = window.matchMedia(
+          '(max-width: 1023px) and (orientation: landscape)',
+        ).matches
+
+        if (isLandscapeVertical) {
+          const isVerticallyVisible =
+            itemRect.top >= containerRect.top - 1 && itemRect.bottom <= containerRect.bottom + 1
+          if (isVerticallyVisible) return
+          const deltaY =
+            itemRect.top < containerRect.top
+              ? itemRect.top - containerRect.top - 8
+              : itemRect.bottom - containerRect.bottom + 8
+          if (Math.abs(deltaY) > 2) {
+            container.scrollBy({ top: deltaY, behavior: 'smooth' })
+          }
+          return
+        }
 
         // אם הכרטיס הפעיל כבר נראה במלואו במסגרת הקרוסלה — אל תבצע שום גלילה אופקית.
         const isFullyVisible =
@@ -234,7 +265,7 @@ export function ProjectCarousel({
       data-testid="project-carousel-sticky"
       className="sticky top-0 z-30 isolate -mx-4 bg-page-light px-4 pt-5 pb-2.5 [transform:translateZ(0)] [backface-visibility:hidden] before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-page-light transition-colors duration-300 sm:-mx-6 sm:px-6 dark:bg-page-dark dark:before:bg-page-dark"
     >
-      <div className="flex items-stretch gap-2 overflow-hidden rounded-2xl border border-border-light bg-surface-light p-2 shadow-md shadow-slate-900/10 dark:border-border-dark dark:bg-surface-dark dark:shadow-none">
+      <div className="landscape-carousel-box flex items-stretch gap-2 overflow-hidden rounded-2xl border border-border-light bg-surface-light p-2 shadow-md shadow-slate-900/10 dark:border-border-dark dark:bg-surface-dark dark:shadow-none">
         <button
           type="button"
           onClick={() => scrollByOneCard(startDirection)}
@@ -242,7 +273,7 @@ export function ProjectCarousel({
           onMouseLeave={stopHoverScroll}
           onTouchStart={handleTouchMark}
           aria-label={lang === 'he' ? t.scrollRight : t.scrollLeft}
-          className={arrowButtonClasses}
+          className={`landscape-hide-btn ${arrowButtonClasses}`}
         >
           {lang === 'he' ? (
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -256,7 +287,7 @@ export function ProjectCarousel({
           dir={dir}
           role="tablist"
           aria-label={t.selectAriaLabel}
-          className="flex flex-1 snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="landscape-carousel-list flex flex-1 snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {projects.map((project) => {
             const isSelected = project.slug === activeSlug
@@ -271,14 +302,14 @@ export function ProjectCarousel({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => onSelectProject(project.slug)}
-                className={`group flex w-[256px] shrink-0 snap-start cursor-pointer flex-col gap-2.5 rounded-xl p-2.5 text-start transition-colors duration-200 ${
+                className={`landscape-carousel-card group flex w-[256px] shrink-0 snap-start cursor-pointer flex-col gap-2.5 rounded-xl p-2.5 text-start transition-colors duration-200 ${
                   isSelected
                     ? 'border-2 border-sky-600 bg-surface-light-hover text-slate-900 shadow-sm dark:border-sky-400 dark:bg-surface-dark-hover dark:text-slate-200'
                     : 'border border-border-light/85 bg-surface-light-alt text-slate-700 hover:border-slate-500 hover:text-slate-900 dark:border-border-dark dark:bg-surface-dark-alt dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-slate-100'
                 }`}
               >
                 {project.thumbnail && (
-                  <div className="h-24 w-full overflow-hidden rounded-lg border border-sky-200/80 bg-[#09090b] dark:border-sky-800/60">
+                  <div className="landscape-carousel-thumb h-24 w-full overflow-hidden rounded-lg border border-sky-200/80 bg-[#09090b] dark:border-sky-800/60">
                     <img
                       src={project.thumbnail}
                       alt={project.title}
@@ -292,7 +323,7 @@ export function ProjectCarousel({
                 )}
 
                 <div className="px-1 pb-0.5">
-                  <span className="line-clamp-2 text-sm font-semibold leading-snug sm:text-[15px]">
+                  <span className="landscape-carousel-title line-clamp-2 text-sm font-semibold leading-snug sm:text-[15px]">
                     {project.title}
                   </span>
                 </div>
@@ -308,7 +339,7 @@ export function ProjectCarousel({
           onMouseLeave={stopHoverScroll}
           onTouchStart={handleTouchMark}
           aria-label={lang === 'he' ? t.scrollLeft : t.scrollRight}
-          className={arrowButtonClasses}
+          className={`landscape-hide-btn ${arrowButtonClasses}`}
         >
           {lang === 'he' ? (
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />

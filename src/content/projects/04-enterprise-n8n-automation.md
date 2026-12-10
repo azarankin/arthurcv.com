@@ -1,5 +1,6 @@
 ---
 order: 4
+slug: "n8n_telegram"
 thumbnail: "/thumbnails/04-n8n-telegram.svg"
 mediaType: "pdf"
 pdfHeUrl: "/pdfs/sample-architecture-he.pdf"

@@ -8,6 +8,7 @@ import { SidebarProjectCard } from './SidebarProjectCard'
 export interface ProjectSidebarHandle {
   focusSidebar: () => void
   focusActiveCard: () => void
+  scrollToTopSmooth: () => void
   containsElement: (el: Element | null) => boolean
 }
 
@@ -49,6 +50,9 @@ export function ProjectSidebar({
       },
       focusActiveCard: () => {
         asideRef.current?.focus({ preventScroll: true })
+      },
+      scrollToTopSmooth: () => {
+        listRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
       },
       containsElement: (el: Element | null) => {
         if (!el || !asideRef.current) return false

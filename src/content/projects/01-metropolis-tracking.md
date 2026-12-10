@@ -1,5 +1,6 @@
 ---
 order: 1
+slug: "metropolis_tracking"
 thumbnail: "/thumbnails/01-mcmt.svg"
 mediaType: "pdf"
 pdfHeUrl: "/pdfs/sample-architecture-he.pdf"
