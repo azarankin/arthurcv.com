@@ -329,6 +329,11 @@
                 <code>useProjectTransition.ts</code> (bidirectional Pre-Expand &amp; Handoff with
                 synchronous scroll-anchor compensation for zero layout jumps).
               </li>
+              <li>
+                <code>Mobile Landscape (&lt; 1024px, orientation: landscape)</code>: two-column
+                layout (<code>clamp(185px, 28%, 250px)</code> vertical carousel + full-height
+                scrollable article) with modals constrained to <code>92dvh</code>.
+              </li>
               <li>Animated GIFs are mounted in the DOM only when their project card is expanded.</li>
             </ul>
           </div>
@@ -357,13 +362,14 @@
             <h3>Language, Directionality &amp; Theme</h3>
             <ul>
               <li>
-                <code>useLanguage.ts</code> manages <code>he</code> (<code>dir="rtl"</code>) and
-                <code>en</code> (<code>dir="ltr"</code>), persists to <code>localStorage</code>, and
-                updates <code>document.title</code> and SEO meta tags dynamically.
+                <code>LowercaseRedirect.tsx</code> and <code>urlRouting.ts</code> resolve language
+                deterministically from the URL (<code>/he/...</code>, <code>/en/...</code>), redirect
+                unprefixed slug routes via <code>localStorage</code>, and sync <code>lang</code>/<code>dir</code>
+                and SEO meta tags via <code>useLanguage.ts</code>.
               </li>
               <li>
-                <code>useTheme.ts</code> toggles Light/Dark mode via the <code>dark</code> class on
-                <code>&lt;html&gt;</code>, persisted under <code>arthurcv-theme</code>.
+                <code>useTheme.ts</code> defaults to <code>dark</code> (Soft Dim Slate) vs.
+                <code>light</code> (Cool Slate), persisted under <code>arthurcv-theme</code>.
               </li>
             </ul>
           </div>
@@ -446,7 +452,7 @@
               <tr>
                 <td>Styling</td>
                 <td><code>src/index.css</code></td>
-                <td>Tailwind v4 setup, <code>@theme</code> dark surface tokens, <code>:root</code> layout vars, <code>scrollbar-gutter: stable</code>, <code>overflow-anchor: none</code>, and <code>.custom-scrollbar</code>.</td>
+                <td>Tailwind v4 setup, <code>@theme</code> tokens (Soft Dim Slate / Cool Slate), <code>:root</code> layout vars, and <code>@media (max-width: 1023px) and (orientation: landscape)</code> rules.</td>
               </tr>
               <tr>
                 <td>Styling</td>
@@ -461,12 +467,12 @@
               <tr>
                 <td>i18n &amp; Content</td>
                 <td><code>src/content/projects/01..07.md</code></td>
-                <td>7 Markdown project briefs with Frontmatter and <code>---EN---</code> separator (sorted descending <code>07 -&gt; 01</code>).</td>
+                <td>7 Markdown project briefs with unique <code>snake_case</code> <code>slug</code>, <code>secondaryVideos</code> (max 3), and <code>---EN---</code> split (sorted descending <code>07 -&gt; 01</code>).</td>
               </tr>
               <tr>
-                <td>Geometry Utils</td>
-                <td><code>src/utils/sidebarGeometry.ts</code></td>
-                <td>Pure functions: <code>measureCardVisibility</code>, <code>measureSidebarCards</code>, <code>findEdgeCandidateIndex</code>, <code>findEdgeCandidateIndexFromMetrics</code>, and <code>scrollDetailPaneIntoViewIfObscured</code>.</td>
+                <td>Geometry &amp; Routing</td>
+                <td><code>src/utils/sidebarGeometry.ts</code>, <code>src/utils/urlRouting.ts</code></td>
+                <td>Pure sidebar geometry helpers plus clean-URL parser (<code>/:uiLang/:slug/:pdfLang/pdf</code>, <code>:videoSlug</code>), media aliases, and storage helpers.</td>
               </tr>
               <tr>
                 <td>Custom Hooks</td>
@@ -505,13 +511,13 @@
               </tr>
               <tr>
                 <td>Components</td>
-                <td><code>src/main.tsx</code>, <code>src/App.tsx</code></td>
-                <td>Entry point and root shell managing views, Media Modal, and background paint isolation while a modal is open.</td>
+                <td><code>src/main.tsx</code>, <code>LowercaseRedirect.tsx</code>, <code>src/App.tsx</code></td>
+                <td>Entry point, root lowercase URL normalizer (before language redirect), History API sync, and universal <code>allowVideoAutoplay</code> click tracking.</td>
               </tr>
               <tr>
                 <td>Components</td>
                 <td><code>src/components/Hero.tsx</code></td>
-                <td>Top navigation bar with <code>/avatar.png</code> (plus SVG fallback), view switchers, language toggle, and theme toggle.</td>
+                <td>Top navigation bar with <code>/avatar.webp</code> (plus SVG fallback), view switchers, language toggle, and theme toggle.</td>
               </tr>
               <tr>
                 <td>Components</td>
@@ -546,7 +552,7 @@
               <tr>
                 <td>Components</td>
                 <td><code>src/components/MediaModalViewer.tsx</code>, <code>CleanYouTubePlayer.tsx</code></td>
-                <td>Portal modal viewer supporting PDF, custom YouTube player, GIF, and ImGui/WebAssembly app preview.</td>
+                <td>Portal modal viewer for PDF, standard unmuted YouTube embed (<code>youtube.com/embed</code> with <code>autoplay=1/0</code>, no <code>mute=1</code> or <code>sandbox</code>), GIF, and ImGui/WebAssembly app preview.</td>
               </tr>
               <tr>
                 <td>Components</td>
@@ -722,6 +728,24 @@
             The sidebar click-hint counter is kept strictly in component memory (In-Memory up to
             <code>NAV_CONFIG.maxClickHints = 4</code>, with no <code>localStorage</code> usage) and
             disappears permanently once a project is selected.
+          </li>
+        </ul>
+
+        <h3>Railway Static SPA Hosting &amp; Routing</h3>
+        <ul>
+          <li>
+            <code>vite.config.ts</code> sets <code>base: '/'</code> for nested asset loading;
+            <code>public/_redirects</code> contains <code>/* /index.html 200</code>; and
+            <code>public/404.html</code> redirects immediately to <code>https://arthurcv.com/</code>.
+          </li>
+          <li>
+            Routing rules: <code>LowercaseRedirect</code> lowercases <code>pathname</code> while
+            preserving <code>search</code>/<code>hash</code>; explicit <code>/he/</code> or
+            <code>/en/</code> prefixes always override <code>localStorage</code>; unprefixed slug
+            routes redirect via <code>replaceState</code> using <code>readStoredLang('he')</code>;
+            PDF buttons route to <code>/:uiLang/:slug/:pdfLang/pdf</code>; and secondary YouTube
+            videos (<code>secondaryVideos</code>, max 3 items) open in the modal at
+            <code>/:uiLang/:slug/:videoSlug</code>.
           </li>
         </ul>
 

@@ -141,6 +141,7 @@ export function ProjectMediaView({
             <button
               type="button"
               dir="rtl"
+              data-pdf-route={`/${lang}/${project.slug}/he/pdf`}
               onClick={() =>
                 onOpenMedia({
                   type: 'pdf',
@@ -160,6 +161,7 @@ export function ProjectMediaView({
             <button
               type="button"
               dir="ltr"
+              data-pdf-route={`/${lang}/${project.slug}/en/pdf`}
               onClick={() =>
                 onOpenMedia({
                   type: 'pdf',
@@ -174,6 +176,36 @@ export function ProjectMediaView({
               <span>{t.downloadPdfEn}</span>
             </button>
           )}
+        </div>
+      )}
+
+      {project.secondaryVideos && project.secondaryVideos.length > 0 && (
+        <div
+          data-testid="secondary-videos-row"
+          className="grid grid-cols-3 gap-1.5"
+        >
+          {project.secondaryVideos.map((video) => {
+            const videoLabel = lang === 'he' ? video.labelHe : video.labelEn
+            return (
+              <button
+                key={video.slug}
+                type="button"
+                data-testid={`secondary-video-btn-${video.slug}`}
+                onClick={() =>
+                  onOpenMedia({
+                    type: 'youtube',
+                    youtubeId: video.youtubeId,
+                    title: `${project.title} — ${videoLabel}`,
+                    videoSlug: video.slug,
+                  })
+                }
+                className="font-tech-btn inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-border-light bg-transparent px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate-700 transition-colors hover:border-sky-500/70 hover:bg-surface-light-hover hover:text-slate-900 dark:border-slate-600/80 dark:bg-transparent dark:text-slate-300 dark:hover:border-sky-400/70 dark:hover:bg-surface-dark-hover dark:hover:text-sky-200"
+              >
+                <Play className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span>{videoLabel}</span>
+              </button>
+            )
+          })}
         </div>
       )}
     </div>

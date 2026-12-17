@@ -4,45 +4,48 @@ Personal engineering portfolio and interactive CV for **Arthur Zarankin** — C+
 
 Live site: [https://arthurcv.com](https://arthurcv.com)
 
-> **Architecture & Maintenance Visual Guide**: Open [docs/architecture-guide.html](docs/architecture-guide.html) locally in any browser for interactive SVG system flowcharts, Pre-Expand & Modal GPU isolation diagrams, a complete file map, and step-by-step maintenance playbooks.
+> **Architecture & Maintenance Visual Guides**: Open [docs/architecture-guide-en.html](docs/architecture-guide-en.html) (English) or [docs/architecture-guide-he.html](docs/architecture-guide-he.html) (Hebrew) locally in any browser for system diagrams, complete file maps, routing specs, and maintenance runbooks.
 
 ---
 
 ## Tech Stack
 
-- **Core**: [Vite 8](https://vite.dev/), **React 19**, **TypeScript** (strict mode with `noUnusedLocals`, `noUnusedParameters`, `verbatimModuleSyntax`), **Tailwind CSS v4** (`@tailwindcss/vite`)
-- **UI & Motion**: **Framer Motion** (`AnimatePresence` view transitions), **Lucide React** icons, **React Markdown** for structured engineering write-ups
-- **Content Pipeline**: Static bilingual Markdown files (`src/content/projects/*.md`) loaded eagerly via Vite `import.meta.glob`, parsed with a zero-dependency browser Frontmatter parser (`src/hooks/useProjects.ts`), and sorted **descending (`07 → 01`)** so newer numbered projects (`08-`, `09-`, ...) appear first automatically.
-- **Quality & Deployment**: **oxlint** static analysis, TypeScript type-checking (`tsc -b`), and GitHub Pages custom-domain deployment (`public/CNAME`)
+- **Core**: [Vite 8](https://vite.dev/), **React 19**, **TypeScript 7** (strict mode), **Tailwind CSS v4** (`@tailwindcss/vite`)
+- **UI & Motion**: **Framer Motion** (`AnimatePresence` view transitions), **Lucide React** icons, **React Markdown** for bilingual engineering write-ups
+- **Content Pipeline**: Static bilingual Markdown files (`src/content/projects/*.md`) loaded eagerly via Vite `import.meta.glob`, parsed and cached per language by `src/hooks/useProjects.ts`, and sorted **descending (`07 → 01`)** so newer numbered projects (`08-`, `09-`, ...) appear first automatically
+- **Quality & Deployment**: **oxlint** (0 warnings, 0 errors), TypeScript (`tsc --noEmit` / `tsc -b`), and **Railway** static SPA hosting (`base: '/'`, `public/_redirects`, `public/404.html`)
 
 ---
 
 ## Core Architecture & Features
 
-### 1. Bilingual RTL/LTR Support & Dynamic SEO
-- Seamless toggling between **Hebrew (`dir="rtl"`, `lang="he"`)** and **English (`dir="ltr"`, `lang="en"`)** persisted in `localStorage` (`arthurcv-lang`).
-- Pre-paint `<head>` bootstrap script in `index.html` applies saved language, direction, and theme before first paint to eliminate **FOUC**.
-- Static SEO, Open Graph, Twitter Card, and Schema.org JSON-LD metadata in `index.html`, paired with live synchronization of `document.title`, `description`, `keywords`, `og:title`, `og:description`, `og:locale`, and `twitter:*` tags via `useLanguage.ts` on language switch.
+### 1. Clean Bilingual Routing & Lowercase Normalization
+- **Root Lowercase Normalization (`LowercaseRedirect.tsx`)**: Wraps `<App />` in `src/main.tsx` and normalizes `location.pathname` to `.toLowerCase()` via `window.history.replaceState` before language/route resolution while preserving `search` (query params) and `hash`.
+- **Deterministic URL-First Hierarchy (`src/utils/urlRouting.ts`, `src/App.tsx`)**:
+  - Explicit language prefixes (`/he/...`, `/en/...`) are the single source of truth and never overridden by `localStorage` or `navigator.language`.
+  - Unprefixed project/media routes (`/<slug>`, `/<slug>/<media>`) read `readStoredLang('he')` and redirect immediately via `replaceState` to `/${storedLang}${pathname}`.
+  - Root `/` restores the last saved language (`arthurcv-lang`) and active project (`arthurcv-active-project`) from `localStorage`; invalid paths rewrite to `/`.
+  - **Deep-Link Pinning**: Direct URLs and `popstate` events pin the target project to index `0` in the carousel/sidebar (`pinnedSlug`) and focus its detail view without reshuffling cards during manual clicks.
+- **Supported Routes**:
+  - `/` | `/he` | `/en`
+  - `/:lang/:projectSlug` | `/:projectSlug`
+  - `/:uiLang/:projectSlug/:pdfLang/pdf` (separates UI language from PDF language; `/:uiLang/:projectSlug/pdf` defaults `pdfLang` to `uiLang`)
+  - `/:uiLang/:projectSlug/:videoSlug` | `/:projectSlug/:videoSlug` (secondary YouTube videos, e.g., `video1`–`video3`)
+  - `/:uiLang/:projectSlug/<media>` (global aliases: `pdf`/`guide`, `video`/`youtube`, `app`/`application`, `gif`/`simulation`, plus project-specific `aliases`)
 
-### 2. Light & Dark Theme System
-- Class-based Light/Dark theming persisted under `arthurcv-theme` with zero-FOUC initialization.
-- High-contrast **Ice-Blue / Sky / Emerald** light palette and **Deep Navy / Cyan / Emerald** dark palette centralized in `src/styles/ui.ts`.
+### 2. Multi-Layout Responsive Architecture
+- **Desktop (`>= 1024px`, `lg:`)**: Master-Detail Split View (`ProjectSidebar` + `ProjectDetailPane`) powered by `useDesktopSidebarNav`, `SidebarNavCapsule`, `SidebarProjectCard`, `useWindowFocus`, and `src/utils/sidebarGeometry.ts`. Includes bidirectional 7%/93% visibility rules, edge Step-Through, Composite Widget single-`Tab` stop, and subtle window-blur accent indicators.
+- **Mobile Portrait (`< 1024px`)**: Sticky horizontal `ProjectCarousel` paired with `ProjectStage` vertical feed (`useProjectTransition` bidirectional Pre-Expand & Handoff).
+- **Mobile Landscape (`max-width: 1023px` and `orientation: landscape`)**: Two-column side-by-side layout in `src/index.css` (`clamp(185px, 28%, 250px)` vertical scrollable carousel + full-height scrollable article column, automatically mirrored in RTL/LTR).
 
-### 3. Bidirectional Pre-Expand & Handoff Project Feed
-- Managed by a deterministic scroll state machine in `src/hooks/useProjectTransition.ts`:
-  - Only the active project is expanded at rest while remaining projects display as compact cards synchronized with the sticky horizontal `ProjectCarousel`.
-  - Scrolling past 50% of the active project (downward or upward) **pre-expands** the adjacent project seamlessly, compensating scroll offset synchronously in `useLayoutEffect` (with `overflow-anchor: none`) for **0px visual jump**.
-  - Clicking a card in the carousel engages a transition lock for smooth navigation.
-  - Animated GIFs (`mediaType: 'gif'`) mount in the DOM strictly when a card is `active` or `pre-expanded` with `loading="lazy"` and `decoding="async"`.
+### 3. Media Modal & Secondary YouTube Videos (`MediaModalViewer.tsx`, `CleanYouTubePlayer.tsx`)
+- Rendered via `createPortal` into `document.body` (`z-[100]`, `max-height: 92dvh` in mobile landscape) while isolating the background shell with `invisible pointer-events-none select-none` and `inert`.
+- Supports **`pdf`**, **`youtube`**, **`gif`**, and **`app`** (Emscripten/WebAssembly iframe or sandbox preview).
+- **Secondary Videos (`secondaryVideos`, max 3 items)**: Projects such as `code_optimizer` can define up to 3 secondary YouTube videos rendered as a compact 3-column button row beneath the primary PDF buttons without replacing the PDF preview card.
+- **Universal In-Site Autoplay Tracking**: Any in-site click on a video button or internal media link sets `sessionStorage.allowVideoAutoplay = '1'`, which `CleanYouTubePlayer` consumes and clears on mount to load `https://www.youtube.com/embed/${youtubeId}?autoplay=1&enablejsapi=1`; direct URL loads or refreshes load paused (`?autoplay=0&enablejsapi=1`), with no `mute=1` or `sandbox` attribute.
 
-### 4. GPU-Isolated Unified Media Modal (`MediaModalViewer.tsx`)
-- Rendered via `ReactDOM.createPortal` directly into `document.body` with opaque backdrop and scroll locking (`scrollbar-gutter: stable` + locked `scrollY`).
-- Applies `invisible pointer-events-none select-none` and `inert` to the main app shell while open to eliminate GPU compositor flicker over sticky SVG cards while preserving exact scroll position (`0.00px` delta on close via backdrop click, `X` button, or `Escape`).
-- Supports four project media types:
-  - **`pdf`**: Built-in architecture brief viewer with bilingual (`he`/`en`) selector buttons and download action.
-  - **`youtube`**: Clean `ProjectVideoFacade` thumbnail in the project card (zero preloaded iframe) opening a custom `CleanYouTubePlayer` powered by the **YouTube IFrame Player API** (`controls: 0`, `pointer-events-none`, custom Play/Pause overlay and bottom Seek Bar).
-  - **`gif`**: Direct conditional 16:9 engineering simulation preview with click-to-enlarge modal view.
-  - **`app`**: Embedded interactive **WebAssembly / Emscripten / Dear ImGui** runner (`iframe` when `appUrl` is configured, or a ready-for-deployment WebAssembly Sandbox view when empty).
+### 4. Soft Dim Slate (`dark`) & Cool Slate (`light`) Themes
+- Default theme is `dark` (`arthurcv-theme`), toggled via a 2-state header switch and defined with Tailwind v4 `@theme` surface tokens in `src/index.css` and `src/styles/ui.ts`.
 
 ---
 
@@ -50,50 +53,61 @@ Live site: [https://arthurcv.com](https://arthurcv.com)
 
 ```text
 arthurcv.com/
-├── index.html                          # Static SEO, Open Graph, JSON-LD, FOUC bootstrap
+├── index.html                          # Static SEO, Open Graph, Twitter Cards, Schema.org JSON-LD
+├── vite.config.ts                      # Vite config with base: '/' for Railway SPA routing
 ├── docs/
-│   └── architecture-guide.html         # Standalone visual architecture & maintenance guide (outside public/)
+│   ├── architecture-guide-en.html      # Standalone English architecture & maintenance guide
+│   └── architecture-guide-he.html      # Standalone Hebrew architecture & maintenance guide
 ├── public/
-│   ├── CNAME                           # Custom domain (arthurcv.com)
-│   ├── avatar.png                      # Top navbar personal/brand avatar (with AZ SVG fallback)
+│   ├── _redirects                      # Railway SPA rewrite rule: /* /index.html 200
+│   ├── 404.html                        # Static fallback metadata & immediate redirect to https://arthurcv.com/
+│   ├── avatar.webp                     # Optimized 256x256 navbar avatar (with AZ SVG fallback)
 │   ├── Arthur_Zarankin_CV.pdf          # Downloadable CV PDF
 │   ├── gifs/                           # Engineering simulation GIF demos
 │   ├── pdfs/                           # Bilingual architecture brief PDFs (RTL HE / LTR EN)
-│   ├── social/                         # Pre-rendered Open Graph / Twitter PNG cards
+│   ├── social/                         # Optimized WebP Open Graph / Twitter cards
 │   └── thumbnails/                     # 16:9 dark-tech SVG architecture diagrams
 └── src/
-    ├── App.tsx                         # Top-level view state (projects / cv / contact) & modal lock
-    ├── index.css                       # Tailwind v4 theme, fonts, scrollbar-gutter, overflow-anchor
-    ├── config/site.ts                  # Profile links, storage keys, footer tech stack
-    ├── styles/ui.ts                    # Shared Tailwind design tokens
+    ├── main.tsx                        # Root mount wrapped in LowercaseRedirect
+    ├── App.tsx                         # Route state, history sync, global click autoplay tracking, modal shell
+    ├── index.css                       # Tailwind v4 @theme tokens, :root vars, mobile landscape grid rules
+    ├── config/
+    │   ├── navigation.ts               # NAV_CONFIG thresholds, timings, and desktopBreakpointPx (1024)
+    │   └── site.ts                     # Profile links, localStorage keys, footer tech stack
+    ├── styles/ui.ts                    # Shared UI_CLASSES tokens
     ├── i18n/translations.ts            # Full HE/EN dictionaries & bilingual SEO metadata
+    ├── utils/
+    │   ├── sidebarGeometry.ts          # Pure visibility, edge candidate, and scroll-into-view helpers
+    │   └── urlRouting.ts               # Clean-URL parser, media/secondary-video resolver, storage helpers
     ├── hooks/
-    │   ├── useLanguage.ts              # RTL/LTR persistence + dynamic SEO meta sync
-    │   ├── useTheme.ts                 # Light/Dark persistence
-    │   ├── useProjects.ts              # Frontmatter parser & localized project loader
-    │   └── useProjectTransition.ts     # Bidirectional Pre-Expand & Handoff scroll state machine
+    │   ├── useDesktopSidebarNav.ts     # Desktop sidebar state machine (7%/93%, Step-Through, keyboard)
+    │   ├── useIsDesktop.ts             # matchMedia hook synced with NAV_CONFIG.desktopBreakpointPx
+    │   ├── useLanguage.ts              # Deterministic URL-driven lang/dir + SEO meta sync
+    │   ├── useProjectTransition.ts     # Mobile Pre-Expand & Handoff scroll state machine
+    │   ├── useProjects.ts              # Cached Markdown Frontmatter parser, max-3 secondaryVideos validation
+    │   ├── useTheme.ts                 # Dark-default 2-state theme persistence
+    │   └── useWindowFocus.ts           # Window blur/focus cleanup & subtle indicator state
     ├── components/
-    │   ├── Hero.tsx                    # Top navbar with avatar, view switches, lang & theme toggles
-    │   ├── ProjectCarousel.tsx         # Sticky RTL/LTR horizontal project strip
-    │   ├── ProjectStage.tsx            # Expandable feed & floating 16:9 media views
-    │   ├── MediaModalViewer.tsx        # Unified portal lightbox (PDF / YouTube / GIF / App)
-    │   ├── CleanYouTubePlayer.tsx      # Custom YouTube IFrame Player API controller
+    │   ├── LowercaseRedirect.tsx       # Root lowercase pathname normalizer preserving search & hash
+    │   ├── Hero.tsx                    # Top navbar with WebP avatar, view switches, lang & theme toggles
+    │   ├── ProjectStage.tsx            # Responsive split-view / mobile feed + ProjectMediaView
+    │   ├── ProjectSidebar.tsx          # Desktop master sidebar container
+    │   ├── SidebarNavCapsule.tsx       # Top/bottom tri-button control capsule [ ▲ | • | ▼ ]
+    │   ├── SidebarProjectCard.tsx      # Sidebar card with soft sky-blue hover & active/blur states
+    │   ├── ProjectDetailPane.tsx       # Desktop central detail pane with independent scroll
+    │   ├── ProjectCarousel.tsx         # Mobile portrait horizontal / landscape vertical carousel
+    │   ├── MediaModalViewer.tsx        # Unified portal modal (PDF / YouTube / GIF / App)
+    │   ├── CleanYouTubePlayer.tsx      # Standard unmuted youtube.com embed with autoplay tracking
     │   ├── InteractiveCV.tsx           # Bilingual interactive resume view
     │   ├── ContactView.tsx             # Direct contact view (email, copy, phone, profiles)
-    │   └── shared/UiPrimitives.tsx     # Shared SubViewHeader, media frames, tags, link buttons
-    └── content/projects/
-        ├── 01-metropolis-tracking.md
-        ├── 02-rosmaster-voice-agent.md
-        ├── 03-agentic-code-optimizer.md
-        ├── 04-enterprise-n8n-automation.md
-        ├── 05-uav-flight-simulation.md
-        ├── 06-arthurcam-iot-node.md
-        └── 07-imgui-vision-inspector.md
+    │   ├── LinkedInIcon.tsx            # Inline LinkedIn SVG icon
+    │   └── shared/UiPrimitives.tsx     # SubViewHeader, TechTagList, media frames, link buttons
+    └── content/projects/               # 01..07 bilingual Markdown project files with unique slugs
 ```
 
 ---
 
-## Local Development
+## Local Development & Deployment
 
 ```bash
 # Install dependencies
@@ -111,46 +125,7 @@ npm run build
 npm run preview
 ```
 
----
-
-## Adding Projects or Media
-
-### Adding a New Project (Appears First Automatically)
-Create a numbered Markdown file in `src/content/projects/` with the next sequential number (for example `08-new-project.md` and `order: 8`). Because `src/hooks/useProjects.ts` sorts projects **descending** (`08 → 07 → ... → 01`), the new project automatically appears first in both the carousel and feed without renaming existing files. Separate the Hebrew and English Markdown bodies with a standalone `---EN---` line:
-
-```markdown
----
-order: 8
-thumbnail: "/thumbnails/08-new-project.svg"
-mediaType: "pdf" # Supported: "pdf" | "youtube" | "gif" | "app"
-pdfHeUrl: "/pdfs/my-brief-he.pdf"
-pdfEnUrl: "/pdfs/my-brief-en.pdf"
-# youtubeId: "VIDEO_ID"              # Used when mediaType: "youtube"
-# gifUrl: "/gifs/demo.gif"           # Used when mediaType: "gif"
-# appUrl: "/apps/my-app/index.html"  # Used when mediaType: "app"
-hardware: "NVIDIA Jetson Orin NX"
-stack:
-  - "C++20"
-  - "CUDA"
-  - "TensorRT"
-githubUrl: "https://github.com/azarankin/"
-title_he: "כותרת הפרויקט בעברית"
-title_en: "Project Title in English"
-subtitle_he: "תיאור תמציתי בעברית"
-subtitle_en: "Concise engineering subtitle in English"
----
-
-תוכן Markdown מלא בעברית...
-
----EN---
-
-Full engineering Markdown content in English...
-```
-
-### Connecting a Future WebAssembly / Dear ImGui App
-1. Place compiled Emscripten / WebGL2 static artifacts under `public/apps/imgui-inspector/` (including `index.html`, `.js`, and `.wasm`).
-2. Set `appUrl: "/apps/imgui-inspector/index.html"` in `src/content/projects/07-imgui-vision-inspector.md`.
-3. `MediaModalViewer` automatically switches from the ready-for-deployment Sandbox preview to the live interactive `<iframe>`.
-
-### Updating the Top Navbar Avatar
-Replace `public/avatar.png` with any square image — no code changes required. If the file is absent, `Hero.tsx` automatically renders an inline `AZ` SVG fallback.
+### Railway Static SPA Deployment
+- `vite.config.ts` sets `base: '/'` so nested routes (e.g., `/he/code_optimizer/en/pdf`) always resolve `/assets/*` from root.
+- `public/_redirects` contains `/* /index.html 200` so Railway serves `index.html` with HTTP 200 for all client routes.
+- `public/404.html` preserves Open Graph / Twitter metadata and redirects immediately to `https://arthurcv.com/`.

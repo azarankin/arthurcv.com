@@ -19,6 +19,7 @@ export type MediaModalItem =
       type: 'youtube'
       youtubeId: string
       title: string
+      videoSlug?: string
       openSource?: MediaOpenSource
     }
   | {
@@ -362,7 +363,7 @@ export function MediaModalViewer({ lang, media, onClose }: MediaModalViewerProps
             lang={lang}
             title={media.title}
             youtubeId={media.youtubeId}
-            autoplay={media.openSource !== 'url'}
+            autoplay={media.openSource === 'click'}
           />
         </div>
       )}

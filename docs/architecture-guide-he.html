@@ -333,6 +333,11 @@
                 <code>useProjectTransition.ts</code> (מנגנון Pre-Expand &amp; Handoff דו-כיווני
                 וקיזוז עוגן גלילה סינכרוני ללא קפיצות גובה).
               </li>
+              <li>
+                <code>Mobile Landscape (&lt; 1024px, orientation: landscape)</code>: פריסת שתי
+                עמודות (<code>clamp(185px, 28%, 250px)</code> לקרוסלה אנכית + עמודת תוכן במלוא
+                גובה המסך) ומודאלים מוגבלים ל-<code>92dvh</code>.
+              </li>
               <li>תמונות GIF מונפשות נטענות ל-DOM אך ורק כשהכרטיס פתוח.</li>
             </ul>
           </div>
@@ -361,13 +366,14 @@
             <h3>שפה, כיווניות וערכת נושא</h3>
             <ul>
               <li>
-                <code>useLanguage.ts</code> מנהל <code>he</code> (<code>dir="rtl"</code>) ו-
-                <code>en</code> (<code>dir="ltr"</code>), שומר ב-<code>localStorage</code> ומעדכן
-                דינמית <code>document.title</code> ותגיות Meta ל-SEO.
+                <code>LowercaseRedirect.tsx</code> ו-<code>urlRouting.ts</code> קובעים את השפה
+                בצורה דטרמיניסטית מה-URL (<code>/he/...</code>, <code>/en/...</code>), מפנים נתיבים
+                ללא קידומת לפי <code>localStorage</code>, ומסנכרנים <code>lang</code>/<code>dir</code>
+                ו-SEO דרך <code>useLanguage.ts</code>.
               </li>
               <li>
-                <code>useTheme.ts</code> מנהל Light/Dark מול <code>html.dark</code> עם שמירה ב-
-                <code>arthurcv-theme</code>.
+                <code>useTheme.ts</code> מנהל מצב ברירת מחדל <code>dark</code> (Soft Dim Slate) מול
+                <code>light</code> (Cool Slate) תחת <code>arthurcv-theme</code>.
               </li>
             </ul>
           </div>
@@ -450,7 +456,7 @@
               <tr>
                 <td>עיצוב</td>
                 <td><code>src/index.css</code></td>
-                <td>הגדרת Tailwind v4, בלוק <code>@theme</code> עם צבעי משטח כהים, משתני פריסה ב-<code>:root</code>, <code>scrollbar-gutter: stable</code>, <code>overflow-anchor: none</code> ו-<code>.custom-scrollbar</code>.</td>
+                <td>הגדרת Tailwind v4, בלוק <code>@theme</code> (Soft Dim Slate / Cool Slate), משתני פריסה ב-<code>:root</code>, וכללי <code>@media (max-width: 1023px) and (orientation: landscape)</code>.</td>
               </tr>
               <tr>
                 <td>עיצוב</td>
@@ -465,12 +471,12 @@
               <tr>
                 <td>שפה ותוכן</td>
                 <td><code>src/content/projects/01..07.md</code></td>
-                <td>7 פרויקטים ב-Markdown עם Frontmatter ופיצול <code>---EN---</code> (ממוינים בירידה <code>07 -&gt; 01</code>).</td>
+                <td>7 פרויקטים ב-Markdown עם <code>slug</code> ייחודי ב-<code>snake_case</code>, <code>secondaryVideos</code> (עד 3 סרטונים) ופיצול <code>---EN---</code> (ממוינים בירידה <code>07 -&gt; 01</code>).</td>
               </tr>
               <tr>
-                <td>גיאומטריה</td>
-                <td><code>src/utils/sidebarGeometry.ts</code></td>
-                <td>פונקציות טהורות: <code>measureCardVisibility</code>, <code>measureSidebarCards</code>, <code>findEdgeCandidateIndex</code>, <code>findEdgeCandidateIndexFromMetrics</code> ו-<code>scrollDetailPaneIntoViewIfObscured</code>.</td>
+                <td>גיאומטריה וניתוב</td>
+                <td><code>src/utils/sidebarGeometry.ts</code>, <code>src/utils/urlRouting.ts</code></td>
+                <td>פונקציות גיאומטריה טהורות, פיענוח נתיבים נקיים (כולל <code>/:uiLang/:slug/:pdfLang/pdf</code> ו-<code>:videoSlug</code>), כינויי מדיה ו-<code>localStorage</code>.</td>
               </tr>
               <tr>
                 <td>Custom Hooks</td>
@@ -509,13 +515,13 @@
               </tr>
               <tr>
                 <td>קומפוננטות</td>
-                <td><code>src/main.tsx</code>, <code>src/App.tsx</code></td>
-                <td>נקודת הכניסה והמעטפת הראשית: ניהול תצוגות, Media Modal ובידוד ציור בזמן שהמודאל פתוח.</td>
+                <td><code>src/main.tsx</code>, <code>LowercaseRedirect.tsx</code>, <code>src/App.tsx</code></td>
+                <td>נקודת הכניסה, נרמול כתובות לאותיות קטנות בשורש (לפני הפניית שפה), סנכרון History API ומעקב לחיצות <code>allowVideoAutoplay</code>.</td>
               </tr>
               <tr>
                 <td>קומפוננטות</td>
                 <td><code>src/components/Hero.tsx</code></td>
-                <td>סרגל הניווט העליון עם סמל <code>/avatar.png</code> (ו-SVG fallback), מעברי תצוגה, שפה ונושא.</td>
+                <td>סרגל הניווט העליון עם סמל <code>/avatar.webp</code> (ו-SVG fallback), מעברי תצוגה, שפה ונושא.</td>
               </tr>
               <tr>
                 <td>קומפוננטות</td>
@@ -550,7 +556,7 @@
               <tr>
                 <td>קומפוננטות</td>
                 <td><code>src/components/MediaModalViewer.tsx</code>, <code>CleanYouTubePlayer.tsx</code></td>
-                <td>חלון Modal בפורטל לתצוגת PDF, נגן YouTube מותאם אישית, GIF ואפליקציית ImGui/WASM.</td>
+                <td>חלון Modal בפורטל ל-PDF, YouTube תקני (<code>youtube.com/embed</code> עם <code>autoplay=1/0</code> ללא <code>mute=1</code>/<code>sandbox</code>), GIF ו-ImGui/WASM.</td>
               </tr>
               <tr>
                 <td>קומפוננטות</td>
@@ -715,6 +721,23 @@
             מונה רמזי הלחיצה בסרגל נשמר בזיכרון הקומפוננטה בלבד (In-Memory, עד
             <code>NAV_CONFIG.maxClickHints = 4</code>) ללא שימוש ב-<code>localStorage</code>, ונעלם
             מיד לאחר בחירת פרויקט ראשונה.
+          </li>
+        </ul>
+
+        <h3>הגדרות תשתית וניתוב ב-Railway SPA</h3>
+        <ul>
+          <li>
+            <code>vite.config.ts</code> מגדיר <code>base: '/'</code> לטעינת נכסים מנתיבים מקוננים;
+            <code>public/_redirects</code> מכיל <code>/* /index.html 200</code> ו-<code>public/404.html</code>
+            מפנה אל <code>https://arthurcv.com/</code>.
+          </li>
+          <li>
+            סכימת הניתוב: <code>LowercaseRedirect</code> מנרמל לאותיות קטנות תוך שמירת
+            <code>search</code>/<code>hash</code>; קידומת <code>/he/</code> או <code>/en/</code>
+            גוברת תמיד על <code>localStorage</code>; נתיבים ללא קידומת שפה מופנים ב-<code>replaceState</code>
+            לפי <code>readStoredLang('he')</code>; כפתורי ה-PDF מנווטים אל
+            <code>/:uiLang/:slug/:pdfLang/pdf</code>; וסרטונים משניים (<code>secondaryVideos</code>,
+            עד 3 פריטים) נפתחים ב-Modal דרך <code>/:uiLang/:slug/:videoSlug</code>.
           </li>
         </ul>
 

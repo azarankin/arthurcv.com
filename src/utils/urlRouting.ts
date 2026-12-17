@@ -1,15 +1,22 @@
 import type { MediaModalItem, MediaOpenSource } from '../components/MediaModalViewer'
 import { ACTIVE_PROJECT_STORAGE_KEY, LANG_STORAGE_KEY } from '../config/site'
-import type { ProjectItem } from '../hooks/useProjects'
+import type { ProjectItem, SecondaryVideoItem } from '../hooks/useProjects'
 import type { Lang } from '../i18n/translations'
 
-export type CanonicalMediaSegment = 'pdf' | 'video' | 'app' | 'gif'
+type CanonicalMediaSegment = 'pdf' | 'video' | 'app' | 'gif'
 
 export type ParsedCleanRoute =
   | { kind: 'root' }
   | { kind: 'lang_only'; lang: Lang }
-  | { kind: 'project'; lang: Lang; slug: string }
-  | { kind: 'media'; lang: Lang; slug: string; mediaSegment: string }
+  | { kind: 'project'; lang: Lang; slug: string; hasExplicitLang: boolean }
+  | {
+      kind: 'media'
+      lang: Lang
+      slug: string
+      mediaSegment: string
+      explicitPdfLang?: Lang
+      hasExplicitLang: boolean
+    }
   | { kind: 'invalid' }
 
 const GLOBAL_MEDIA_ALIAS_MAP: Record<string, CanonicalMediaSegment> = {
@@ -49,7 +56,7 @@ export function parseCleanRoute(
       return { kind: 'lang_only', lang: first }
     }
     if (validSlugs.has(first)) {
-      return { kind: 'project', lang: 'en', slug: first }
+      return { kind: 'project', lang: 'en', slug: first, hasExplicitLang: false }
     }
     return { kind: 'invalid' }
   }
@@ -57,18 +64,64 @@ export function parseCleanRoute(
   if (segments.length === 2) {
     const [first, second] = segments
     if ((first === 'he' || first === 'en') && validSlugs.has(second)) {
-      return { kind: 'project', lang: first, slug: second }
+      return { kind: 'project', lang: first, slug: second, hasExplicitLang: true }
     }
     if (validSlugs.has(first) && !second.includes('.')) {
-      return { kind: 'media', lang: 'en', slug: first, mediaSegment: second }
+      return {
+        kind: 'media',
+        lang: 'en',
+        slug: first,
+        mediaSegment: second,
+        hasExplicitLang: false,
+      }
     }
     return { kind: 'invalid' }
   }
 
   if (segments.length === 3) {
-    const [langSeg, slugSeg, mediaSeg] = segments
-    if ((langSeg === 'he' || langSeg === 'en') && validSlugs.has(slugSeg) && !mediaSeg.includes('.')) {
-      return { kind: 'media', lang: langSeg, slug: slugSeg, mediaSegment: mediaSeg }
+    const [first, second, third] = segments
+    if ((first === 'he' || first === 'en') && validSlugs.has(second) && !third.includes('.')) {
+      return {
+        kind: 'media',
+        lang: first,
+        slug: second,
+        mediaSegment: third,
+        hasExplicitLang: true,
+      }
+    }
+    if (
+      validSlugs.has(first) &&
+      (second === 'he' || second === 'en') &&
+      (third.toLowerCase() === 'pdf' || third.toLowerCase() === 'guide')
+    ) {
+      return {
+        kind: 'media',
+        lang: 'en',
+        slug: first,
+        mediaSegment: third,
+        explicitPdfLang: second,
+        hasExplicitLang: false,
+      }
+    }
+    return { kind: 'invalid' }
+  }
+
+  if (segments.length === 4) {
+    const [uiLangSeg, slugSeg, pdfLangSeg, mediaSeg] = segments
+    if (
+      (uiLangSeg === 'he' || uiLangSeg === 'en') &&
+      validSlugs.has(slugSeg) &&
+      (pdfLangSeg === 'he' || pdfLangSeg === 'en') &&
+      (mediaSeg.toLowerCase() === 'pdf' || mediaSeg.toLowerCase() === 'guide')
+    ) {
+      return {
+        kind: 'media',
+        lang: uiLangSeg,
+        slug: slugSeg,
+        mediaSegment: mediaSeg,
+        explicitPdfLang: pdfLangSeg,
+        hasExplicitLang: true,
+      }
     }
     return { kind: 'invalid' }
   }
@@ -76,10 +129,47 @@ export function parseCleanRoute(
   return { kind: 'invalid' }
 }
 
-/** ממיר סוג מדיה למונח הקנוני ב-URL. */
-export function getCanonicalMediaSegment(media: MediaModalItem): CanonicalMediaSegment {
-  if (media.type === 'youtube') return 'video'
+/** ממיר סוג מדיה לנתיב הקנוני ב-URL (למשל `he/pdf`, `en/pdf`, `video1`..`video3`). */
+export function getCanonicalMediaSegment(media: MediaModalItem): string {
+  if (media.type === 'pdf') return `${media.docLang}/pdf`
+  if (media.type === 'youtube') return media.videoSlug ?? 'video'
   return media.type
+}
+
+/**
+ * מתאים מקטע URL לסרטון משני (`secondaryVideos`) בתוך הפרויקט.
+ */
+function resolveSecondaryVideoForProject(
+  project: ProjectItem,
+  videoSegment: string,
+): SecondaryVideoItem | null {
+  if (!videoSegment || videoSegment.includes('.') || !project.secondaryVideos) return null
+  const normalized = videoSegment.trim().toLowerCase()
+  return project.secondaryVideos.find((v) => v.slug === normalized) ?? null
+}
+
+/**
+ * מתאים מקטע URL לסרטון משני (`secondaryVideos`) בתוך הפרויקט ומחזיר `MediaModalItem`.
+ */
+export function resolveSecondaryVideoModalItem(
+  project: ProjectItem,
+  videoSegment: string,
+  lang: Lang,
+  openSource: MediaOpenSource = 'url',
+): { videoSlug: string; modalItem: MediaModalItem } | null {
+  const secondary = resolveSecondaryVideoForProject(project, videoSegment)
+  if (!secondary) return null
+  const label = lang === 'he' ? secondary.labelHe : secondary.labelEn
+  return {
+    videoSlug: secondary.slug,
+    modalItem: {
+      type: 'youtube',
+      youtubeId: secondary.youtubeId,
+      title: `${project.title} — ${label}`,
+      videoSlug: secondary.slug,
+      openSource,
+    },
+  }
 }
 
 /**
@@ -91,6 +181,7 @@ export function resolveMediaForProject(
   mediaSegment: string,
   lang: Lang,
   openSource: MediaOpenSource = 'url',
+  explicitPdfLang?: Lang,
 ): { canonicalMedia: CanonicalMediaSegment; modalItem: MediaModalItem } | null {
   if (!mediaSegment || mediaSegment.includes('.')) return null
   const normalized = mediaSegment.trim().toLowerCase()
@@ -102,10 +193,16 @@ export function resolveMediaForProject(
   if (!canonical) return null
 
   if (canonical === 'pdf') {
-    const preferredUrl = lang === 'he' ? project.pdfHeUrl ?? project.pdfEnUrl : project.pdfEnUrl ?? project.pdfHeUrl
+    const targetPdfLang = explicitPdfLang ?? lang
+    const preferredUrl =
+      targetPdfLang === 'he'
+        ? project.pdfHeUrl ?? project.pdfEnUrl
+        : project.pdfEnUrl ?? project.pdfHeUrl
     if (!preferredUrl) return null
     const docLang: Lang =
-      preferredUrl === project.pdfHeUrl && (lang === 'he' || !project.pdfEnUrl) ? 'he' : 'en'
+      preferredUrl === project.pdfHeUrl && (targetPdfLang === 'he' || !project.pdfEnUrl)
+        ? 'he'
+        : 'en'
     return {
       canonicalMedia: 'pdf',
       modalItem: {

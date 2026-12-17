@@ -3,6 +3,15 @@ import type { Lang } from '../i18n/translations'
 
 export type ProjectMediaType = 'youtube' | 'pdf' | 'gif' | 'app'
 
+export const MAX_SECONDARY_VIDEOS = 3 as const
+
+export interface SecondaryVideoItem {
+  slug: string
+  labelHe: string
+  labelEn: string
+  youtubeId: string
+}
+
 export interface ProjectItem {
   slug: string
   order: number
@@ -11,6 +20,7 @@ export interface ProjectItem {
   hardware: string
   stack: string[]
   aliases?: string[]
+  secondaryVideos?: readonly SecondaryVideoItem[]
   thumbnail?: string
   mediaType: ProjectMediaType
   youtubeId?: string
@@ -69,6 +79,14 @@ function parseFrontmatter(raw: string): {
   const [, yamlBlock, body] = match
   const data: Record<string, unknown> = {}
   let currentKey: string | null = null
+  let currentObject: Record<string, unknown> | null = null
+
+  const parseScalar = (rawVal: string): string | number => {
+    if (/^-?\d+(\.\d+)?$/.test(rawVal)) {
+      return Number(rawVal)
+    }
+    return stripQuotes(rawVal)
+  }
 
   for (const line of yamlBlock.split('\n')) {
     const trimmed = line.trim()
@@ -81,12 +99,11 @@ function parseFrontmatter(raw: string): {
 
       const [key, rawVal] = pair
       currentKey = key
+      currentObject = null
       if (!rawVal) {
         data[key] = []
-      } else if (/^-?\d+(\.\d+)?$/.test(rawVal)) {
-        data[key] = Number(rawVal)
       } else {
-        data[key] = stripQuotes(rawVal)
+        data[key] = parseScalar(rawVal)
       }
       continue
     }
@@ -95,7 +112,26 @@ function parseFrontmatter(raw: string): {
       if (!Array.isArray(data[currentKey])) {
         data[currentKey] = []
       }
-      ;(data[currentKey] as unknown[]).push(stripQuotes(trimmed.slice(2)))
+      const itemText = trimmed.slice(2).trim()
+      const pair = parseYamlKeyValue(itemText)
+      if (pair) {
+        const [k, v] = pair
+        const obj: Record<string, unknown> = { [k]: parseScalar(v) }
+        ;(data[currentKey] as unknown[]).push(obj)
+        currentObject = obj
+      } else {
+        currentObject = null
+        ;(data[currentKey] as unknown[]).push(stripQuotes(itemText))
+      }
+      continue
+    }
+
+    if (currentKey && currentObject) {
+      const pair = parseYamlKeyValue(trimmed)
+      if (pair) {
+        const [k, v] = pair
+        currentObject[k] = parseScalar(v)
+      }
     }
   }
 
@@ -159,6 +195,36 @@ function parseProjectModule(path: string, raw: string, lang: Lang): ProjectItem 
         .filter(Boolean)
     : undefined
 
+  let secondaryVideos: SecondaryVideoItem[] | undefined
+  if (Array.isArray(data.secondaryVideos)) {
+    if (data.secondaryVideos.length > MAX_SECONDARY_VIDEOS) {
+      throw new Error(
+        `Project "${slug}" exceeds maximum of ${MAX_SECONDARY_VIDEOS} secondaryVideos`,
+      )
+    }
+    const parsedVideos: SecondaryVideoItem[] = []
+    const seenVideoSlugs = new Set<string>()
+    for (const rawItem of data.secondaryVideos) {
+      if (typeof rawItem !== 'object' || rawItem === null) continue
+      const record = rawItem as Record<string, unknown>
+      const vSlug = nonEmptyString(record.slug)?.toLowerCase()
+      const labelHe = nonEmptyString(record.labelHe)
+      const labelEn = nonEmptyString(record.labelEn)
+      const youtubeId = nonEmptyString(record.youtubeId)
+      if (!vSlug || !labelHe || !labelEn || !youtubeId) {
+        throw new Error(`Invalid secondaryVideo entry in project "${slug}"`)
+      }
+      if (seenVideoSlugs.has(vSlug)) {
+        throw new Error(`Duplicate secondaryVideo slug "${vSlug}" in project "${slug}"`)
+      }
+      seenVideoSlugs.add(vSlug)
+      parsedVideos.push({ slug: vSlug, labelHe, labelEn, youtubeId })
+    }
+    if (parsedVideos.length > 0) {
+      secondaryVideos = parsedVideos
+    }
+  }
+
   return {
     slug,
     order,
@@ -169,6 +235,7 @@ function parseProjectModule(path: string, raw: string, lang: Lang): ProjectItem 
       ? data.stack.filter((item): item is string => typeof item === 'string')
       : [],
     aliases: aliases && aliases.length > 0 ? aliases : undefined,
+    secondaryVideos,
     thumbnail: nonEmptyString(data.thumbnail),
     mediaType,
     youtubeId,
@@ -186,7 +253,12 @@ function parseProjectModule(path: string, raw: string, lang: Lang): ProjectItem 
  * טוען וממיין את כל קובצי ה-Markdown של הפרויקטים בסדר יורד (Descending: 07 -> 01),
  * כך שכל פרויקט חדש עם מספר גבוה יותר (08-, 09- וכו') מופיע אוטומטית ראשון בראש האתר ובקרוסלה.
  */
+const projectsCache = new Map<Lang, ProjectItem[]>()
+
 export function loadProjectsForLang(lang: Lang): ProjectItem[] {
+  const cached = projectsCache.get(lang)
+  if (cached) return cached
+
   const items = Object.entries(rawProjectModules)
     .map(([path, raw]) => parseProjectModule(path, raw, lang))
     .sort((a, b) => b.order - a.order || b.slug.localeCompare(a.slug))
@@ -199,6 +271,7 @@ export function loadProjectsForLang(lang: Lang): ProjectItem[] {
     seen.add(item.slug)
   }
 
+  projectsCache.set(lang, items)
   return items
 }
 

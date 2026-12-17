@@ -18,7 +18,9 @@ import {
   readStoredActiveProject,
   readStoredLang,
   resolveMediaForProject,
+  resolveSecondaryVideoModalItem,
   writeStoredActiveProject,
+  writeStoredLang,
 } from './utils/urlRouting'
 
 function resolveInitialRouteState(validSlugs: ReadonlySet<string>): {
@@ -38,31 +40,63 @@ function resolveInitialRouteState(validSlugs: ReadonlySet<string>): {
     }
   }
 
-  const parsed = parseCleanRoute(window.location.pathname, validSlugs)
+  const lowerPathname = window.location.pathname.toLowerCase()
+  const parsed = parseCleanRoute(lowerPathname, validSlugs)
 
+  // עדיפות 1: שפה מפורשת מה-URL; ללא קידומת שפה — הפניה מיידית ל-/${storedLang}${pathname}
   if (parsed.kind === 'media') {
-    const projects = loadProjectsForLang(parsed.lang)
+    const effectiveLang = parsed.hasExplicitLang ? parsed.lang : readStoredLang('he')
+    const unprefixedSuffix = lowerPathname.startsWith('/') ? lowerPathname : `/${lowerPathname}`
+    const prefixRedirectUrl = !parsed.hasExplicitLang
+      ? `/${effectiveLang}${unprefixedSuffix}${window.location.search}${window.location.hash}`
+      : null
+
+    const projects = loadProjectsForLang(effectiveLang)
     const project = projects.find((p) => p.slug === parsed.slug)
+    const secondary = project
+      ? resolveSecondaryVideoModalItem(project, parsed.mediaSegment, effectiveLang, 'url')
+      : null
+
+    if (secondary) {
+      return {
+        initialLang: effectiveLang,
+        initialPinnedSlug: parsed.slug,
+        initialProjectSlug: parsed.slug,
+        initialMedia: secondary.modalItem,
+        normalizeUrlTo: prefixRedirectUrl,
+      }
+    }
+
     const resolved = project
-      ? resolveMediaForProject(project, parsed.mediaSegment, parsed.lang, 'url')
+      ? resolveMediaForProject(
+          project,
+          parsed.mediaSegment,
+          effectiveLang,
+          'url',
+          parsed.explicitPdfLang,
+        )
       : null
 
     return {
-      initialLang: parsed.lang,
+      initialLang: effectiveLang,
       initialPinnedSlug: parsed.slug,
       initialProjectSlug: parsed.slug,
       initialMedia: resolved ? resolved.modalItem : null,
-      normalizeUrlTo: resolved ? null : `/${parsed.lang}/${parsed.slug}`,
+      normalizeUrlTo: resolved ? prefixRedirectUrl : `/${effectiveLang}/${parsed.slug}`,
     }
   }
 
   if (parsed.kind === 'project') {
+    const effectiveLang = parsed.hasExplicitLang ? parsed.lang : readStoredLang('he')
+    const unprefixedSuffix = lowerPathname.startsWith('/') ? lowerPathname : `/${lowerPathname}`
     return {
-      initialLang: parsed.lang,
+      initialLang: effectiveLang,
       initialPinnedSlug: parsed.slug,
       initialProjectSlug: parsed.slug,
       initialMedia: null,
-      normalizeUrlTo: null,
+      normalizeUrlTo: parsed.hasExplicitLang
+        ? null
+        : `/${effectiveLang}${unprefixedSuffix}${window.location.search}${window.location.hash}`,
     }
   }
 
@@ -76,6 +110,7 @@ function resolveInitialRouteState(validSlugs: ReadonlySet<string>): {
     }
   }
 
+  // עדיפות 3: ברירת מחדל מ-localStorage רק ב-`/` כשאין קידומת שפה ב-URL
   return {
     initialLang: readStoredLang('he'),
     initialPinnedSlug: null,
@@ -89,7 +124,7 @@ function App() {
   const validSlugs = useMemo(() => new Set(getAllProjectSlugs()), [])
   const initialRoute = useMemo(() => resolveInitialRouteState(validSlugs), [validSlugs])
 
-  const { lang, dir, toggleLang, setLangDirect } = useLanguage(initialRoute.initialLang)
+  const { lang, dir, setLangDirect } = useLanguage(initialRoute.initialLang)
   const { theme, toggleTheme } = useTheme()
   const [activeView, setActiveView] = useState<ViewMode>('projects')
   const [activeMedia, setActiveMedia] = useState<MediaModalItem | null>(initialRoute.initialMedia)
@@ -111,22 +146,63 @@ function App() {
     }
   }, [initialRoute.normalizeUrlTo])
 
+  // מעקב גלובלי אחר לחיצות פנימיות על קישורים כדי לאפשר autoplay בסרטונים מכל לחיצה בתוך האתר
+  useEffect(() => {
+    const handleDocumentClick = (event: MouseEvent) => {
+      const target = event.target as Element | null
+      const anchor = target?.closest('a[href]')
+      if (!(anchor instanceof HTMLAnchorElement)) return
+      if (anchor.target === '_blank' || anchor.hasAttribute('download')) return
+
+      try {
+        const linkUrl = new URL(anchor.href, window.location.origin)
+        if (linkUrl.origin !== window.location.origin) return
+        const parsed = parseCleanRoute(linkUrl.pathname, validSlugs)
+        if (parsed.kind === 'media') {
+          window.sessionStorage.setItem('allowVideoAutoplay', '1')
+        }
+      } catch {
+        // Ignore invalid URL or storage access restrictions
+      }
+    }
+
+    document.addEventListener('click', handleDocumentClick, { capture: true })
+    return () => document.removeEventListener('click', handleDocumentClick, { capture: true })
+  }, [validSlugs])
+
   // סנכרון דו-כיווני עם היסטוריית הדפדפן (Back/Forward)
   useEffect(() => {
     const handlePopState = () => {
-      const parsed = parseCleanRoute(window.location.pathname, validSlugs)
+      const lowerPathname = window.location.pathname.toLowerCase()
+      if (window.location.pathname !== lowerPathname) {
+        window.history.replaceState(
+          null,
+          '',
+          `${lowerPathname}${window.location.search}${window.location.hash}`,
+        )
+      }
+      const parsed = parseCleanRoute(lowerPathname, validSlugs)
       popstateTokenRef.current += 1
       const token = popstateTokenRef.current
 
       if (parsed.kind === 'media') {
-        const projects = loadProjectsForLang(parsed.lang)
+        const effectiveLang = parsed.hasExplicitLang ? parsed.lang : readStoredLang('he')
+        if (!parsed.hasExplicitLang) {
+          const suffix = lowerPathname.startsWith('/') ? lowerPathname : `/${lowerPathname}`
+          window.history.replaceState(
+            null,
+            '',
+            `/${effectiveLang}${suffix}${window.location.search}${window.location.hash}`,
+          )
+        }
+        const projects = loadProjectsForLang(effectiveLang)
         const project = projects.find((p) => p.slug === parsed.slug)
-        const resolved = project
-          ? resolveMediaForProject(project, parsed.mediaSegment, parsed.lang, 'url')
+        const secondary = project
+          ? resolveSecondaryVideoModalItem(project, parsed.mediaSegment, effectiveLang, 'url')
           : null
 
         setActiveView('projects')
-        setLangDirect(parsed.lang)
+        setLangDirect(effectiveLang)
         setPinnedSlug(parsed.slug)
         latestActiveSlugRef.current = parsed.slug
         writeStoredActiveProject(parsed.slug)
@@ -136,19 +212,43 @@ function App() {
           focusAndScrollTop: true,
         })
 
+        if (secondary) {
+          setActiveMedia(secondary.modalItem)
+          return
+        }
+
+        const resolved = project
+          ? resolveMediaForProject(
+              project,
+              parsed.mediaSegment,
+              effectiveLang,
+              'url',
+              parsed.explicitPdfLang,
+            )
+          : null
+
         if (resolved) {
           setActiveMedia(resolved.modalItem)
         } else {
           setActiveMedia(null)
-          window.history.replaceState(null, '', `/${parsed.lang}/${parsed.slug}`)
+          window.history.replaceState(null, '', `/${effectiveLang}/${parsed.slug}`)
         }
         return
       }
 
       if (parsed.kind === 'project') {
+        const effectiveLang = parsed.hasExplicitLang ? parsed.lang : readStoredLang('he')
+        if (!parsed.hasExplicitLang) {
+          const suffix = lowerPathname.startsWith('/') ? lowerPathname : `/${lowerPathname}`
+          window.history.replaceState(
+            null,
+            '',
+            `/${effectiveLang}${suffix}${window.location.search}${window.location.hash}`,
+          )
+        }
         setActiveMedia(null)
         setActiveView('projects')
-        setLangDirect(parsed.lang)
+        setLangDirect(effectiveLang)
         setPinnedSlug(parsed.slug)
         latestActiveSlugRef.current = parsed.slug
         writeStoredActiveProject(parsed.slug)
@@ -191,6 +291,11 @@ function App() {
 
   const handleOpenMediaFromUI = useCallback(
     (media: MediaModalItem) => {
+      try {
+        window.sessionStorage.setItem('allowVideoAutoplay', '1')
+      } catch {
+        // Ignore storage access restrictions
+      }
       setActiveMedia({ ...media, openSource: 'click' })
       const slug = latestActiveSlugRef.current
       if (slug) {
@@ -216,35 +321,52 @@ function App() {
   }
 
   const handleToggleLang = useCallback(() => {
-    const nextLang = toggleLang()
+    const nextLang: Lang = lang === 'he' ? 'en' : 'he'
     const activeSlug = latestActiveSlugRef.current
+
+    // עדיפות 2: פעולת משתמש מפורשת מנווטת אל ה-URL התואם ומעדכנת את השפה וה-localStorage
+    writeStoredLang(nextLang)
+    setLangDirect(nextLang)
 
     if (activeMedia !== null && activeSlug) {
       const canonical = getCanonicalMediaSegment(activeMedia)
       const nextProjects = loadProjectsForLang(nextLang)
       const nextProject = nextProjects.find((p) => p.slug === activeSlug)
       if (nextProject) {
-        const resolved = resolveMediaForProject(
-          nextProject,
-          canonical,
-          nextLang,
-          activeMedia.openSource ?? 'click',
-        )
-        if (resolved) {
-          setActiveMedia(resolved.modalItem)
+        if (activeMedia.type === 'youtube' && activeMedia.videoSlug) {
+          const secondary = resolveSecondaryVideoModalItem(
+            nextProject,
+            activeMedia.videoSlug,
+            nextLang,
+            activeMedia.openSource ?? 'click',
+          )
+          if (secondary) {
+            setActiveMedia(secondary.modalItem)
+          }
+        } else {
+          const resolved = resolveMediaForProject(
+            nextProject,
+            canonical,
+            nextLang,
+            activeMedia.openSource ?? 'click',
+            activeMedia.type === 'pdf' ? activeMedia.docLang : undefined,
+          )
+          if (resolved) {
+            setActiveMedia(resolved.modalItem)
+          }
         }
       }
-      window.history.replaceState(null, '', `/${nextLang}/${activeSlug}/${canonical}`)
+      window.history.pushState(null, '', `/${nextLang}/${activeSlug}/${canonical}`)
       return
     }
 
     const hasSlug = hasProjectSlugInPath(window.location.pathname, validSlugs)
     if (hasSlug && activeSlug) {
-      window.history.replaceState(null, '', `/${nextLang}/${activeSlug}`)
+      window.history.pushState(null, '', `/${nextLang}/${activeSlug}`)
     } else {
-      window.history.replaceState(null, '', `/${nextLang}`)
+      window.history.pushState(null, '', `/${nextLang}`)
     }
-  }, [activeMedia, toggleLang, validSlugs])
+  }, [activeMedia, lang, setLangDirect, validSlugs])
 
   const handleUserSelectProject = useCallback(
     (slug: string) => {

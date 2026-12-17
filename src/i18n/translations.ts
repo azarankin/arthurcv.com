@@ -29,7 +29,6 @@ export interface Translations {
     stageAriaLabel: string
     githubSource: string
     linkedinPost: string
-    linkedinProfile: string
     downloadPdfHe: string
     downloadPdfEn: string
     pdfPreviewEyebrow: string
@@ -137,7 +136,6 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       stageAriaLabel: 'תצוגת פרויקטים',
       githubSource: 'קוד מקור GitHub',
       linkedinPost: 'הפוסט בלינקדאין',
-      linkedinProfile: 'פרופיל LinkedIn',
       downloadPdfHe: 'PDF בעברית',
       downloadPdfEn: 'English PDF',
       pdfPreviewEyebrow: 'מסמך ארכיטקטורה וביצועים',
@@ -266,7 +264,6 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       stageAriaLabel: 'Projects feed',
       githubSource: 'GitHub Source Code',
       linkedinPost: 'LinkedIn Post',
-      linkedinProfile: 'LinkedIn Profile',
       downloadPdfHe: 'PDF בעברית',
       downloadPdfEn: 'English PDF',
       pdfPreviewEyebrow: 'Engineering Architecture Brief',
