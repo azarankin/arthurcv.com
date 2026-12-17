@@ -8,7 +8,7 @@ import {
   type UIEvent,
 } from 'react'
 import { NAV_CONFIG } from '../config/navigation'
-import type { Lang } from '../i18n/translations'
+import type { Lang } from '../config/translations'
 import {
   findEdgeCandidateIndexFromMetrics,
   measureSidebarCards,

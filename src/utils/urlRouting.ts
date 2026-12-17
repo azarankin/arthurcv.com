@@ -1,7 +1,7 @@
 import type { MediaModalItem, MediaOpenSource } from '../components/MediaModalViewer'
 import { ACTIVE_PROJECT_STORAGE_KEY, LANG_STORAGE_KEY } from '../config/site'
 import type { ProjectItem, SecondaryVideoItem } from '../hooks/useProjects'
-import type { Lang } from '../i18n/translations'
+import type { Lang } from '../config/translations'
 
 type CanonicalMediaSegment = 'pdf' | 'video' | 'app' | 'gif'
 

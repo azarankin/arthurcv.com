@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useState } from 'react'
-import { TRANSLATIONS, type Lang } from '../i18n/translations'
+import { TRANSLATIONS, type Lang } from '../config/translations'
 
 /** מעדכן או יוצר תגית meta ב-head עבור סנכרון SEO דו-לשוני בזמן אמת. */
 function setMetaTag(attr: 'name' | 'property', key: string, content: string): void {

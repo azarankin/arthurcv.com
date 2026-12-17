@@ -1,12 +1,12 @@
 import { AppWindow, Cpu, FileText, FolderGit2, Play } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, { type Components } from 'react-markdown'
 import { PROFILE_LINKS } from '../config/site'
 import { useIsDesktop } from '../hooks/useIsDesktop'
 import { useProjects, type ProjectItem } from '../hooks/useProjects'
 import { useProjectTransition } from '../hooks/useProjectTransition'
-import { TRANSLATIONS, type Lang } from '../i18n/translations'
-import { UI_CLASSES } from '../styles/ui'
+import { TRANSLATIONS, type Lang } from '../config/translations'
+import { UI_CLASSES } from '../config/ui-dynamic-style'
 import { scrollDetailPaneIntoViewIfObscured } from '../utils/sidebarGeometry'
 import { LinkedInIcon } from './LinkedInIcon'
 import type { MediaModalItem } from './MediaModalViewer'
@@ -21,6 +21,12 @@ import {
   ProjectVideoFacade,
   TechTagList,
 } from './shared/UiPrimitives'
+
+const MEDIA_CARD_SHELL_CLASS =
+  'space-y-3 rounded-xl border border-border-light bg-surface-light-alt p-3.5 dark:border-border-dark dark:bg-surface-dark-alt'
+const MEDIA_PRIMARY_BTN_CLASS = `${UI_CLASSES.btnPrimary} w-full justify-center whitespace-nowrap px-3 py-2 text-xs sm:text-[13px]`
+const MEDIA_SECONDARY_VIDEO_BTN_CLASS =
+  'font-tech-btn inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-border-light bg-transparent px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate-700 transition-colors hover:border-sky-500/70 hover:bg-surface-light-hover hover:text-slate-900 dark:border-slate-600/80 dark:bg-transparent dark:text-slate-300 dark:hover:border-sky-400/70 dark:hover:bg-surface-dark-hover dark:hover:text-sky-200'
 
 interface ProjectMediaViewProps {
   lang: Lang
@@ -53,7 +59,7 @@ export function ProjectMediaView({
       })
 
     return (
-      <div className="space-y-3 rounded-xl border border-border-light bg-surface-light-alt p-3.5 dark:border-border-dark dark:bg-surface-dark-alt">
+      <div className={MEDIA_CARD_SHELL_CLASS}>
         <ProjectVideoFacade
           lang={lang}
           title={project.title}
@@ -65,7 +71,7 @@ export function ProjectMediaView({
         <button
           type="button"
           onClick={openVideoModal}
-          className={`${UI_CLASSES.btnPrimary} w-full justify-center whitespace-nowrap px-3 py-2 text-xs sm:text-[13px]`}
+          className={MEDIA_PRIMARY_BTN_CLASS}
         >
           <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
           <span>{t.playVideo}</span>
@@ -105,7 +111,7 @@ export function ProjectMediaView({
       })
 
     return (
-      <div className="space-y-3 rounded-xl border border-border-light bg-surface-light-alt p-3.5 dark:border-border-dark dark:bg-surface-dark-alt">
+      <div className={MEDIA_CARD_SHELL_CLASS}>
         <ProjectAppPreview
           thumbnail={project.thumbnail}
           title={project.title}
@@ -117,7 +123,7 @@ export function ProjectMediaView({
           type="button"
           onClick={openAppModal}
           data-testid="run-app-button"
-          className={`${UI_CLASSES.btnPrimary} w-full justify-center whitespace-nowrap px-3 py-2 text-xs sm:text-[13px]`}
+          className={MEDIA_PRIMARY_BTN_CLASS}
         >
           <AppWindow className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{t.runApp}</span>
@@ -127,7 +133,7 @@ export function ProjectMediaView({
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-border-light bg-surface-light-alt p-3.5 dark:border-border-dark dark:bg-surface-dark-alt">
+    <div className={MEDIA_CARD_SHELL_CLASS}>
       <div className="font-tech-btn flex items-center gap-2 text-xs uppercase tracking-wider text-sky-700 dark:text-sky-400">
         <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>{t.pdfPreviewEyebrow}</span>
@@ -199,7 +205,7 @@ export function ProjectMediaView({
                     videoSlug: video.slug,
                   })
                 }
-                className="font-tech-btn inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-border-light bg-transparent px-2 py-1.5 text-[11px] font-medium whitespace-nowrap text-slate-700 transition-colors hover:border-sky-500/70 hover:bg-surface-light-hover hover:text-slate-900 dark:border-slate-600/80 dark:bg-transparent dark:text-slate-300 dark:hover:border-sky-400/70 dark:hover:bg-surface-dark-hover dark:hover:text-sky-200"
+                className={MEDIA_SECONDARY_VIDEO_BTN_CLASS}
               >
                 <Play className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span>{videoLabel}</span>
@@ -212,6 +218,65 @@ export function ProjectMediaView({
   )
 }
 
+const MARKDOWN_COMPONENTS: Components = {
+  h2: ({ children }) => (
+    <h3 className="mt-6 overflow-hidden border-b border-border-light/80 pb-2 text-lg font-semibold text-slate-900 first:mt-0 sm:text-xl dark:border-border-dark dark:text-slate-200">
+      {children}
+    </h3>
+  ),
+  h3: ({ children }) => (
+    <h4 className="mt-5 text-base font-semibold text-slate-800 sm:text-[17px] dark:text-sky-300">
+      {children}
+    </h4>
+  ),
+  p: ({ children }) => (
+    <p className="text-base leading-relaxed text-slate-700 md:text-[17px] dark:text-slate-300">
+      {children}
+    </p>
+  ),
+  ul: ({ children }) => (
+    <ul className="list-disc list-outside space-y-2 ps-5 text-base leading-relaxed text-slate-700 md:text-[17px] dark:text-slate-300">
+      {children}
+    </ul>
+  ),
+  ol: ({ children }) => (
+    <ol className="list-decimal list-outside space-y-2 ps-5 text-base leading-relaxed text-slate-700 md:text-[17px] dark:text-slate-300">
+      {children}
+    </ol>
+  ),
+  li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+  strong: ({ children }) => (
+    <strong className="font-semibold text-slate-950 dark:text-slate-100">{children}</strong>
+  ),
+  img: ({ src, alt }) => (
+    <img
+      src={src}
+      alt={alt ?? ''}
+      width={480}
+      height={270}
+      loading="lazy"
+      decoding="async"
+      className="clear-both my-4 block aspect-video w-full max-w-xl rounded-xl border border-sky-200/80 bg-[#09090b] object-contain p-1 dark:border-sky-800/60"
+    />
+  ),
+  pre: ({ children }) => (
+    <pre
+      dir="ltr"
+      className="clear-both my-4 overflow-x-auto rounded-xl border border-border-light bg-surface-light-alt p-4 font-mono text-[13px] leading-relaxed text-slate-900 sm:text-sm [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit dark:border-border-dark dark:bg-surface-dark-alt dark:text-sky-200"
+    >
+      {children}
+    </pre>
+  ),
+  code: ({ children }) => (
+    <code
+      dir="ltr"
+      className="rounded border border-border-light bg-surface-light-alt px-1.5 py-0.5 font-mono text-[13.5px] text-slate-800 sm:text-sm dark:border-slate-600 dark:bg-surface-dark-hover dark:text-sky-200"
+    >
+      {children}
+    </code>
+  ),
+}
+
 interface ProjectMarkdownBodyProps {
   content: string
 }
@@ -222,68 +287,7 @@ interface ProjectMarkdownBodyProps {
 export function ProjectMarkdownBody({ content }: ProjectMarkdownBodyProps) {
   return (
     <div className="space-y-3.5 text-base leading-relaxed text-slate-700 md:text-[17px] dark:text-slate-300">
-      <ReactMarkdown
-        components={{
-          h2: ({ children }) => (
-            <h3 className="mt-6 overflow-hidden border-b border-border-light/80 pb-2 text-lg font-semibold text-slate-900 first:mt-0 sm:text-xl dark:border-border-dark dark:text-slate-200">
-              {children}
-            </h3>
-          ),
-          h3: ({ children }) => (
-            <h4 className="mt-5 text-base font-semibold text-slate-800 sm:text-[17px] dark:text-sky-300">
-              {children}
-            </h4>
-          ),
-          p: ({ children }) => (
-            <p className="text-base leading-relaxed text-slate-700 md:text-[17px] dark:text-slate-300">
-              {children}
-            </p>
-          ),
-          ul: ({ children }) => (
-            <ul className="list-disc list-outside space-y-2 ps-5 text-base leading-relaxed text-slate-700 md:text-[17px] dark:text-slate-300">
-              {children}
-            </ul>
-          ),
-          ol: ({ children }) => (
-            <ol className="list-decimal list-outside space-y-2 ps-5 text-base leading-relaxed text-slate-700 md:text-[17px] dark:text-slate-300">
-              {children}
-            </ol>
-          ),
-          li: ({ children }) => <li className="leading-relaxed">{children}</li>,
-          strong: ({ children }) => (
-            <strong className="font-semibold text-slate-950 dark:text-slate-100">{children}</strong>
-          ),
-          img: ({ src, alt }) => (
-            <img
-              src={src}
-              alt={alt ?? ''}
-              width={480}
-              height={270}
-              loading="lazy"
-              decoding="async"
-              className="clear-both my-4 block aspect-video w-full max-w-xl rounded-xl border border-sky-200/80 bg-[#09090b] object-contain p-1 dark:border-sky-800/60"
-            />
-          ),
-          pre: ({ children }) => (
-            <pre
-              dir="ltr"
-              className="clear-both my-4 overflow-x-auto rounded-xl border border-border-light bg-surface-light-alt p-4 font-mono text-[13px] leading-relaxed text-slate-900 sm:text-sm [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-inherit dark:border-border-dark dark:bg-surface-dark-alt dark:text-sky-200"
-            >
-              {children}
-            </pre>
-          ),
-          code: ({ children }) => (
-            <code
-              dir="ltr"
-              className="rounded border border-border-light bg-surface-light-alt px-1.5 py-0.5 font-mono text-[13.5px] text-slate-800 sm:text-sm dark:border-slate-600 dark:bg-surface-dark-hover dark:text-sky-200"
-            >
-              {children}
-            </code>
-          ),
-        }}
-      >
-        {content}
-      </ReactMarkdown>
+      <ReactMarkdown components={MARKDOWN_COMPONENTS}>{content}</ReactMarkdown>
     </div>
   )
 }

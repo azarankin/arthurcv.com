@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import { TRANSLATIONS, type Lang } from '../i18n/translations'
+import { TRANSLATIONS, type Lang } from '../config/translations'
 import type { ScrollDir } from '../utils/sidebarGeometry'
 
 export interface SidebarNavCapsuleProps {

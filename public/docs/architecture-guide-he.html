@@ -402,7 +402,7 @@
               </marker>
             </defs>
             <rect x="350" y="12" width="220" height="44" rx="10" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.5" />
-            <text x="460" y="39" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">App.tsx + Hero.tsx</text>
+            <text x="460" y="39" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">App.tsx + Navbar.tsx</text>
 
             <line x1="460" y1="56" x2="460" y2="86" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)" />
 
@@ -451,7 +451,7 @@
               <tr>
                 <td>קונפיגורציה</td>
                 <td><code>src/config/site.ts</code></td>
-                <td>קישורי פרופיל (GitHub, LinkedIn, מייל, טלפון, נתיב CV), מפתחות <code>localStorage</code> ותגיות Footer.</td>
+                <td>קישורי פרופיל (GitHub, LinkedIn, מייל, טלפון, נתיב CV <code>/pdfs/Arthur_Zarankin_CV.pdf</code>), מפתחות <code>localStorage</code> ותגיות Footer.</td>
               </tr>
               <tr>
                 <td>עיצוב</td>
@@ -460,18 +460,23 @@
               </tr>
               <tr>
                 <td>עיצוב</td>
-                <td><code>src/styles/ui.ts</code></td>
+                <td><code>src/config/ui-dynamic-style.ts</code></td>
                 <td>אובייקט <code>UI_CLASSES</code> לטוקנים משותפים (כפתורים, כרטיסים, תגיות) המשתמש ב-<code>surface-dark*</code> ללא ערכי Hex קשיחים.</td>
               </tr>
               <tr>
                 <td>שפה ותוכן</td>
-                <td><code>src/i18n/translations.ts</code></td>
+                <td><code>src/config/translations.ts</code></td>
                 <td>מילוני <code>he</code> ו-<code>en</code> כולל כותרות SEO דינמיות, תוויות סרגל, קפסולות ו-<code>projectStackAriaLabel</code>.</td>
               </tr>
               <tr>
+                <td>תיעוד ולוגים</td>
+                <td><code>public/docs/logs/YYYY-MM-DD_HH-MM.md</code></td>
+                <td>יומן פעילות מתוארך של הסוכן, המתעדכן אוטומטית לפי <code>.agents/rules/agent-activity-log.md</code>.</td>
+              </tr>
+              <tr>
                 <td>שפה ותוכן</td>
-                <td><code>src/content/projects/01..07.md</code></td>
-                <td>7 פרויקטים ב-Markdown עם <code>slug</code> ייחודי ב-<code>snake_case</code>, <code>secondaryVideos</code> (עד 3 סרטונים) ופיצול <code>---EN---</code> (ממוינים בירידה <code>07 -&gt; 01</code>).</td>
+                <td><code>src/content/*.md</code></td>
+                <td>קבצי Markdown דו-לשוניים לפרויקטים (למשל <code>10_processes.md</code>) עם <code>slug</code> ייחודי ב-<code>snake_case</code>, <code>secondaryVideos</code> (עד 3 סרטונים) ופיצול <code>---EN---</code> (ממוינים בירידה לפי תחילית מספרית).</td>
               </tr>
               <tr>
                 <td>גיאומטריה וניתוב</td>
@@ -520,7 +525,7 @@
               </tr>
               <tr>
                 <td>קומפוננטות</td>
-                <td><code>src/components/Hero.tsx</code></td>
+                <td><code>src/components/Navbar.tsx</code></td>
                 <td>סרגל הניווט העליון עם סמל <code>/avatar.webp</code> (ו-SVG fallback), מעברי תצוגה, שפה ונושא.</td>
               </tr>
               <tr>
@@ -697,7 +702,7 @@
         <h3>הוספת פרויקט חדש (בראש הרשימה)</h3>
         <ol>
           <li>
-            צור קובץ Markdown חדש תחת <code>src/content/projects/</code> עם תחילית מספרית גבוהה
+            צור קובץ Markdown חדש תחת <code>src/content/</code> עם תחילית מספרית גבוהה
             יותר (למשל <code>08-new-project.md</code>) — המיון ב-<code>useProjects.ts</code> הוא
             יורד, כך שהוא יופיע ראשון אוטומטית.
           </li>
@@ -715,7 +720,7 @@
         <ul>
           <li>
             כל טקסט ממשק חדש מתווסף במקביל תחת <code>he</code> ו-<code>en</code> בקובץ
-            <code>src/i18n/translations.ts</code>.
+            <code>src/config/translations.ts</code>.
           </li>
           <li>
             מונה רמזי הלחיצה בסרגל נשמר בזיכרון הקומפוננטה בלבד (In-Memory, עד

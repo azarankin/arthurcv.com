@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import type { ProjectItem } from '../hooks/useProjects'
-import { TRANSLATIONS, type Lang } from '../i18n/translations'
+import { TRANSLATIONS, type Lang } from '../config/translations'
 
 type ScrollDirection = 'left' | 'right'
 

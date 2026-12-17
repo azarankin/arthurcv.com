@@ -1,7 +1,7 @@
 import { useImperativeHandle, useRef, type Ref } from 'react'
 import { useDesktopSidebarNav } from '../hooks/useDesktopSidebarNav'
 import type { ProjectItem } from '../hooks/useProjects'
-import { TRANSLATIONS, type Lang } from '../i18n/translations'
+import { TRANSLATIONS, type Lang } from '../config/translations'
 import { SidebarNavCapsule } from './SidebarNavCapsule'
 import { SidebarProjectCard } from './SidebarProjectCard'
 

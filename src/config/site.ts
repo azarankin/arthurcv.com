@@ -9,7 +9,7 @@ export const PROFILE_LINKS = {
   phoneDisplay: '052-8899664',
   phoneIntl: '+972-52-8899664',
   phoneHref: 'tel:+972528899664',
-  cvPdf: '/Arthur_Zarankin_CV.pdf',
+  cvPdf: '/pdfs/Arthur_Zarankin_CV.pdf',
   cvFileName: 'Arthur_Zarankin_CV.pdf',
 } as const
 

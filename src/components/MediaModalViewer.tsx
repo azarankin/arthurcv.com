@@ -1,8 +1,8 @@
 import { AppWindow, FileDown, FileText, Terminal, X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { TRANSLATIONS, type Lang } from '../i18n/translations'
-import { UI_CLASSES } from '../styles/ui'
+import { TRANSLATIONS, type Lang } from '../config/translations'
+import { UI_CLASSES } from '../config/ui-dynamic-style'
 import { CleanYouTubePlayer } from './CleanYouTubePlayer'
 
 export type MediaOpenSource = 'url' | 'click'

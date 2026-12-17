@@ -1,7 +1,7 @@
 import { AppWindow, ArrowUpRight, Play, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { TRANSLATIONS, type Lang } from '../../i18n/translations'
-import { UI_CLASSES } from '../../styles/ui'
+import { TRANSLATIONS, type Lang } from '../../config/translations'
+import { UI_CLASSES } from '../../config/ui-dynamic-style'
 
 interface SubViewHeaderProps {
   title: string

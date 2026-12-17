@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { Lang } from '../i18n/translations'
-import { TRANSLATIONS } from '../i18n/translations'
+import type { Lang } from '../config/translations'
+import { TRANSLATIONS } from '../config/translations'
 
 interface CleanYouTubePlayerProps {
   lang: Lang

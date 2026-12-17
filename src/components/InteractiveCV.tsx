@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion'
 import { Briefcase, Cpu, FileDown, GraduationCap, Layers, User } from 'lucide-react'
 import { PROFILE_LINKS } from '../config/site'
-import { TRANSLATIONS, type Lang } from '../i18n/translations'
-import { UI_CLASSES } from '../styles/ui'
+import { TRANSLATIONS, type Lang } from '../config/translations'
+import { UI_CLASSES } from '../config/ui-dynamic-style'
 import { SubViewHeader, TechTagList } from './shared/UiPrimitives'
 
 interface InteractiveCVProps {

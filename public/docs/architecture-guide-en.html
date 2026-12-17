@@ -398,7 +398,7 @@
               </marker>
             </defs>
             <rect x="350" y="12" width="220" height="44" rx="10" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.5" />
-            <text x="460" y="39" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">App.tsx + Hero.tsx</text>
+            <text x="460" y="39" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">App.tsx + Navbar.tsx</text>
 
             <line x1="460" y1="56" x2="460" y2="86" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arrow)" />
 
@@ -447,7 +447,7 @@
               <tr>
                 <td>Config</td>
                 <td><code>src/config/site.ts</code></td>
-                <td>Profile links (GitHub, LinkedIn, email, phone, CV path), <code>localStorage</code> keys, and footer stack tags.</td>
+                <td>Profile links (GitHub, LinkedIn, email, phone, CV path <code>/pdfs/Arthur_Zarankin_CV.pdf</code>), <code>localStorage</code> keys, and footer stack tags.</td>
               </tr>
               <tr>
                 <td>Styling</td>
@@ -456,18 +456,18 @@
               </tr>
               <tr>
                 <td>Styling</td>
-                <td><code>src/styles/ui.ts</code></td>
+                <td><code>src/config/ui-dynamic-style.ts</code></td>
                 <td><code>UI_CLASSES</code> shared design tokens (buttons, cards, pills) referencing <code>surface-dark*</code> without hardcoded hex values.</td>
               </tr>
               <tr>
                 <td>i18n &amp; Content</td>
-                <td><code>src/i18n/translations.ts</code></td>
+                <td><code>src/config/translations.ts</code></td>
                 <td>Full <code>he</code> and <code>en</code> dictionaries including dynamic SEO metadata, sidebar labels, capsule ARIA labels, and <code>projectStackAriaLabel</code>.</td>
               </tr>
               <tr>
                 <td>i18n &amp; Content</td>
-                <td><code>src/content/projects/01..07.md</code></td>
-                <td>7 Markdown project briefs with unique <code>snake_case</code> <code>slug</code>, <code>secondaryVideos</code> (max 3), and <code>---EN---</code> split (sorted descending <code>07 -&gt; 01</code>).</td>
+                <td><code>src/content/*.md</code></td>
+                <td>Bilingual Markdown project briefs (e.g. <code>10_processes.md</code>) with unique <code>snake_case</code> <code>slug</code>, <code>secondaryVideos</code> (max 3), and <code>---EN---</code> split (sorted descending by numeric prefix).</td>
               </tr>
               <tr>
                 <td>Geometry &amp; Routing</td>
@@ -510,13 +510,18 @@
                 <td>Manages Light/Dark theme state and syncs the <code>dark</code> class on <code>&lt;html&gt;</code>.</td>
               </tr>
               <tr>
+                <td>Docs &amp; Logs</td>
+                <td><code>public/docs/logs/YYYY-MM-DD_HH-MM.md</code></td>
+                <td>Timestamped log of agent actions and modified files, updated automatically via <code>.agents/rules/agent-activity-log.md</code>.</td>
+              </tr>
+              <tr>
                 <td>Components</td>
                 <td><code>src/main.tsx</code>, <code>LowercaseRedirect.tsx</code>, <code>src/App.tsx</code></td>
                 <td>Entry point, root lowercase URL normalizer (before language redirect), History API sync, and universal <code>allowVideoAutoplay</code> click tracking.</td>
               </tr>
               <tr>
                 <td>Components</td>
-                <td><code>src/components/Hero.tsx</code></td>
+                <td><code>src/components/Navbar.tsx</code></td>
                 <td>Top navigation bar with <code>/avatar.webp</code> (plus SVG fallback), view switchers, language toggle, and theme toggle.</td>
               </tr>
               <tr>
@@ -704,7 +709,7 @@
         <h3>Adding a New Project (Top of List)</h3>
         <ol>
           <li>
-            Create a new Markdown file under <code>src/content/projects/</code> with a higher
+            Create a new Markdown file under <code>src/content/</code> with a higher
             numeric prefix (e.g., <code>08-new-project.md</code>) — <code>useProjects.ts</code>
             sorts descending so it automatically appears first.
           </li>
@@ -722,7 +727,7 @@
         <ul>
           <li>
             Add any new UI copy symmetrically under both <code>he</code> and <code>en</code> in
-            <code>src/i18n/translations.ts</code>.
+            <code>src/config/translations.ts</code>.
           </li>
           <li>
             The sidebar click-hint counter is kept strictly in component memory (In-Memory up to

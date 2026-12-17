@@ -2,12 +2,12 @@ import { motion } from 'framer-motion'
 import { FileText, Languages, Layers, Mail, Moon, Sun } from 'lucide-react'
 import { useState } from 'react'
 import type { ThemeMode } from '../hooks/useTheme'
-import { TRANSLATIONS, type Lang } from '../i18n/translations'
-import { UI_CLASSES } from '../styles/ui'
+import { TRANSLATIONS, type Lang } from '../config/translations'
+import { UI_CLASSES } from '../config/ui-dynamic-style'
 
 export type ViewMode = 'projects' | 'cv' | 'contact'
 
-interface HeroProps {
+interface NavbarProps {
   lang: Lang
   theme: ThemeMode
   activeView: ViewMode
@@ -19,14 +19,14 @@ interface HeroProps {
 /**
  * Compact top navbar with clickable brand returning to projects, view toggles, language switch, and theme switch.
  */
-export function Hero({
+export function Navbar({
   lang,
   theme,
   activeView,
   onToggleLang,
   onToggleTheme,
   onSelectView,
-}: HeroProps) {
+}: NavbarProps) {
   const t = TRANSLATIONS[lang].hero
   const [avatarFailed, setAvatarFailed] = useState(false)
 
@@ -141,7 +141,7 @@ export function Hero({
             onClick={onToggleTheme}
             aria-label={themeLabel}
             title={themeLabel}
-            className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-border-light bg-surface-light-alt p-2 text-slate-700 transition-colors hover:border-slate-500 hover:bg-surface-light-hover hover:text-sky-700 dark:border-border-dark dark:bg-surface-dark dark:text-sky-300 dark:hover:border-sky-500/60 dark:hover:bg-surface-dark-hover dark:hover:text-sky-200"
+            className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-border-dark bg-surface-dark p-2 text-sky-300 transition-colors hover:border-sky-500/60 hover:bg-surface-dark-hover hover:text-sky-200 dark:border-border-light dark:bg-surface-light dark:text-slate-900 dark:hover:border-slate-500 dark:hover:bg-surface-light-hover dark:hover:text-sky-700"
           >
             <ThemeIcon className="h-4 w-4" aria-hidden="true" />
           </button>

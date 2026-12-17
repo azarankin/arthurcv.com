@@ -1,3 +1,6 @@
+#temporary files
+src/content/temp_projects/*
+
 # Logs
 logs
 *.log

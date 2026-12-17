@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import type { Lang } from '../i18n/translations'
+import type { Lang } from '../config/translations'
 
 export type ProjectMediaType = 'youtube' | 'pdf' | 'gif' | 'app'
 
@@ -33,7 +33,7 @@ export interface ProjectItem {
   content: string
 }
 
-const rawProjectModules = import.meta.glob<string>('../content/projects/*.md', {
+const rawProjectModules = import.meta.glob<string>('../content/*.md', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -162,6 +162,37 @@ function splitLocalizedBody(body: string, lang: Lang): string {
   return (lang === 'en' ? (enSection ?? heSection) : heSection).trim()
 }
 
+/** מפרסר ומאמת עד 3 סרטונים משניים (`secondaryVideos`) מתוך Frontmatter. */
+function parseSecondaryVideos(rawVideos: unknown, slug: string): SecondaryVideoItem[] | undefined {
+  if (!Array.isArray(rawVideos)) return undefined
+  if (rawVideos.length > MAX_SECONDARY_VIDEOS) {
+    throw new Error(
+      `Project "${slug}" exceeds maximum of ${MAX_SECONDARY_VIDEOS} secondaryVideos`,
+    )
+  }
+
+  const parsedVideos: SecondaryVideoItem[] = []
+  const seenVideoSlugs = new Set<string>()
+  for (const rawItem of rawVideos) {
+    if (typeof rawItem !== 'object' || rawItem === null) continue
+    const record = rawItem as Record<string, unknown>
+    const vSlug = nonEmptyString(record.slug)?.toLowerCase()
+    const labelHe = nonEmptyString(record.labelHe)
+    const labelEn = nonEmptyString(record.labelEn)
+    const youtubeId = nonEmptyString(record.youtubeId)
+    if (!vSlug || !labelHe || !labelEn || !youtubeId) {
+      throw new Error(`Invalid secondaryVideo entry in project "${slug}"`)
+    }
+    if (seenVideoSlugs.has(vSlug)) {
+      throw new Error(`Duplicate secondaryVideo slug "${vSlug}" in project "${slug}"`)
+    }
+    seenVideoSlugs.add(vSlug)
+    parsedVideos.push({ slug: vSlug, labelHe, labelEn, youtubeId })
+  }
+
+  return parsedVideos.length > 0 ? parsedVideos : undefined
+}
+
 /**
  * מפרסר קובץ פרויקט יחיד לאובייקט `ProjectItem` מסודר לפי חוזה ה-Frontmatter החדש.
  */
@@ -172,7 +203,7 @@ function parseProjectModule(path: string, raw: string, lang: Lang): ProjectItem 
   const youtubeId = nonEmptyString(data.youtubeId)
   const gifUrl = nonEmptyString(data.gifUrl)
   const appUrl = nonEmptyString(data.appUrl)
-  const filePrefixOrder = Number.parseInt(fileBase.match(/^(\d+)-/)?.[1] ?? '', 10)
+  const filePrefixOrder = Number.parseInt(fileBase.match(/^(\d+)[-_]/)?.[1] ?? '', 10)
   const order =
     typeof data.order === 'number'
       ? data.order
@@ -195,35 +226,7 @@ function parseProjectModule(path: string, raw: string, lang: Lang): ProjectItem 
         .filter(Boolean)
     : undefined
 
-  let secondaryVideos: SecondaryVideoItem[] | undefined
-  if (Array.isArray(data.secondaryVideos)) {
-    if (data.secondaryVideos.length > MAX_SECONDARY_VIDEOS) {
-      throw new Error(
-        `Project "${slug}" exceeds maximum of ${MAX_SECONDARY_VIDEOS} secondaryVideos`,
-      )
-    }
-    const parsedVideos: SecondaryVideoItem[] = []
-    const seenVideoSlugs = new Set<string>()
-    for (const rawItem of data.secondaryVideos) {
-      if (typeof rawItem !== 'object' || rawItem === null) continue
-      const record = rawItem as Record<string, unknown>
-      const vSlug = nonEmptyString(record.slug)?.toLowerCase()
-      const labelHe = nonEmptyString(record.labelHe)
-      const labelEn = nonEmptyString(record.labelEn)
-      const youtubeId = nonEmptyString(record.youtubeId)
-      if (!vSlug || !labelHe || !labelEn || !youtubeId) {
-        throw new Error(`Invalid secondaryVideo entry in project "${slug}"`)
-      }
-      if (seenVideoSlugs.has(vSlug)) {
-        throw new Error(`Duplicate secondaryVideo slug "${vSlug}" in project "${slug}"`)
-      }
-      seenVideoSlugs.add(vSlug)
-      parsedVideos.push({ slug: vSlug, labelHe, labelEn, youtubeId })
-    }
-    if (parsedVideos.length > 0) {
-      secondaryVideos = parsedVideos
-    }
-  }
+  const secondaryVideos = parseSecondaryVideos(data.secondaryVideos, slug)
 
   return {
     slug,

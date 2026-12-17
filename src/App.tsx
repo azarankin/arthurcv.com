@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ContactView } from './components/ContactView'
-import { Hero, type ViewMode } from './components/Hero'
+import { Navbar, type ViewMode } from './components/Navbar'
 import { InteractiveCV } from './components/InteractiveCV'
 import { MediaModalViewer, type MediaModalItem } from './components/MediaModalViewer'
 import { ProjectStage, type ExternalProjectSelectRequest } from './components/ProjectStage'
@@ -10,7 +10,7 @@ import { FOOTER_TECH_STACK } from './config/site'
 import { useLanguage } from './hooks/useLanguage'
 import { getAllProjectSlugs, loadProjectsForLang } from './hooks/useProjects'
 import { useTheme } from './hooks/useTheme'
-import { TRANSLATIONS, type Lang } from './i18n/translations'
+import { TRANSLATIONS, type Lang } from './config/translations'
 import {
   getCanonicalMediaSegment,
   hasProjectSlugInPath,
@@ -394,7 +394,7 @@ function App() {
           isMediaOpen ? 'invisible pointer-events-none select-none' : ''
         }`}
       >
-        <Hero
+        <Navbar
           lang={lang}
           theme={theme}
           activeView={activeView}

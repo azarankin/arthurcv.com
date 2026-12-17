@@ -60,7 +60,6 @@ export interface Translations {
     sidebarDotJump: string
     sidebarActiveBadge: string
     sidebarClickHint: string
-    architectureFlowTitle: string
     projectStackAriaLabel: string
     empty: string
   }
@@ -167,7 +166,6 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       sidebarDotJump: 'קפיצה לפרויקט המרומז',
       sidebarActiveBadge: 'פעיל',
       sidebarClickHint: 'לחץ לתצוגה',
-      architectureFlowTitle: 'דיאגרמת ארכיטקטורה וזרימת נתונים',
       projectStackAriaLabel: 'טכנולוגיות הפרויקט',
       empty: 'לא נמצאו פרויקטים.',
     },
@@ -295,7 +293,6 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       sidebarDotJump: 'Jump to hinted project',
       sidebarActiveBadge: 'Active',
       sidebarClickHint: 'Click to view',
-      architectureFlowTitle: 'Architecture & Data Flow Diagram',
       projectStackAriaLabel: 'Project stack',
       empty: 'No projects found.',
     },

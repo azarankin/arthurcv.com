@@ -9,8 +9,8 @@ import {
 } from 'react'
 import { NAV_CONFIG } from '../config/navigation'
 import type { ProjectItem } from '../hooks/useProjects'
-import { TRANSLATIONS, type Lang } from '../i18n/translations'
-import { UI_CLASSES } from '../styles/ui'
+import { TRANSLATIONS, type Lang } from '../config/translations'
+import { UI_CLASSES } from '../config/ui-dynamic-style'
 import { scrollDetailPaneIntoViewIfObscured } from '../utils/sidebarGeometry'
 import type { MediaModalItem } from './MediaModalViewer'
 import {
@@ -18,7 +18,7 @@ import {
   ProjectMarkdownBody,
   ProjectMediaView,
 } from './ProjectStage'
-import { ProjectDiagramFrame, TechTagList } from './shared/UiPrimitives'
+import { TechTagList } from './shared/UiPrimitives'
 
 interface ProjectDetailPaneProps {
   ref?: Ref<HTMLDivElement>
@@ -79,8 +79,6 @@ export function ProjectDetailPane({
     onReturnToSidebar()
   }
 
-  const hasEmbeddedDiagram = project.content.includes('![')
-
   return (
     <div
       ref={paneRef}
@@ -132,19 +130,6 @@ export function ProjectDetailPane({
 
           <ProjectMarkdownBody content={project.content} />
         </div>
-
-        {/* תיבת דיאגרמת ארכיטקטורה וזרימת נתונים מעוגנת בתחתית (עבור פרויקטים ללא תמונה מוטמעת בגוף) */}
-        {project.thumbnail && !hasEmbeddedDiagram && (
-          <div
-            data-testid="detail-architecture-box"
-            className="mt-6 space-y-3 rounded-xl border border-border-light bg-surface-light-alt p-4 dark:border-border-dark dark:bg-surface-dark-alt"
-          >
-            <h3 className="font-tech-btn text-xs font-semibold uppercase tracking-wider text-sky-800 dark:text-sky-300">
-              {t.architectureFlowTitle}
-            </h3>
-            <ProjectDiagramFrame src={project.thumbnail} alt={project.title} />
-          </div>
-        )}
 
         {/* שורת קישורי פעולה בתחתית */}
         <div className="mt-6 border-t border-border-light/80 pt-5 dark:border-border-dark">

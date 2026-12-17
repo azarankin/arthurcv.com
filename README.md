@@ -4,7 +4,7 @@ Personal engineering portfolio and interactive CV for **Arthur Zarankin** — C+
 
 Live site: [https://arthurcv.com](https://arthurcv.com)
 
-> **Architecture & Maintenance Visual Guides**: Open [docs/architecture-guide-en.html](docs/architecture-guide-en.html) (English) or [docs/architecture-guide-he.html](docs/architecture-guide-he.html) (Hebrew) locally in any browser for system diagrams, complete file maps, routing specs, and maintenance runbooks.
+> **Architecture & Maintenance Visual Guides**: Open [public/docs/architecture-guide-en.html](public/docs/architecture-guide-en.html) (English) or [public/docs/architecture-guide-he.html](public/docs/architecture-guide-he.html) (Hebrew) locally in any browser for system diagrams, complete file maps, routing specs, and maintenance runbooks.
 
 ---
 
@@ -12,7 +12,7 @@ Live site: [https://arthurcv.com](https://arthurcv.com)
 
 - **Core**: [Vite 8](https://vite.dev/), **React 19**, **TypeScript 7** (strict mode), **Tailwind CSS v4** (`@tailwindcss/vite`)
 - **UI & Motion**: **Framer Motion** (`AnimatePresence` view transitions), **Lucide React** icons, **React Markdown** for bilingual engineering write-ups
-- **Content Pipeline**: Static bilingual Markdown files (`src/content/projects/*.md`) loaded eagerly via Vite `import.meta.glob`, parsed and cached per language by `src/hooks/useProjects.ts`, and sorted **descending (`07 → 01`)** so newer numbered projects (`08-`, `09-`, ...) appear first automatically
+- **Content Pipeline**: Static bilingual Markdown files (`src/content/*.md`) loaded eagerly via Vite `import.meta.glob`, parsed and cached per language by `src/hooks/useProjects.ts`, and sorted **descending (`07 → 01`)** so newer numbered projects (`08-`, `09-`, ...) appear first automatically
 - **Quality & Deployment**: **oxlint** (0 warnings, 0 errors), TypeScript (`tsc --noEmit` / `tsc -b`), and **Railway** static SPA hosting (`base: '/'`, `public/_redirects`, `public/404.html`)
 
 ---
@@ -45,7 +45,7 @@ Live site: [https://arthurcv.com](https://arthurcv.com)
 - **Universal In-Site Autoplay Tracking**: Any in-site click on a video button or internal media link sets `sessionStorage.allowVideoAutoplay = '1'`, which `CleanYouTubePlayer` consumes and clears on mount to load `https://www.youtube.com/embed/${youtubeId}?autoplay=1&enablejsapi=1`; direct URL loads or refreshes load paused (`?autoplay=0&enablejsapi=1`), with no `mute=1` or `sandbox` attribute.
 
 ### 4. Soft Dim Slate (`dark`) & Cool Slate (`light`) Themes
-- Default theme is `dark` (`arthurcv-theme`), toggled via a 2-state header switch and defined with Tailwind v4 `@theme` surface tokens in `src/index.css` and `src/styles/ui.ts`.
+- Default theme is `dark` (`arthurcv-theme`), toggled via a 2-state header switch and defined with Tailwind v4 `@theme` surface tokens in `src/index.css` and `src/config/ui-dynamic-style.ts`.
 
 ---
 
@@ -55,27 +55,26 @@ Live site: [https://arthurcv.com](https://arthurcv.com)
 arthurcv.com/
 ├── index.html                          # Static SEO, Open Graph, Twitter Cards, Schema.org JSON-LD
 ├── vite.config.ts                      # Vite config with base: '/' for Railway SPA routing
-├── docs/
-│   ├── architecture-guide-en.html      # Standalone English architecture & maintenance guide
-│   └── architecture-guide-he.html      # Standalone Hebrew architecture & maintenance guide
 ├── public/
 │   ├── _redirects                      # Railway SPA rewrite rule: /* /index.html 200
 │   ├── 404.html                        # Static fallback metadata & immediate redirect to https://arthurcv.com/
 │   ├── avatar.webp                     # Optimized 256x256 navbar avatar (with AZ SVG fallback)
-│   ├── Arthur_Zarankin_CV.pdf          # Downloadable CV PDF
-│   ├── gifs/                           # Engineering simulation GIF demos
-│   ├── pdfs/                           # Bilingual architecture brief PDFs (RTL HE / LTR EN)
+│   ├── docs/
+│   │   ├── architecture-guide-en.html  # Standalone English architecture & maintenance guide
+│   │   ├── architecture-guide-he.html  # Standalone Hebrew architecture & maintenance guide
+│   │   └── logs/YYYY-MM-DD_HH-MM.md    # Per-action timestamped agent activity logs
+│   ├── pdfs/                           # Bilingual PDFs (C_Processes_HE/EN.pdf) & Arthur_Zarankin_CV.pdf
 │   ├── social/                         # Optimized WebP Open Graph / Twitter cards
-│   └── thumbnails/                     # 16:9 dark-tech SVG architecture diagrams
+│   └── images/                         # Project thumbnails & high-res avatar (processes.webp, avatar_big.jpg)
 └── src/
     ├── main.tsx                        # Root mount wrapped in LowercaseRedirect
     ├── App.tsx                         # Route state, history sync, global click autoplay tracking, modal shell
     ├── index.css                       # Tailwind v4 @theme tokens, :root vars, mobile landscape grid rules
     ├── config/
     │   ├── navigation.ts               # NAV_CONFIG thresholds, timings, and desktopBreakpointPx (1024)
-    │   └── site.ts                     # Profile links, localStorage keys, footer tech stack
-    ├── styles/ui.ts                    # Shared UI_CLASSES tokens
-    ├── i18n/translations.ts            # Full HE/EN dictionaries & bilingual SEO metadata
+    │   ├── site.ts                     # Profile links, localStorage keys, footer tech stack
+    │   ├── translations.ts             # Full HE/EN dictionaries & bilingual SEO metadata
+    │   └── ui-dynamic-style.ts         # Shared UI_CLASSES tokens
     ├── utils/
     │   ├── sidebarGeometry.ts          # Pure visibility, edge candidate, and scroll-into-view helpers
     │   └── urlRouting.ts               # Clean-URL parser, media/secondary-video resolver, storage helpers
@@ -89,7 +88,7 @@ arthurcv.com/
     │   └── useWindowFocus.ts           # Window blur/focus cleanup & subtle indicator state
     ├── components/
     │   ├── LowercaseRedirect.tsx       # Root lowercase pathname normalizer preserving search & hash
-    │   ├── Hero.tsx                    # Top navbar with WebP avatar, view switches, lang & theme toggles
+    │   ├── Navbar.tsx                  # Top navbar with WebP avatar, view switches, lang & theme toggles
     │   ├── ProjectStage.tsx            # Responsive split-view / mobile feed + ProjectMediaView
     │   ├── ProjectSidebar.tsx          # Desktop master sidebar container
     │   ├── SidebarNavCapsule.tsx       # Top/bottom tri-button control capsule [ ▲ | • | ▼ ]
@@ -102,7 +101,7 @@ arthurcv.com/
     │   ├── ContactView.tsx             # Direct contact view (email, copy, phone, profiles)
     │   ├── LinkedInIcon.tsx            # Inline LinkedIn SVG icon
     │   └── shared/UiPrimitives.tsx     # SubViewHeader, TechTagList, media frames, link buttons
-    └── content/projects/               # 01..07 bilingual Markdown project files with unique slugs
+    └── content/                        # Bilingual Markdown project files (e.g. 10_processes.md) with unique slugs
 ```
 
 ---
